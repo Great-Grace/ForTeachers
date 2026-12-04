@@ -1,0 +1,23 @@
+ineq-H     H quadra MANUAL       cross_checked None                       want=x=2                    cat  $0.000  
+ineq-X     X quadra no_output    None          None                       want=-oo<x<oo               cat  $0.000  
+mid-H1     H 중학     MANUAL       cross_checked None                       want=7                      cat  $0.000  
+com-H2     H 공통수학   MANUAL       cross_checked None                       want=9                      cat  $0.000  
+m1-M2      M 수학I    no_output    None          None                       want=x=0 or x=2             cat  $0.000  
+m2-E1      E 수학II   MANUAL       cross_checked None                       want=4                      cat  $0.000  
+ps-E2      E 확률과통계  MANUAL       cross_checked None                       want=8/3                    cat  $0.000  
+cal-M2     M 미적분    MANUAL       cross_checked None                       want=-1+e                   cat  $0.000  
+geo-M2     M 기하     MANUAL       cross_checked None                       want=13                     cat  $0.000  
+ps-M2      M 확률과통계  MANUAL       cross_checked None                       want=1/4                    cat  $0.000  
+
+verdicts {'MANUAL': 8, 'no_output': 2} | cost $0.000 | n 10
+levels {'cross_checked': 8}
+WRONG by level {}
+  quadratic_inequality {'MANUAL': 1, 'no_output': 1}
+  중학           {'MANUAL': 1}
+  공통수학         {'MANUAL': 1}
+  수학I          {'no_output': 1}
+  수학II         {'MANUAL': 1}
+  확률과통계        {'MANUAL': 2}
+  미적분          {'MANUAL': 1}
+  기하           {'MANUAL': 1}
+latex missing steps 0 | raw grammar in narration 0

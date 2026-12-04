@@ -1,0 +1,156 @@
+/* App shell (DESIGN.md 6.0): sidebar at >= 1024px; below that a top bar and a drawer. */
+/* clip, not hidden: a focused field near the edge must not scroll the whole shell out from under the sidebar. */
+.saas-shell { display: grid; grid-template-columns: var(--nav-width) minmax(0, 1fr); block-size: 100dvh; overflow: clip; }
+.brand { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: -.035em; white-space: nowrap; }
+.brand-mark { font-family: var(--font-brand); font-size: var(--text-xl); line-height: 1; font-weight: var(--weight-bold); color: var(--accent-ink); background: var(--accent); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
+
+.workspace-nav {
+  display: flex; flex-direction: column; min-block-size: 0; gap: var(--space-6);
+  padding: var(--space-4); background: var(--bg-canvas); border-inline-end: 1px solid var(--line);
+}
+.nav-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: var(--target); }
+.workspace-nav .brand { font-size: var(--text-md); }
+.nav-new { inline-size: 100%; }
+.saved-work { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
+.saved-work h2 { font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: 0; color: var(--ink-2); margin: 0 0 var(--space-2); }
+.saved-item {
+  display: flex; flex-direction: column; align-items: start; gap: var(--space-1); inline-size: 100%; min-block-size: 52px;
+  margin-block-end: var(--space-1); padding: var(--space-2) var(--space-3); text-align: start;
+  color: var(--ink); background: transparent; border: 0; border-radius: var(--radius-sm);
+}
+.saved-item strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm); overflow-wrap: anywhere;
+}
+.saved-item span { font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--ink-2); }
+/* Count and time as two columns: a "5문항 · 방금 전" dot string reads as template chrome. */
+.saved-item-meta { display: flex; justify-content: space-between; gap: var(--space-2); inline-size: 100%; font-variant-numeric: tabular-nums; }
+.saved-item.selected { background: var(--accent-wash); }
+.saved-item.selected strong { color: var(--accent-text); }
+.nav-footer { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.nav-footer .button, .nav-worksheet .button { justify-content: flex-start; padding-inline: var(--space-3); }
+.nav-footer .button[aria-current="page"] { color: var(--accent-text); background: var(--accent-wash); }
+.nav-worksheet { display: none; }
+
+/* --chrome-block is the sticky header's height (56 top bar + 44 step row + 8 below it on wide, no gap on phones);
+   everything else that sticks inside the worksheet stacks under it. */
+.workspace-main {
+  --chrome-block: calc(var(--topbar-height) + var(--target) + var(--space-2));
+  --doc-toolbar-block: calc(var(--target) + 2 * var(--space-3) + 1px);
+  overflow-y: auto; min-inline-size: 0; background: var(--bg-surface);
+}
+/* Anything scrolled into view (focus, a selected problem, an error) lands below the sticky header, not under it. */
+.workspace-main :where(section, h2, h3, [id]) { scroll-margin-block-start: calc(var(--chrome-block) + var(--space-4)); }
+.workspace-body:focus { outline: none; }
+.workspace-topbar { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); background: var(--bg-surface); box-shadow: var(--elev-1); }
+.topbar-row { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--topbar-height); padding-inline: var(--space-8); }
+.workspace-header { flex: 1; min-inline-size: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.workspace-header h1 { min-inline-size: 0; margin: 0; font-size: var(--text-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-header .cluster { flex: none; flex-wrap: nowrap; }
+.workspace-header h1:has(.title-button) { display: flex; margin-inline-start: calc(-1 * var(--space-2)); }
+/* The title field sits inside the h1 while it is open, so the heading itself takes the row the field used to fill.
+   Its negative margins line the text up with the title, and overflow stays visible or they would cut the field's
+   side borders off. */
+.workspace-header h1:has(.title-input) { display: flex; flex: 1; overflow: visible; }
+.title-button {
+  display: flex; align-items: center; gap: var(--space-2); max-inline-size: 100%; min-block-size: var(--target);
+  padding: 0 var(--space-2); color: var(--ink); background: transparent;
+  border: 0; border-radius: var(--radius-sm); font: inherit; text-align: start;
+}
+.title-button span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title-pencil { flex: none; color: var(--ink-3); }
+.title-button[aria-disabled="true"] .title-pencil { visibility: hidden; }
+.title-input { flex: 1; min-inline-size: 0; max-inline-size: 360px; margin-inline: calc(-1 * var(--space-2)); font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.menu {
+  position: absolute; inset-block-start: calc(100% + var(--space-1)); inset-inline-end: 0; z-index: var(--z-dropdown);
+  display: flex; flex-direction: column; min-inline-size: 200px; padding: var(--space-1);
+  background: var(--bg-raised); border-radius: var(--radius-md); box-shadow: var(--elev-2);
+}
+.menu:focus { outline: none; }
+.menu-item {
+  display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--target); padding: 0 var(--space-3);
+  color: var(--ink); background: transparent; border: 0; border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); text-align: start; white-space: nowrap;
+}
+.menu-item.danger { color: var(--danger); }
+.menu-item:focus-visible { background: var(--bg-sunken); }
+.menu-item:disabled { color: var(--ink-3); }
+.save-state { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--ink-2); white-space: nowrap; }
+
+.stage-nav { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-8) var(--space-2); }
+.stage-nav button {
+  display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--target); padding: 0 var(--space-3);
+  color: var(--ink-2); background: transparent; border: 0; border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap;
+}
+.stage-nav button > span:first-child {
+  display: grid; place-items: center; flex: none; inline-size: var(--space-6); block-size: var(--space-6); border-radius: var(--radius-full);
+  color: var(--ink-2); background: var(--bg-sunken); font-size: var(--text-meta); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
+}
+.stage-nav button.selected { color: var(--accent-text); background: var(--accent-wash); font-weight: var(--weight-semibold); }
+.stage-nav button.selected > span:first-child { color: var(--accent-ink); background: var(--accent); }
+.stage-nav button.done:not(.selected) > span:first-child { color: var(--success); }
+.stage-nav button.upcoming { color: var(--ink-3); }
+.stage-nav button.upcoming > span:first-child { color: var(--ink-3); background: var(--bg-sunken); }
+.stage-nav button > span.stage-nav-short { display: none; }
+@media (hover: hover) {
+  .saved-item:not(.selected):hover:not(:disabled), .stage-nav button:not(.selected):hover,
+  .title-button:hover:not([aria-disabled="true"]), .menu-item:hover:not(:disabled) { background: var(--bg-sunken); }
+}
+
+.workspace-body { padding: var(--space-6) var(--space-8) var(--space-12); max-inline-size: var(--workspace-max); margin-inline: auto; }
+.workspace-body > .notice { margin-block-end: var(--space-6); }
+
+.boot-shell { display: grid; grid-template-columns: var(--nav-width) minmax(0, 1fr); block-size: 100dvh; }
+.boot-nav { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); background: var(--bg-canvas); border-inline-end: 1px solid var(--line); }
+.boot-block { block-size: var(--target); border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.boot-main { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-3) var(--space-8); background: var(--bg-surface); }
+.boot-main .boot-block { max-inline-size: 360px; }
+.boot-text { margin: 0; font-size: var(--text-sm); color: var(--ink-2); opacity: 0; animation: boot-reveal 0s linear 1s forwards; }
+@keyframes boot-reveal { to { opacity: 1; } }
+
+.nav-toggle, .nav-close, .nav-scrim { display: none; }
+@media (max-width: 1023px) {
+  .saas-shell, .boot-shell { grid-template-columns: minmax(0, 1fr); }
+  .boot-nav { display: none; }
+  .nav-toggle, .nav-close { display: inline-grid; }
+  .nav-scrim { display: block; position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); padding: 0; background: var(--scrim); border: 0; }
+  .workspace-nav {
+    position: fixed; inset-block: 0; inset-inline-start: 0; z-index: var(--z-drawer); inline-size: min(320px, 86vw);
+    background: var(--bg-raised); border-inline-end: 0; border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg);
+    box-shadow: var(--elev-3); visibility: hidden; transform: translateX(-100%);
+  }
+  .workspace-nav.open { visibility: visible; transform: none; transition: transform var(--dur-3) var(--ease-out); }
+  .topbar-row { padding-inline: var(--space-2) var(--space-6); }
+  .workspace-header h1:has(.title-button) { margin-inline-start: 0; }
+  .stage-nav { padding-inline: var(--space-6); }
+  .workspace-body { padding-inline: var(--space-6); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .workspace-nav { opacity: 0; transform: none; }
+  .workspace-nav.open { opacity: 1; transition: opacity var(--dur-2) linear; }
+}
+@media (max-width: 359px) {
+  .stage-nav-name { display: none; }
+  .stage-nav button > span.stage-nav-short { display: inline; }
+}
+@media (max-width: 680px) {
+  .topbar-row { padding-inline: var(--space-1) var(--space-2); gap: var(--space-1); }
+  .workspace-header { gap: var(--space-2); }
+  /* The phone bar keeps only the state icon, plus 저장 while there is something to save. */
+  .workspace-header .menu-anchor, .header-save[aria-disabled="true"] { display: none; }
+  .nav-worksheet { display: flex; flex-direction: column; gap: var(--space-1); }
+  .save-state-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .stage-nav { gap: 0; padding: 0 var(--space-2); }
+  .stage-nav button { flex: 1 1 0; justify-content: center; gap: var(--space-1); padding-inline: var(--space-1); }
+  .stage-nav button > span:first-child, .stage-nav button.selected > span:first-child { inline-size: auto; block-size: auto; color: inherit; background: none; font-size: inherit; }
+  .workspace-body { padding: var(--space-4) var(--space-4) var(--space-8); }
+  .workspace-main { --chrome-block: calc(var(--topbar-height) + var(--target)); }
+}
+/* A short window (a laptop at 200% zoom is 450px tall, a phone on its side less): the header, step row and document
+   toolbar would pin about 40% of it, and controls scrolled under them could not be reached. They scroll with the
+   page instead (WCAG 1.4.10 Reflow; UC-G04, UC-H03 on zoom200). */
+@media (max-height: 520px) {
+  .workspace-main { --chrome-block: 0px; --doc-toolbar-block: 0px; }
+  .workspace-main .workspace-topbar, .workspace-main .document-toolbar, .workspace-main .job-card { position: static; }
+}

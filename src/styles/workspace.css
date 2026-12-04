@@ -1,0 +1,68 @@
+/* Remaining workspace surfaces: conflict recovery (6.9), the HTML print fallback and the dev showcase. */
+
+.conflict-dialog {
+  inline-size: min(calc(100vw - 2 * var(--space-4)), 640px); max-block-size: calc(100dvh - 2 * var(--space-8));
+  margin: auto; padding: 0; color: var(--ink); background: var(--bg-raised); border: 0;
+  border-radius: var(--radius-lg); box-shadow: var(--elev-3); line-break: strict; overscroll-behavior: contain;
+}
+.conflict-dialog::backdrop { background: var(--scrim); }
+.conflict-recovery { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); }
+.conflict-recovery h2 { margin: 0; font-size: var(--text-lg); }
+.conflict-recovery > p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.conflict-recovery > .button { align-self: flex-start; }
+.conflict-comparison { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+.conflict-versions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: 0; font-size: var(--text-meta); color: var(--ink-2); }
+.conflict-version { display: inline-flex; align-items: center; gap: var(--space-2); }
+.conflict-version:last-child { color: var(--ink); }
+.conflict-diff { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: var(--lh-sm); }
+.conflict-item { min-inline-size: 0; padding: var(--space-3) var(--space-4); background: var(--bg-canvas); border-radius: var(--radius-md); }
+.conflict-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.conflict-detail { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--text-meta); color: var(--ink-2); overflow-wrap: anywhere; }
+.conflict-detail .conflict-detail { margin-block-start: var(--space-1); }
+.conflict-change { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; }
+/* Each side of a difference names itself, so the reader never infers which column is the latest save. */
+.conflict-side { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); min-inline-size: 0; }
+.conflict-tag { color: var(--ink-3); font-size: var(--text-caption); font-weight: var(--weight-medium); }
+.conflict-none { color: var(--ink-3); }
+.conflict-before { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+.conflict-after { color: var(--ink); }
+.conflict-arrow { color: var(--ink-3); }
+.conflict-same { margin: 0; font-size: var(--text-sm); color: var(--ink-2); }
+.conflict-actions { justify-content: flex-end; }
+@media (max-width: 520px) {
+  .conflict-dialog { inline-size: 100%; max-block-size: 90dvh; margin: auto 0 0; border-end-start-radius: 0; border-end-end-radius: 0; overflow-y: auto; }
+  .conflict-actions .button { flex: 1 1 auto; }
+}
+
+/* HTML print fallback (the on-screen preview is the server PDF). */
+.print-document { max-inline-size: var(--measure-doc); margin-inline: auto; padding: var(--space-10); color: var(--ink); background: var(--bg-surface); border: 1px solid var(--line); }
+.print-heading { padding-block-end: var(--space-6); border-block-end: 1px solid var(--line); }
+.print-heading p { font-size: var(--text-sm); color: var(--ink-2); }
+.print-problem { padding-block: var(--space-6); border-block-end: 1px solid var(--line); }
+.print-problem p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.print-step h4 { margin-block: var(--space-6) var(--space-2); }
+.print-step p { margin-block: var(--space-2); }
+.print-answer { display: flex; align-items: baseline; gap: var(--space-4); padding: var(--space-4); margin-block-start: var(--space-6); background: var(--bg-sunken); }
+.print-answer p { margin: 0; }
+.print-only { display: none; }
+
+.showcase { display: flex; flex-direction: column; gap: var(--space-6); max-inline-size: var(--measure-doc); margin-inline: auto; padding: var(--space-8); }
+
+@page { size: A4; margin: 18mm; }
+@media print {
+  :root { background: var(--bg-surface); color-scheme: light; }
+  html, body { block-size: auto; overflow: visible; color: var(--ink); background: var(--bg-surface); }
+  .saas-shell, .showcase, .version-drawer, .conflict-dialog, .alert-dialog, .toast, .nav-scrim { display: none !important; }
+  .print-only { display: block; }
+  .print-document { display: block; max-inline-size: none; padding: 0; border: 0; font-size: 11pt; }
+  .print-heading { padding-block-end: 6mm; }
+  .print-heading h1 { font-size: 20pt; }
+  .print-problem { padding-block: 6mm; }
+  .print-problem h2 { font-size: 14pt; }
+  h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+  .print-step { display: block; }
+  .math-block { max-inline-size: 100%; overflow: visible; break-inside: avoid; font-size: 10pt; }
+  .katex-display > .katex { white-space: normal; }
+  .print-answer { padding: 3mm; break-inside: avoid; print-color-adjust: exact; }
+}

@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""The dashboard's work, from a shell: what a teacher does on screen, an agent can do in a conversation.
+
+    list                       the worksheets
+    new TITLE [FILE|--text T]  a worksheet, from a file (PDF, image, 한글, Word) or typed problems
+    open ID                    the whole worksheet as a file to read and edit
+    save ID [FILE]             the edited file back; the server re-checks what changed
+    read ID                    read the pages into problems        (a job the agent then answers: ./ft next)
+    make ID [NUMBER ...]       make the explanations               (a job the agent then answers: ./ft next)
+    job JOB                    how a job is going
+    page ID N [FILE]           one page of the source as an image
+    export ID pdf|docx|hwpx    the finished document
+    versions ID / restore ID N earlier saves, and going back to one
+    delete ID
+
+These are the same routes the dashboard calls, so the same rules hold: an edited formula is checked again, an edit
+takes the approval off, and only checked explanations are printed. Python's standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from worker import server_url  # the sibling script, found through the path set above
+
+UPLOADS = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+           ".webp": "image/webp", ".heic": "image/heic", ".heif": "image/heif", ".txt": "text/plain",
+           ".hwp": "application/x-hwp", ".hwpx": "application/hwp+zip", ".doc": "application/msword",
+           ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+STATUS = {"approved": "승인", "draft": "초안"}
+
+
+class Refused(Exception):
+    """The server said no; the message is the server's own sentence."""
+
+
+def call(method: str, path: str, body=None, *, raw: bytes | None = None, headers: dict | None = None,
+         timeout: float = 180):
+    data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
+    request = urllib.request.Request(server_url() + path, data=data, method=method,
+                                     headers={"Content-Type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            content, kind = response.read(), response.headers.get_content_type()
+    except urllib.error.HTTPError as error:
+        text = error.read()
+        try:
+            message = json.loads(text)["error"]["message"]
+        except (ValueError, KeyError, TypeError):
+            message = text[:300].decode(errors="replace")
+        raise Refused(f"{message} ({error.code})") from None
+    return json.loads(content) if kind == "application/json" and content else content
+
+
+def folder(identifier: str) -> Path:
+    path = ROOT / ".forteachers" / "worksheets" / identifier
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def outline(worksheet: dict) -> str:
+    """The worksheet at a glance: each problem, its state, and its blocks by id."""
+    lines = [(f"# {worksheet['title']}  (id {worksheet['id']}, revision {worksheet['revision']}, "
+              f"양식 {worksheet['frame']}, 대상 {worksheet['audience']})")]
+    for problem in worksheet["problems"]:
+        solution = problem.get("solution")
+        state = "해설 없음" if not solution else STATUS.get(solution["status"], solution["status"])
+        text = " ".join(problem["text"].split())
+        lines.append(f"\n## {problem['number']}번  [{state}]  problems[].id = {problem['id']}"
+                     f"{'' if problem.get('confirmed') else '  (문항 확인 전)'}")
+        lines.append(f"문제: {text[:160]}{'…' if len(text) > 160 else ''}")
+        if not solution:
+            continue
+        lines.append(f"답: {solution['finalAnswer']}")
+        for check in solution.get("checks", []):
+            if check["status"] != "pass":
+                lines.append(f"  ! {check['status']}: {check['message']}")
+        for block in solution.get("document", []):
+            body = " ".join((block.get("body") or "").split())
+            marks = "".join(mark for mark, on in ((" 잠금", block.get("locked")), (" 교사용", block.get("edition") == "teacher")) if on)
+            lines.append(f"  - [{block['kind']}{marks}] id={block['id']}  {block.get('heading') or ''}")
+            if body:
+                lines.append(f"      {body[:200]}{'…' if len(body) > 200 else ''}")
+            if block.get("latex"):
+                lines.append(f"      수식: {block['latex'][:160]}")
+    return "\n".join(lines) + "\n"
+
+
+def write_out(worksheet: dict) -> Path:
+    path = folder(worksheet["id"])
+    (path / "worksheet.json").write_text(json.dumps(worksheet, ensure_ascii=False, indent=1))
+    (path / "outline.md").write_text(outline(worksheet))
+    return path
+
+
+def listing(_args) -> int:
+    rows = call("GET", "/api/worksheets")["worksheets"]
+    if not rows:
+        print("해설지가 아직 없어요. ./ft new 로 만들 수 있어요.")
+    for row in rows:
+        print(f"{row['id']}  {row['title']}  ({row['problemCount']}문항, {row['updatedAt']})")
+    return 0
+
+
+def new(args) -> int:
+    worksheet = call("POST", "/api/worksheets", {"title": args.title})
+    if args.text or args.file:
+        if args.file:
+            source = Path(args.file).expanduser()
+            mime = UPLOADS.get(source.suffix.lower()) or mimetypes.guess_type(source.name)[0] or "application/octet-stream"
+            data, name = source.read_bytes(), source.name
+        else:
+            mime, data, name = "text/plain", args.text.encode(), "problems.txt"
+        try:
+            worksheet = call("POST", f"/api/worksheets/{worksheet['id']}/source", raw=data, timeout=600,
+                             headers={"Content-Type": mime, "X-File-Name": urllib.parse.quote(name)})
+        except Refused:
+            call("DELETE", f"/api/worksheets/{worksheet['id']}")
+            raise
+    path = write_out(worksheet)
+    unread = (worksheet.get("source") or {}).get("unreadable")
+    print(json.dumps({"id": worksheet["id"], "problems": len(worksheet["problems"]), "outline": str(path / "outline.md"),
+                      "next": f"./ft read {worksheet['id']}" if unread else f"./ft open {worksheet['id']}"},
+                     ensure_ascii=False, indent=1))
+    return 0
+
+
+def open_(args) -> int:
+    worksheet = call("GET", f"/api/worksheets/{args.id}")
+    path = write_out(worksheet)
+    print(outline(worksheet))
+    print(json.dumps({"edit": str(path / "worksheet.json"), "outline": str(path / "outline.md"),
+                      "then_run": f"./ft save {args.id}"}, ensure_ascii=False, indent=1))
+    return 0
+
+
+def _states(worksheet: dict) -> dict[str, str]:
+    return {p["id"]: (p["solution"]["status"] if p.get("solution") else "none") for p in worksheet["problems"]}
+
+
+def save(args) -> int:
+    path = Path(args.file) if args.file else folder(args.id) / "worksheet.json"
+    try:
+        edited = json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        print(f"파일을 JSON으로 읽지 못했어요: {error}")
+        return 2
+    before = call("GET", f"/api/worksheets/{args.id}")
+    was = _states(before)
+    newly = [p["number"] for p in edited.get("problems", [])
+             if (p.get("solution") or {}).get("status") == "approved" and was.get(p["id"]) != "approved"]
+    if newly and not args.approve:
+        print(f"{', '.join(newly)}번을 승인으로 바꾸려 해요. 승인은 선생님이 정해요. 선생님이 승인하라고 했다면 "
+              f"--approve 를 붙여 다시 실행하고, 아니면 status를 draft로 두세요.")
+        return 5
+    body = {key: edited[key] for key in ("revision", "title", "frame", "audience", "problems") if key in edited}
+    after = call("PATCH", f"/api/worksheets/{args.id}", body)
+    write_out(after)
+    now = _states(after)
+    print(f"저장했어요. revision {after['revision']}")
+    for problem in after["problems"]:
+        was_state, state = was.get(problem["id"], "new"), now[problem["id"]]
+        wanted = next((p for p in edited["problems"] if p["id"] == problem["id"]), {})
+        wanted_state = (wanted.get("solution") or {}).get("status", "none") if wanted else "none"
+        notes = []
+        if was_state != state:
+            notes.append(f"{was_state} → {state}")
+        if wanted_state != state:
+            notes.append("서버가 상태를 바꿨어요(고친 내용 때문에 해설이 지워졌거나 승인이 풀렸어요)")
+        notes += [f"{check['status']}: {check['message']}" for check in (problem.get("solution") or {}).get("checks", [])
+                  if check["status"] != "pass"]
+        if notes:
+            print(f"  {problem['number']}번: " + " | ".join(notes))
+    print(f"다시 볼 파일: {folder(args.id) / 'outline.md'}")
+    return 0
+
+
+def _start(path: str, body: dict, what: str) -> int:
+    job = call("POST", path, body)
+    print(json.dumps({"job": job["jobId"], "what": what,
+                      "answer_with": "./ft next  (요청이 끝날 때까지 반복; ./ft worker 가 켜져 있으면 저절로 답해요)",
+                      "then_check": f"./ft job {job['jobId']}"}, ensure_ascii=False, indent=1))
+    return 0
+
+
+def read(args) -> int:
+    worksheet = call("GET", f"/api/worksheets/{args.id}")
+    return _start(f"/api/worksheets/{args.id}/transcribe", {"revision": worksheet["revision"]}, "쪽 읽기")
+
+
+def make(args) -> int:
+    worksheet = call("GET", f"/api/worksheets/{args.id}")
+    wanted = set(args.numbers)
+    chosen = [p for p in worksheet["problems"] if not wanted or p["number"] in wanted]
+    missing = wanted - {p["number"] for p in chosen}
+    if missing or not chosen:
+        print(f"없는 문항 번호예요: {', '.join(sorted(missing)) or '(문항이 없어요)'}")
+        return 2
+    if any(not p.get("confirmed") for p in chosen) or worksheet.get("audience") == "auto" and args.audience is None:
+        for problem in chosen:
+            problem["confirmed"] = True
+        body = {"revision": worksheet["revision"], "problems": worksheet["problems"]}
+        if args.audience:
+            body["audience"] = args.audience
+        worksheet = call("PATCH", f"/api/worksheets/{args.id}", body)
+    elif args.audience and args.audience != worksheet.get("audience"):
+        worksheet = call("PATCH", f"/api/worksheets/{args.id}", {"revision": worksheet["revision"], "audience": args.audience})
+    ids = [p["id"] for p in worksheet["problems"] if not wanted or p["number"] in wanted]
+    return _start(f"/api/worksheets/{args.id}/generate", {"revision": worksheet["revision"], "problemIds": ids},
+                  f"해설 만들기 {len(ids)}문항")
+
+
+def job(args) -> int:
+    deadline = time.monotonic() + args.wait
+    while True:
+        state = call("GET", f"/api/jobs/{args.job}")
+        if state["state"] in ("completed", "failed") or time.monotonic() >= deadline:
+            break
+        time.sleep(2)
+    print(json.dumps({key: state.get(key) for key in ("state", "kind", "completed", "total", "message", "missed") if key in state},
+                     ensure_ascii=False, indent=1))
+    return 0 if state["state"] != "failed" else 1
+
+
+def page(args) -> int:
+    data = call("GET", f"/api/worksheets/{args.id}/pages/{args.number}")
+    path = Path(args.file) if args.file else folder(args.id) / f"page-{args.number}.png"
+    path.write_bytes(data)
+    print(path)
+    return 0
+
+
+def export(args) -> int:
+    edition = "?edition=student" if args.student else ""
+    data = call("GET", f"/api/worksheets/{args.id}/export.{args.format}{edition}", timeout=600)
+    path = Path(args.out) if args.out else folder(args.id) / f"export-{'student' if args.student else 'teacher'}.{args.format}"
+    path.write_bytes(data)
+    print(path)
+    return 0
+
+
+def versions(args) -> int:
+    for row in call("GET", f"/api/worksheets/{args.id}/versions")["versions"]:
+        print(json.dumps(row, ensure_ascii=False))
+    return 0
+
+
+def restore(args) -> int:
+    worksheet = call("GET", f"/api/worksheets/{args.id}")
+    after = call("POST", f"/api/worksheets/{args.id}/restore", {"revision": worksheet["revision"], "fromRevision": args.version})
+    write_out(after)
+    print(f"revision {args.version}의 내용으로 되돌렸어요. 지금 revision {after['revision']}")
+    return 0
+
+
+def delete(args) -> int:
+    if not args.yes:
+        print("지우면 되돌릴 수 없어요. 선생님이 지우라고 했다면 --yes 를 붙여 다시 실행하세요.")
+        return 5
+    call("DELETE", f"/api/worksheets/{args.id}")
+    print("지웠어요.")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="ForTeachers 해설지 작업")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list").set_defaults(handler=listing)
+    adder = commands.add_parser("new")
+    adder.add_argument("title")
+    adder.add_argument("file", nargs="?")
+    adder.add_argument("--text", help="파일 대신 직접 쓴 문제")
+    adder.set_defaults(handler=new)
+    for name, handler in (("open", open_), ("read", read), ("versions", versions)):
+        one = commands.add_parser(name)
+        one.add_argument("id")
+        one.set_defaults(handler=handler)
+    saver = commands.add_parser("save")
+    saver.add_argument("id")
+    saver.add_argument("file", nargs="?")
+    saver.add_argument("--approve", action="store_true", help="선생님이 승인하라고 한 문항의 승인을 저장")
+    saver.set_defaults(handler=save)
+    maker = commands.add_parser("make")
+    maker.add_argument("id")
+    maker.add_argument("numbers", nargs="*", help="문항 번호(없으면 전부)")
+    maker.add_argument("--audience", help="해설 대상(예: m3s1, common1). 없으면 해설지에 정해진 것")
+    maker.set_defaults(handler=make)
+    watcher = commands.add_parser("job")
+    watcher.add_argument("job")
+    watcher.add_argument("--wait", type=float, default=0, help="끝날 때까지 기다릴 시간(초)")
+    watcher.set_defaults(handler=job)
+    pager = commands.add_parser("page")
+    pager.add_argument("id")
+    pager.add_argument("number", type=int)
+    pager.add_argument("file", nargs="?")
+    pager.set_defaults(handler=page)
+    exporter = commands.add_parser("export")
+    exporter.add_argument("id")
+    exporter.add_argument("format", choices=("pdf", "docx", "hwpx"))
+    exporter.add_argument("--student", action="store_true", help="학생용 판본")
+    exporter.add_argument("-o", "--out")
+    exporter.set_defaults(handler=export)
+    back = commands.add_parser("restore")
+    back.add_argument("id")
+    back.add_argument("version", type=int, help="되돌아갈 revision (./ft versions 의 값)")
+    back.set_defaults(handler=restore)
+    remover = commands.add_parser("delete")
+    remover.add_argument("id")
+    remover.add_argument("--yes", action="store_true")
+    remover.set_defaults(handler=delete)
+    args = parser.parse_args(argv)
+    try:
+        return args.handler(args)
+    except Refused as error:
+        print(f"서버가 받지 않았어요: {error}")
+        return 1
+    except OSError as error:
+        print(f"서버에 닿지 못했어요: {error}  (./ft doctor 로 확인해 주세요)")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

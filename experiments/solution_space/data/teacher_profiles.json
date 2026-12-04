@@ -1,0 +1,89 @@
+[
+  {
+    "teacher_id": "teacher-concept",
+    "version": 1,
+    "raw_instructions": "먼저 원리와 식 변형의 이유를 설명한다. 개념을 드러내는 풀이를 우선하고 계산을 작은 단계로 나눈다.",
+    "granularity": "fine",
+    "emphasis": [
+      "이유",
+      "개념"
+    ],
+    "move_preferences": {
+      "equation": 2,
+      "factorization": 3,
+      "complete_square": 3,
+      "sign_chart": 2,
+      "quadratic_formula": -2,
+      "vertex_formula": -2
+    },
+    "must_use": [],
+    "must_not_use": [],
+    "rules": [],
+    "synthetic": true
+  },
+  {
+    "teacher_id": "teacher-formula",
+    "version": 1,
+    "raw_instructions": "문제에 맞는 공식을 먼저 제시한 뒤 수치를 대입한다. 핵심 계산만 간결하게 설명한다.",
+    "granularity": "coarse",
+    "emphasis": [
+      "공식",
+      "간결한 계산"
+    ],
+    "move_preferences": {
+      "quadratic_formula": 3,
+      "vertex_formula": 3,
+      "complete_square": -2,
+      "factorization": -2,
+      "substitution": 2
+    },
+    "must_use": [],
+    "must_not_use": [],
+    "rules": [],
+    "synthetic": true
+  },
+  {
+    "teacher_id": "teacher-balanced",
+    "version": 1,
+    "raw_instructions": "초급 학생에게는 이유와 선수지식을 작은 단계로 설명한다. 심화 학생에게는 핵심 계산 위주로 간결하게 설명한다. 그 외에는 보통 길이로 설명한다.",
+    "granularity": "normal",
+    "emphasis": [
+      "핵심"
+    ],
+    "move_preferences": {},
+    "must_use": [],
+    "must_not_use": [],
+    "rules": [
+      {
+        "id": "beginner",
+        "when": {
+          "field": "audience",
+          "op": "eq",
+          "value": "beginner"
+        },
+        "effect": {
+          "granularity": "fine",
+          "emphasis": [
+            "이유",
+            "선수지식"
+          ]
+        }
+      },
+      {
+        "id": "advanced",
+        "when": {
+          "field": "audience",
+          "op": "eq",
+          "value": "advanced"
+        },
+        "effect": {
+          "granularity": "coarse",
+          "emphasis": [
+            "핵심 계산"
+          ]
+        }
+      }
+    ],
+    "synthetic": true
+  }
+]

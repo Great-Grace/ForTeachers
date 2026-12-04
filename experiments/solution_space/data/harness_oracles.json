@@ -1,0 +1,174 @@
+[
+  {
+    "case_id": "algebra-linear",
+    "problem_type": "linear_equation",
+    "facts": {
+      "expression": "2*x-8",
+      "relation": "=",
+      "variable": "x"
+    },
+    "answer": [
+      4
+    ],
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "algebra-quadratic",
+    "problem_type": "quadratic_equation",
+    "facts": {
+      "expression": "x^2-5*x+6",
+      "relation": "=",
+      "variable": "x"
+    },
+    "answer": [
+      2,
+      3
+    ],
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "algebra-inequality",
+    "problem_type": "quadratic_inequality",
+    "facts": {
+      "expression": "x^2-4*x-5",
+      "relation": "<=",
+      "variable": "x"
+    },
+    "answer": {
+      "intervals": [
+        {
+          "lower": -1,
+          "upper": 5,
+          "lower_closed": true,
+          "upper_closed": true
+        }
+      ]
+    },
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "algebra-vertex",
+    "problem_type": "vertex",
+    "facts": {
+      "expression": "x^2-4*x+1",
+      "variable": "x"
+    },
+    "answer": [
+      2,
+      -3
+    ],
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "plane-distance",
+    "problem_type": "distance",
+    "facts": {
+      "points": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    "answer": 5,
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "plane-midpoint",
+    "problem_type": "midpoint",
+    "facts": {
+      "points": [
+        [
+          2,
+          1
+        ],
+        [
+          6,
+          5
+        ]
+      ]
+    },
+    "answer": [
+      4,
+      3
+    ],
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "plane-pythagorean",
+    "problem_type": "pythagorean",
+    "facts": {
+      "a": 3,
+      "b": 4,
+      "right_angle": true
+    },
+    "answer": 5,
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "plane-similarity",
+    "problem_type": "similarity",
+    "facts": {
+      "known_length": 4,
+      "scale_factor": 3,
+      "similar": true
+    },
+    "answer": 12,
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "solid-prism-volume",
+    "problem_type": "prism_volume",
+    "facts": {
+      "base_area": 12,
+      "height": 5
+    },
+    "answer": 60,
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "solid-cylinder-surface",
+    "problem_type": "cylinder_surface",
+    "facts": {
+      "radius": 3,
+      "height": 4
+    },
+    "answer": "42*pi",
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "solid-cone-volume",
+    "problem_type": "cone_volume",
+    "facts": {
+      "radius": 3,
+      "height": 4
+    },
+    "answer": "12*pi",
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  },
+  {
+    "case_id": "solid-sphere-volume",
+    "problem_type": "sphere_volume",
+    "facts": {
+      "radius": 3
+    },
+    "answer": "36*pi",
+    "provenance": "authored_evaluation_oracle",
+    "human_semantic_review": "pending"
+  }
+]

@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+:root { font-family: var(--font-sans); color: var(--ink); background: var(--bg-canvas); font-synthesis: none; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-inline-size: 0; font-size: var(--text-md); word-break: keep-all; overflow-wrap: anywhere; }
+/* hallmark Floor 4: nothing may scroll the page sideways; clip, never hidden, so sticky children keep working. */
+html, body { overflow-x: clip; }
+::selection { color: var(--accent-ink); background: var(--accent); }
+:where(input, textarea) { caret-color: var(--accent-text); }
+button, input, textarea, select { font-family: inherit; }
+/* Buttons take their whole font from the page; text controls take their size from the field rule in controls.css,
+   so a smaller label (a `.field` at --text-sm) cannot drag a field under the 16px iOS zoom threshold (5.3, 3.2). */
+button { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button:disabled:not(.button) { color: var(--ink-3); }
+button, input, textarea, a, summary { -webkit-tap-highlight-color: transparent; }
+/* Vercel Web Interface Guidelines: no double-tap zoom delay on controls. */
+:where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input, textarea { min-inline-size: 0; max-inline-size: 100%; }
+textarea { resize: vertical; }
+p { line-height: var(--lh-md); text-wrap: pretty; }
+h1, h2, h3, h4 { letter-spacing: var(--tracking-heading); line-break: strict; text-wrap: balance; }
+h1 { font-size: var(--text-xl); line-height: var(--lh-xl); margin: var(--space-2) 0; }
+h2 { font-size: var(--text-lg); line-height: var(--lh-lg); margin: var(--space-2) 0; }
+h3, h4 { font-size: var(--text-md); line-height: var(--lh-sm); }
+label, legend { line-break: strict; }
+a { color: var(--accent-text); text-underline-offset: var(--space-1); }
+.muted { color: var(--ink-2); font-size: var(--text-sm); }
+.eyebrow { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--ink-2); }
+.cluster { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+/* Keyboard users skip the navigation; the link shows only while it has focus. */
+.skip-link {
+  position: fixed; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); z-index: var(--z-tooltip);
+  display: inline-flex; align-items: center; min-block-size: 44px;
+  padding: var(--space-2) var(--space-4); color: var(--accent-ink); background: var(--accent); border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none; transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }

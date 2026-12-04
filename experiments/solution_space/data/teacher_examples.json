@@ -1,0 +1,68 @@
+[
+  {
+    "id": "teacher-concept-example-a",
+    "teacher_id": "teacher-concept",
+    "unit": "linear_equation",
+    "problem_type": "linear_equation",
+    "problem_family": "example-balance-a",
+    "rights": "project_authored",
+    "approved": true,
+    "content": "문제: 3x + 6 = 0. 설명 예시: 양쪽에서 같은 수를 빼면 등식이 유지된다. 그 뒤 x의 계수를 나눈다. 원리와 계산을 연결해 설명한다.",
+    "synthetic": true
+  },
+  {
+    "id": "teacher-concept-example-b",
+    "teacher_id": "teacher-concept",
+    "unit": "prism_volume",
+    "problem_type": "prism_volume",
+    "problem_family": "example-prism-b",
+    "rights": "project_authored",
+    "approved": true,
+    "content": "문제: 밑넓이가 8이고 높이가 2인 직기둥. 설명 예시: 같은 넓이의 밑면이 높이만큼 쌓인다고 생각한다. 부피는 밑넓이와 높이의 곱이다.",
+    "synthetic": true
+  },
+  {
+    "id": "teacher-formula-example-a",
+    "teacher_id": "teacher-formula",
+    "unit": "linear_equation",
+    "problem_type": "linear_equation",
+    "problem_family": "example-balance-a",
+    "rights": "project_authored",
+    "approved": true,
+    "content": "문제: 3x + 6 = 0. 설명 예시: 양쪽에서 같은 수를 빼면 등식이 유지된다. 그 뒤 x의 계수를 나눈다. 원리와 계산을 연결해 설명한다.",
+    "synthetic": true
+  },
+  {
+    "id": "teacher-formula-example-b",
+    "teacher_id": "teacher-formula",
+    "unit": "prism_volume",
+    "problem_type": "prism_volume",
+    "problem_family": "example-prism-b",
+    "rights": "project_authored",
+    "approved": true,
+    "content": "문제: 밑넓이가 8이고 높이가 2인 직기둥. 설명 예시: 같은 넓이의 밑면이 높이만큼 쌓인다고 생각한다. 부피는 밑넓이와 높이의 곱이다.",
+    "synthetic": true
+  },
+  {
+    "id": "teacher-balanced-example-a",
+    "teacher_id": "teacher-balanced",
+    "unit": "linear_equation",
+    "problem_type": "linear_equation",
+    "problem_family": "example-balance-a",
+    "rights": "project_authored",
+    "approved": true,
+    "content": "문제: 3x + 6 = 0. 설명 예시: 양쪽에서 같은 수를 빼면 등식이 유지된다. 그 뒤 x의 계수를 나눈다. 원리와 계산을 연결해 설명한다.",
+    "synthetic": true
+  },
+  {
+    "id": "teacher-balanced-example-b",
+    "teacher_id": "teacher-balanced",
+    "unit": "prism_volume",
+    "problem_type": "prism_volume",
+    "problem_family": "example-prism-b",
+    "rights": "project_authored",
+    "approved": true,
+    "content": "문제: 밑넓이가 8이고 높이가 2인 직기둥. 설명 예시: 같은 넓이의 밑면이 높이만큼 쌓인다고 생각한다. 부피는 밑넓이와 높이의 곱이다.",
+    "synthetic": true
+  }
+]

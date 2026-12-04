@@ -1,0 +1,161 @@
+/* Problem confirm, figure and table editors (DESIGN.md 5.6, 5.14, 6.3). */
+
+.list-detail { display: grid; grid-template-columns: minmax(120px, var(--rail-width)) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.problem-rail {
+  position: sticky; inset-block-start: calc(var(--chrome-block) + var(--space-4));
+  display: flex; flex-direction: column; gap: var(--space-1);
+  max-block-size: calc(100dvh - var(--chrome-block) - var(--space-8)); overflow-y: auto; padding-block-end: var(--space-4);
+}
+/* In the editor the document toolbar sticks under the header too, so the rail starts below it. */
+.document-detail .problem-rail {
+  inset-block-start: calc(var(--chrome-block) + var(--doc-toolbar-block) + var(--space-4));
+  max-block-size: calc(100dvh - var(--chrome-block) - var(--doc-toolbar-block) - var(--space-8));
+}
+.problem-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2);
+  min-block-size: 52px; padding: var(--space-3); text-align: start; color: var(--ink);
+  background: transparent; border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--lh-sm);
+}
+.problem-item-heading { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; font-weight: var(--weight-semibold); }
+.problem-item-heading > span { white-space: nowrap; }
+.rail-check { flex: none; color: var(--accent-text); }
+.rail-meta { font-size: var(--text-meta); color: var(--ink-2); font-weight: var(--weight-regular); }
+/* The rail's text line clamps to one line at a word or a whole formula: a formula is one piece (inline-block),
+   so what does not fit drops below the clamp with the ellipsis before it, never a lone `²` or a bracket at the edge. */
+.problem-item-text {
+  grid-column: 1 / -1; min-inline-size: 0; font-size: var(--text-meta); color: var(--ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere;
+}
+.problem-item-text .math-inline { display: inline-block; white-space: nowrap; max-inline-size: 100%; }
+.problem-item-text .math-inline .katex { font-size: 1em; }
+.problem-item.selected { background: var(--accent-wash); }
+.problem-item.selected .problem-item-heading { color: var(--accent-text); }
+@media (hover: hover) { .problem-item:hover:not(.selected) { background: var(--bg-sunken); } }
+
+.section-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-block-end: var(--space-4); }
+.section-head > div { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-inline-size: 0; }
+.section-head h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-xl); }
+.section-head.compact { align-items: center; margin-block-end: 0; }
+
+.source-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+/* A text upload has nothing to compare side by side; the editor keeps a readable measure instead. */
+.source-editor.text-only { grid-template-columns: minmax(0, 1fr); max-inline-size: var(--measure-doc); }
+.source-pane {
+  position: sticky; inset-block-start: calc(var(--chrome-block) + var(--space-4));
+  background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden;
+}
+.source-heading { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--bg-sunken); color: var(--ink-2); font-size: var(--text-meta); }
+.source-image { display: block; inline-size: 100%; block-size: auto; }
+/* The band's box: SourcePage sets its width (the full pane, or less under the zoom cap) and it sits in the middle. */
+.source-crop { overflow: hidden; inline-size: 100%; margin-inline: auto; }
+.source-crop img { display: block; max-inline-size: none; block-size: auto; }
+.source-link { display: inline-flex; align-items: center; gap: var(--space-2); text-decoration: none; }
+.source-pane .source-link { margin: var(--space-3) var(--space-4); }
+
+.recognition-pane { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.number-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: var(--space-3); }
+.number-fields input { inline-size: 100%; }
+.problem-preview { padding: var(--space-3) var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-sm); font-size: var(--text-md); line-height: var(--lh-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+.problem-preview .field-hint, .math-preview .field-hint { display: block; margin-block-end: var(--space-1); font-size: var(--text-sm); white-space: normal; }
+/* The recognised problem as the teacher reads it first (6.3): rendered math, the text's own lines kept. */
+.recognized-text { color: var(--ink); }
+.problem-figures { display: flex; flex-direction: column; gap: var(--space-3); }
+.problem-figures .figure-strip { margin: 0; }
+
+.memo-block { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.memo-block h3 { margin: 0; font-size: var(--text-md); }
+.memo-block p { margin: 0; }
+.confirm-bar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.confirm-bar > .field-hint { margin: 0; font-size: var(--text-sm); }
+.confirmed-line { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--success); }
+.confirmed-line svg { flex: none; }
+.figure-note { margin: 0; font-size: var(--text-sm); }
+.table-add { align-self: flex-start; }
+.confirm-control {
+  display: flex; align-items: flex-start; gap: var(--space-3); min-block-size: var(--target); padding-block: var(--space-2);
+  font-size: var(--text-sm); line-height: var(--lh-sm); cursor: pointer;
+}
+.confirm-control span { padding-block-start: 2px; }
+
+/* Figure section (6.3): a titled card, never a notice that holds a form. */
+.figure-section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.figure-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); inline-size: 100%; }
+.figure-section h3 { margin: 0; font-size: var(--text-md); }
+.figure-section p { margin: 0; }
+.figure-facts { display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; }
+.figure-fact { display: flex; flex-direction: column; gap: var(--space-1); }
+.figure-fact-row { display: flex; align-items: center; gap: var(--space-2); }
+.figure-fact-row input { flex: 1; min-inline-size: 0; font-family: var(--font-mono); font-size: var(--text-sm); }
+.rich-preview { margin: 0; padding-inline-start: var(--space-2); font-size: var(--text-sm); }
+.math-input { font-family: var(--font-mono); font-size: var(--text-sm); }
+
+.graph-choice { display: flex; flex-direction: column; gap: var(--space-3); inline-size: 100%; padding: var(--space-4); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.graph-choice h4 { margin: 0; font-size: var(--text-md); }
+.graph-choice p { margin: 0; }
+.graph-range { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.graph-range .field { min-inline-size: 6.5rem; }
+.graph-tilde { padding-block-end: var(--space-3); color: var(--ink-2); }
+.graph-choice-row { display: grid; grid-template-columns: 2.25rem repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--space-2) var(--space-3); align-items: end; }
+.graph-choice-label { padding-block-end: var(--space-3); font-weight: var(--weight-semibold); }
+.graph-choice-row .field { min-inline-size: 0; }
+
+/* Figure placement and table editor (5.14, F6/F7) */
+.placement-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.placement-item { display: flex; flex-direction: column; gap: var(--space-1); }
+.placement-item .muted { margin: 0; }
+.placement-field { min-inline-size: 9rem; }
+.table-editor { display: flex; flex-direction: column; gap: var(--space-3); }
+.table-editor > .section-head { margin-block-end: 0; }
+.table-edit { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.table-edit-head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.table-edit-head strong { margin-inline-end: auto; font-size: var(--text-md); }
+.table-edit-head .field { flex-direction: row; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.table-edit-head .placement-field { min-inline-size: 0; }
+.table-edit-head .placement-field select { min-block-size: var(--target); padding-inline: var(--space-2) var(--space-8); font-size: var(--text-sm); }
+.table-grid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow-x: auto; }
+.table-grid input { min-block-size: var(--target); padding: 0 var(--space-3); background: var(--bg-surface); border: 0; border-radius: 0; font: inherit; font-size: var(--text-sm); min-inline-size: 0; }
+.table-grid input.table-head { background: var(--bg-sunken); font-weight: var(--weight-semibold); }
+.table-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--ink-2); }
+.problem-tables { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-block: var(--space-3); }
+.problem-table { border-collapse: collapse; font-size: var(--text-sm); }
+.problem-table th, .problem-table td { border: 1px solid var(--line); padding: var(--space-2) var(--space-3); text-align: center; }
+.problem-table th { background: var(--bg-sunken); font-weight: var(--weight-semibold); }
+
+/* Figures on the problem and inside the explanation */
+.figure-strip { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-block: var(--space-3); max-inline-size: 100%; }
+.figure-item { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: 0; max-inline-size: 100%; }
+.figure-strip img { display: block; max-inline-size: 100%; max-block-size: 260px; object-fit: contain; background: var(--paper-print); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.figure-caption { font-size: var(--text-meta); color: var(--ink-2); }
+.editor-paper > .figure-strip { margin-block: 0 var(--space-4); }
+.math-block { max-inline-size: 100%; overflow-x: auto; padding-block: var(--space-2); }
+.math-inline .katex { font-size: 1.05em; }
+.math-invalid { padding: var(--space-3); color: var(--danger); background: var(--danger-wash); border-radius: var(--radius-sm); font-size: var(--text-sm); overflow-wrap: anywhere; }
+
+@media (min-width: 681px) and (max-width: 1199px) {
+  .source-editor { grid-template-columns: 1fr; }
+  .source-pane { position: static; }
+}
+@media (max-width: 960px) {
+  .list-detail { grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-4); }
+}
+@media (max-width: 680px) {
+  .list-detail { grid-template-columns: 1fr; }
+  /* iOS zooms into any field under 16px; the compact mono and table fields step up to the body size. */
+  .math-input, .figure-fact-row input, .table-grid input, .table-edit-head .placement-field select { font-size: var(--text-md); }
+  /* The rail becomes a scroll-snapping strip of chips (5.6). */
+  .problem-rail {
+    position: static; flex-direction: row; gap: var(--space-2); max-block-size: none;
+    overflow-x: auto; padding-block-end: var(--space-2); scroll-snap-type: x mandatory;
+  }
+  .problem-item { flex: none; min-inline-size: 96px; min-block-size: var(--target); grid-template-columns: auto auto; scroll-snap-align: start; }
+  .problem-item-text { display: none; }
+  .source-editor { grid-template-columns: 1fr; gap: var(--space-4); }
+  .source-pane { position: static; }
+  .number-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .confirm-bar:not(.confirmed) { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); align-items: stretch; padding-block: var(--space-3); background: var(--bg-surface); }
+  .confirm-bar:not(.confirmed) > .field-hint { display: none; }
+  .confirm-bar:not(.confirmed) .button { inline-size: 100%; }
+  .graph-choice-row { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr); }
+  .table-edit-head strong { margin-inline-end: 0; }
+  .table-edit-head { justify-content: space-between; }
+}

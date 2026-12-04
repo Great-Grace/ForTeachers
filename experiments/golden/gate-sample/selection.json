@@ -1,0 +1,82 @@
+[
+ {
+  "id": "cal-E2",
+  "frame": "standard"
+ },
+ {
+  "id": "cal-H1",
+  "frame": "standard"
+ },
+ {
+  "id": "com-H1",
+  "frame": "standard"
+ },
+ {
+  "id": "cone-H",
+  "frame": "standard"
+ },
+ {
+  "id": "cyl-H",
+  "frame": "standard"
+ },
+ {
+  "id": "dist-E",
+  "frame": "standard"
+ },
+ {
+  "id": "geo-M2",
+  "frame": "standard"
+ },
+ {
+  "id": "lin-H",
+  "frame": "standard"
+ },
+ {
+  "id": "lin-M",
+  "frame": "standard"
+ },
+ {
+  "id": "m1-E2",
+  "frame": "standard"
+ },
+ {
+  "id": "m2-E2",
+  "frame": "standard"
+ },
+ {
+  "id": "m2-H1",
+  "frame": "standard"
+ },
+ {
+  "id": "mid-M",
+  "frame": "standard"
+ },
+ {
+  "id": "pyth-E",
+  "frame": "standard"
+ },
+ {
+  "id": "pyth-M",
+  "frame": "standard"
+ },
+ {
+  "id": "quad-E",
+  "frame": "standard"
+ },
+ {
+  "id": "quad-H",
+  "frame": "standard"
+ },
+ {
+  "id": "quad-M",
+  "frame": "standard"
+ },
+ {
+  "id": "sim-H",
+  "frame": "standard"
+ },
+ {
+  "id": "sph-H",
+  "frame": "standard"
+ }
+]

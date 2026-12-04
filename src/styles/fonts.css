@@ -1,0 +1,30 @@
+/*! FT Sans Subset: a subset of Pretendard (c) 2021 Kil Hyung-jin, SIL Open Font License 1.1, renamed because
+   'Pretendard' is a Reserved Font Name. Licence text: src/fonts/OFL.txt, shipped as assets/OFL.txt. */
+@font-face {
+  font-family: "FT Sans Subset";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/FTSansSubset-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "FT Sans Subset";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/FTSansSubset-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "FT Sans Subset";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/FTSansSubset-SemiBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "FT Sans Subset";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/FTSansSubset-Bold.woff2") format("woff2");
+}

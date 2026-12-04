@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# ForTeachers on this machine: the dashboard in Docker, the model work by your own agent.
+#
+#   ./ft up              start the server, open the dashboard, and answer requests with claude or codex
+#   ./ft worker [...]    only the worker (options: --backend claude|codex, --model NAME, --parallel N)
+#   ./ft next            for an agent: take one request as files          (skills/forteachers/SKILL.md)
+#   ./ft answer ID FILE  for an agent: hand its answer back
+#   ./ft list | new | open | save | read | make | job | page | export | versions | restore | delete
+#                        the dashboard's work from a shell (agent/desk.py, skills/forteachers/SKILL.md)
+#   ./ft down            stop the server (your data stays in ./data)
+#   ./ft update          get the newest version
+#   ./ft doctor          check Docker, the server, and the agent CLIs
+#   ./ft logs            follow the server's log
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+PORT=${FORTEACHERS_PORT:-8030}
+export FORTEACHERS_PORT=$PORT
+export FORTEACHERS_URL=${FORTEACHERS_URL:-http://127.0.0.1:$PORT}
+export FT_UID=${FT_UID:-$(id -u)} FT_GID=${FT_GID:-$(id -g)}
+
+say() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+
+python() {
+  command -v python3 >/dev/null 2>&1 || die "python3가 필요해요. macOS는 'xcode-select --install', Ubuntu는 'sudo apt install python3'로 설치해 주세요."
+  python3 "$@"
+}
+
+need_docker() {
+  command -v docker >/dev/null 2>&1 || die "Docker가 필요해요. Docker Desktop이나 OrbStack을 설치한 뒤 다시 실행해 주세요."
+  docker info >/dev/null 2>&1 || die "Docker가 꺼져 있어요. Docker Desktop(또는 OrbStack)을 켠 뒤 다시 실행해 주세요."
+}
+
+healthy() { curl -fsS -m 3 "$FORTEACHERS_URL/api/health" >/dev/null 2>&1; }
+
+wait_healthy() {
+  for _ in $(seq 1 90); do
+    healthy && return 0
+    sleep 1
+  done
+  return 1
+}
+
+start() {
+  need_docker
+  mkdir -p data
+  if [ "${FT_BUILD:-0}" = 1 ]; then
+    docker compose up -d --build
+  else
+    # The published image when there is one for this version; a local build otherwise (a clone ahead of a release).
+    docker compose pull -q 2>/dev/null || say "게시된 이미지를 받지 못해 여기서 빌드해요(처음엔 10분쯤 걸려요)."
+    docker compose up -d
+  fi
+  wait_healthy || die "서버가 켜지지 않았어요. ./ft logs 로 이유를 확인해 주세요."
+}
+
+open_dashboard() {
+  [ "${FT_NO_OPEN:-0}" = 1 ] && return 0
+  if command -v open >/dev/null 2>&1; then open "http://localhost:$PORT" || true
+  elif command -v xdg-open >/dev/null 2>&1; then xdg-open "http://localhost:$PORT" >/dev/null 2>&1 || true
+  fi
+}
+
+command=${1:-help}
+[ $# -gt 0 ] && shift
+case "$command" in
+  up)
+    start
+    say "대시보드: http://localhost:$PORT"
+    open_dashboard
+    if command -v claude >/dev/null 2>&1 || command -v codex >/dev/null 2>&1; then
+      exec python3 agent/worker.py run "$@"
+    fi
+    say "claude나 codex 명령이 없어 자동 응답은 켜지 않았어요."
+    say "쓰는 에이전트(Antigravity 등)에서 이 폴더를 열고 '해설 만들어 줘'라고 하면 skills/forteachers/SKILL.md 를 따라 답해요."
+    ;;
+  server) start; say "대시보드: http://localhost:$PORT" ;;
+  worker) healthy || die "서버가 꺼져 있어요. 먼저 ./ft up 을 실행해 주세요."; python agent/worker.py run "$@" ;;
+  next) python agent/worker.py next "$@" ;;
+  answer) python agent/worker.py answer "$@" ;;
+  list|new|open|save|read|make|job|page|export|versions|restore|delete) python agent/desk.py "$command" "$@" ;;
+  down) need_docker; docker compose down ;;
+  logs) need_docker; docker compose logs -f --tail=100 ;;
+  update)
+    need_docker
+    git pull --ff-only
+    docker compose pull || FT_BUILD=1
+    start
+    say "새 버전으로 켰어요."
+    ;;
+  doctor)
+    ok=0
+    if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then say "Docker: 켜져 있어요"; else say "Docker: 꺼져 있거나 없어요"; ok=1; fi
+    if healthy; then say "서버: 켜져 있어요 ($FORTEACHERS_URL)"; else say "서버: 꺼져 있어요 (./ft up)"; ok=1; fi
+    if [ -f data/agent-token ]; then say "연결 정보: 있어요 (data/agent-token)"; else say "연결 정보: 아직 없어요 (서버를 한 번 켜면 생겨요)"; ok=1; fi
+    for name in claude codex; do
+      if command -v "$name" >/dev/null 2>&1; then say "$name: $(command -v "$name")"; else say "$name: 없음"; fi
+    done
+    command -v python3 >/dev/null 2>&1 && say "python3: $(python3 --version 2>&1)" || { say "python3: 없음"; ok=1; }
+    exit $ok
+    ;;
+  help|-h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  *) die "모르는 명령이에요: $command (./ft help)" ;;
+esac

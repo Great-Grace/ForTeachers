@@ -1,0 +1,74 @@
+ForTeachers
+Copyright 2026 Great-Grace
+
+Licensed under the Apache License, Version 2.0, with the "Commons Clause"
+License Condition v1.0. See LICENSE. Because of the Commons Clause this is
+source-available software, not open source as defined by the OSI.
+
+This product bundles or uses the following third-party works.
+
+
+1. Files distributed in this repository
+
+Pretendard (server/fonts/Pretendard-*.otf)
+  Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name 'Pretendard'.
+  SIL Open Font License 1.1 (server/fonts/Pretendard-OFL.txt)
+
+FTSans subset (src/fonts/FTSansSubset-*.woff2)
+  A subset of Pretendard, renamed because the original carries a Reserved Font
+  Name (scripts/subset_pretendard.sh, scripts/rename_subset_font.py).
+  SIL Open Font License 1.1 (src/fonts/OFL.txt; the built dashboard carries it
+  as assets/OFL.txt)
+
+NanumMyeongjo (server/fonts/NanumMyeongjo-Regular.ttf)
+  Copyright (c) 2010 NHN Corporation, with Reserved Font Names including
+  Nanum and NanumMyeongjo.
+  SIL Open Font License 1.1 (server/fonts/NanumMyeongjo-OFL.txt)
+
+STIX Two Math (server/fonts/STIXTwoMath-Regular.ttf)
+  Copyright 2001-2021 The STIX Fonts Project Authors.
+  SIL Open Font License 1.1 (server/fonts/STIXTwoMath-OFL.txt)
+
+
+2. Libraries installed from package registries and bundled into a build
+
+They are not stored in this repository. `pnpm install` and `uv sync` fetch
+them, the built dashboard (dist/) contains the JavaScript ones, and the
+container image contains both. Licences are as declared in each package's own
+metadata; see package.json, pnpm-lock.yaml, server/pyproject.toml and
+server/uv.lock for the full lists and versions.
+
+KaTeX                     MIT (its fonts: see upstream)
+React, React DOM          MIT
+ky                        MIT
+zod                       MIT
+lucide-react              ISC
+SymPy                     BSD
+pydantic                  MIT
+Pillow                    MIT-CMU
+pdfplumber                MIT
+pypdf                     BSD-3-Clause
+pypdfium2                 BSD-3-Clause, Apache-2.0 and its dependencies' licences (see upstream)
+jsonschema                MIT
+typst (Python package)    Apache-2.0
+python-hwpx               Apache-2.0
+PaddleOCR                 Apache-2.0
+PaddlePaddle              Apache-2.0
+
+
+3. Tools installed in the container image, not distributed in this repository
+
+The Dockerfile downloads these when the image is built. Their licences apply
+to the image, not to the files in this repository. The licences below are
+named as their projects publish them and were not checked against files in
+this repository: see upstream.
+
+LibreOffice                         MPL-2.0 (see upstream)
+H2Orestart (LibreOffice extension)  GPL-3.0 (see upstream)
+pandoc                              GPL-2.0-or-later (see upstream)
+Ubuntu base image and its packages (Noto CJK and Nanum fonts, libheif,
+  a Java runtime, uv)               see upstream
+
+The PP-DocLayoutV2 layout model weights are not in the repository or the
+image: PaddleOCR downloads them into ./data/models on first use (see upstream
+for their licence).

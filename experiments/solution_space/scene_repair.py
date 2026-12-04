@@ -1,0 +1,228 @@
+"""Repairs made without another model call: the rejections a model cannot act on (captions, a radius written as point
+names, too many frames, a stage that adds nothing) and the exact placement of points on a stated conic."""
+
+from __future__ import annotations
+
+import math
+import re
+
+from contracts import rejected as _rejected
+from scene_geometry import _conic_shaped, _coords, _formatted, _number, _stage
+from scene_schema import DRAWABLES, TOLERANCE
+from scene_stages import _caption_invalid, _construction_at, _merge_stage
+
+
+def _fix_captions(fixed: dict, notes: list[str]) -> dict:
+    """Empty the scene caption and the stage captions that break the caption rule."""
+    if "caption" in fixed and _caption_invalid(fixed.get("caption")):
+        notes.append(f"dropped an invalid caption {fixed.get('caption')!r} (numbers, formulas or over 40 characters)")
+        fixed = {**fixed, "caption": ""}
+    stages = list(fixed.get("stages") or [])
+    if any(isinstance(entry, dict) and _caption_invalid(entry.get("caption", "")) for entry in stages):
+        fixed = {**fixed, "stages": [{**entry, "caption": ""} if isinstance(entry, dict) and _caption_invalid(
+            entry.get("caption", "")) else entry for entry in stages]}
+        notes.append("dropped the stage captions that break the caption rule (numbers, formulas or over 40 characters)")
+    return fixed
+
+
+def _radius_from_names(circle, radius, coords: dict[str, tuple[float, float]]) -> float | None:
+    """A radius written as a point name is the distance from the centre to that point; written as two point names,
+    the distance between them."""
+    if not isinstance(radius, str):
+        return None
+    if radius in coords and circle.get("center") in coords:
+        return math.dist(coords[radius], coords[circle.get("center")])
+    if len(radius) == 2 and set(radius) <= coords.keys():
+        return math.dist(coords[radius[0]], coords[radius[1]])
+    return None
+
+
+def _fix_named_radii(fixed: dict, notes: list[str]) -> dict:
+    """Give a circle whose radius is written as point names the number those points make."""
+    coords = _coords(fixed)
+    circles = []
+    changed_radius = False
+    for circle in fixed.get("circles", []):
+        radius = circle.get("radius", "") if isinstance(circle, dict) else ""
+        try:
+            _number(radius)
+            circles.append(circle)
+            continue
+        except ValueError:
+            pass
+        guess = _radius_from_names(circle, radius, coords)
+        if guess and guess > TOLERANCE:
+            circles.append({**circle, "radius": _formatted(guess)})
+            notes.append(f"circle at {circle.get('center')}: radius {radius!r} read as the distance {radius} "
+                         f"({_formatted(guess)})")
+            changed_radius = True
+        else:
+            circles.append(circle)
+    return {**fixed, "circles": circles} if changed_radius else fixed
+
+
+def _at_first_stage(item):
+    """An auxiliary element of stage 0 moved to stage 1; anything else as it is."""
+    return {**item, "stage": 1} if isinstance(item, dict) and _stage(item) == 0 and item.get("aux") else item
+
+
+def _holds_less(error: Exception) -> list[str]:
+    """What the stored scene refused, one line per validation error."""
+    return [str(item.get("msg", "")) + " at " + ".".join(str(part) for part in item.get("loc", ()))
+            for item in error.errors()] if hasattr(error, "errors") else [str(error)]
+
+
+def _move_given_aux(fixed: dict, notes: list[str]) -> dict:
+    """Stage 0 is the problem's own figure: an auxiliary element placed there belongs to the first stage."""
+    stages = list(fixed.get("stages") or [])
+    if len(stages) <= 1:
+        return fixed
+    moved_aux = False
+    for kind in DRAWABLES:
+        original = fixed.get(kind) or []
+        moved = [_at_first_stage(item) for item in original]
+        if moved != original:
+            fixed = {**fixed, kind: moved}
+            moved_aux = True
+    if moved_aux:
+        notes.append("moved an auxiliary element from stage 0 to the first stage that draws it")
+    return fixed
+
+
+def _fold_decorative_stages(fixed: dict, notes: list[str]) -> dict:
+    """A stage that only shades or repeats a label carries no construction: fold it into the previous stage."""
+    while len(fixed.get("stages") or []) > 1:
+        stages = fixed["stages"]
+        folding = next((k for k in range(1, len(stages)) if not _construction_at(fixed, k)), None)
+        if folding is None:
+            break
+        fixed = _merge_stage(fixed, folding)
+        notes.append(f"merged stage {folding} into stage {folding - 1} (it added only shading or labels)")
+    return fixed
+
+
+def _fold_recoloured_frames(fixed: dict, notes: list[str]) -> dict:
+    """A frame that differs from the previous one only in highlight colour adds no information."""
+    from server.scene_drawing import layout_scene, scene_from_stage
+    while len(fixed.get("stages") or []) > 1:
+        stages = fixed["stages"]
+        try:
+            spec = scene_from_stage(fixed)
+        except (ValueError, TypeError, KeyError, IndexError) as error:
+            # More than the stored scene holds (e.g. four curves): a rejected drawing, not a failed explanation
+            raise _rejected("Scene does not match its own coordinates",
+                            [f"the drawing holds less than this scene: {line}"
+                             for line in _holds_less(error)[:4]]) from error
+        def shape(frame, spec=spec):
+            content = layout_scene(spec.model_copy(update={"frame": frame})).content
+            content = re.sub(r'rgb\("[^"]*"\)', "rgb()", content)
+            return re.sub(r"\d+(?:\.\d+)?pt", "pt", content)
+        try:
+            same = next((k for k in range(1, len(stages)) if shape(k) == shape(k - 1)), None)
+        except (ValueError, TypeError, KeyError, IndexError):
+            same = None
+        if same is None:
+            break
+        fixed = _merge_stage(fixed, same)
+        notes.append(f"merged stage {same} into stage {same - 1} (its frame differed only in highlight colour)")
+    return fixed
+
+
+def _fold_to_cap(fixed: dict, max_frames: int, notes: list[str]) -> dict:
+    """More frames than the explanation's form shows: fold the stage that adds least, the later one on a tie."""
+    while len(fixed.get("stages") or []) > max_frames:
+        stages = fixed["stages"]
+        scores = {k: sum(1 for kind in DRAWABLES for item in fixed.get(kind) or [] if _stage(item) == k)
+                  for k in range(1, len(stages))}
+        folding = min(scores, key=lambda k: (scores[k], -k))
+        fixed = _merge_stage(fixed, folding)
+        notes.append(f"merged stage {folding} into stage {folding - 1} (at most {max_frames} frames)")
+    return fixed
+
+
+def _auto_fix(output: dict, max_frames: int) -> tuple[dict, list[str]]:
+    """The rejections a model cannot act on: captions, a radius written as a point name, too many frames, a shading-only
+    stage. Fix them here and record a note, so no generation attempt is spent on them."""
+    notes: list[str] = []
+    fixed = _fix_captions(output, notes)
+    fixed = _fix_named_radii(fixed, notes)
+    fixed = _move_given_aux(fixed, notes)
+    fixed = _fold_decorative_stages(fixed, notes)
+    fixed = _fold_recoloured_frames(fixed, notes)
+    fixed = _fold_to_cap(fixed, max_frames, notes)
+    return fixed, notes
+
+
+GUIDE_WORDS = ("점근선", "준선")
+
+
+def _apply_conics(output: dict, stated: list | None, text: str) -> tuple[dict, set[int], list[str], list[str]]:
+    """Curves written as a parabola, ellipse or hyperbola equation (x^2/9-y^2/16=1): which indexes they are, the
+    points corrected to their exact positions (a point near a focus, vertex or the centre becomes that point; a point
+    said to lie on the conic gets the exact coordinate for its x), and what does not hold. A conic must be one the
+    problem's facts or the solution's math state when any are known; asymptotes or a directrix are drawn when the
+    problem or the steps speak of them."""
+    from conics import ConicError, number, read_conic
+    from conics import text as exact_text
+    curves = output.get("curves") if isinstance(output.get("curves"), list) else []
+    found: dict[int, object] = {}
+    issues: list[str] = []
+    fixes: list[str] = []
+    new_curves = list(curves)
+    for i, c in enumerate(curves):
+        expr = c.get("expr", "") if isinstance(c, dict) else ""
+        if not _conic_shaped(expr):
+            continue
+        try:
+            conic = read_conic(expr)
+        except (TypeError, ValueError, ArithmeticError):
+            conic = None
+        if conic is None:
+            issues.append(f"curve {i}: {expr} is neither a function of x nor the equation of a parabola, ellipse "
+                          f"or hyperbola with axes along the coordinate axes")
+            continue
+        if stated and not any(conic.same_as(known) for known in stated):
+            issues.append(f"curve {i}: {expr} is not a parabola, ellipse or hyperbola the problem or the solution "
+                          f"states")
+            continue
+        found[i] = conic
+        new_curves[i] = {**c, "guides": any(word in text for word in GUIDE_WORDS)}
+    if not found:
+        return output, set(), issues, fixes
+    points = [dict(p) for p in output.get("points", []) if isinstance(p, dict)]
+    on = {}
+    for item in output.get("on_curves", []):
+        if isinstance(item, dict) and item.get("curve") in found:
+            on[item.get("point")] = found[item["curve"]]
+    for point in points:
+        try:
+            x, y = float(number(point.get("x", ""))), float(number(point.get("y", "")))
+        except (ConicError, TypeError, ValueError):
+            continue
+        name = point.get("name", "")
+        if name in on:
+            conic = on[name]
+            try:
+                exact = conic.on("x", number(point["x"]), near=y)
+            except ConicError:
+                try:
+                    exact = conic.on("y", number(point["y"]), near=x)
+                except ConicError:
+                    issues.append(f"point {name}: the conic has no point at x = {point['x']}")
+                    continue
+            if exact_text(exact[1]) != point.get("y") or exact_text(exact[0]) != point.get("x"):
+                fixes.append(f"placed {name} exactly on the conic")
+            point["x"], point["y"] = exact_text(exact[0]), exact_text(exact[1])
+            continue
+        for conic in found.values():
+            scale = max(float(conic.a), float(conic.b), abs(float(conic.p)), 1.0)
+            for label, (sx, sy) in conic.special_points():
+                if math.hypot(x - float(sx), y - float(sy)) <= 0.05 * scale:
+                    if (exact_text(sx), exact_text(sy)) != (point.get("x"), point.get("y")):
+                        fixes.append(f"placed {name} exactly at the {label}")
+                    point["x"], point["y"] = exact_text(sx), exact_text(sy)
+                    break
+            else:
+                continue
+            break
+    return {**output, "curves": new_curves, "points": points}, set(found), issues, fixes

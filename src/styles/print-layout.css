@@ -1,0 +1,258 @@
+@page {
+  size: A4;
+  margin: 18mm 14mm 20mm 14mm;
+}
+
+:root {
+  --ft-gothic: "Pretendard", "FT Sans Subset", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --ft-serif: "Nanum Myeongjo", "NanumMyeongjo", "AppleMyungjo", serif;
+}
+
+.ft-print-root {
+  --accent: #1F7A6D;
+  --tint: #E9F2F0;
+  --rule-tint: #A5CAC5;
+  --text-ink: #231F20;
+  --gray-chip: #E6E4DF;
+  --teacher-box-bg: #F4F4F2;
+  font-family: var(--ft-gothic);
+  font-size: 9pt;
+  line-height: 14pt;
+  letter-spacing: -0.02em;
+  color: var(--text-ink);
+  background: #ffffff;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 18mm 14mm 20mm 14mm;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Printed matter keeps the light palette in both themes (F17): paper is not app chrome. `.print-document` in
+   workspace.css paints with theme tokens (`--ink`, `--bg-surface`), so the sheet is pinned here with a selector
+   that outranks it whatever the dark theme does to :root. */
+.ft-print-root.ft-print-root {
+  color-scheme: light;
+  color: var(--text-ink);
+  background: var(--paper-print);
+}
+
+/* 첫 쪽 머리 1단 */
+.ft-print-header {
+  margin-bottom: 4mm;
+  border-bottom: 0.5pt solid var(--text-ink);
+  padding-bottom: 4mm;
+}
+.ft-print-title {
+  font-family: var(--ft-gothic);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 3pt 0;
+  color: var(--text-ink);
+  letter-spacing: 0;
+}
+.ft-print-meta {
+  font-family: var(--ft-gothic);
+  font-size: 7.5pt;
+  color: #6e6e6e;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+/* 본문 2단 */
+.ft-print-body {
+  columns: 2;
+  column-gap: 9mm;
+  column-rule: 0.4pt solid var(--rule-tint);
+}
+
+/* 문항 */
+.ft-print-problem { margin-top: calc(2.2 * 14pt); break-inside: auto; }
+.ft-print-problem:first-child { margin-top: 0; }
+
+/* 문항 머리: 번호 Bold 강조색 + 제목 Medium */
+.ft-print-problem-head {
+  font-family: var(--ft-gothic);
+  margin-bottom: 2.4mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.35pt dotted rgba(35, 31, 32, 0.6);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.ft-print-problem-num {
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 1em;
+  letter-spacing: 0;
+}
+.ft-print-problem-title { font-size: 9.5pt; font-weight: 500; color: var(--text-ink); }
+
+/* 문제 원문 명조: 왼쪽 막대 없음, 머리 아래 점선 아래 2.4mm */
+.ft-print-question {
+  margin: 0 0 calc(5pt + 0.6 * 14pt) 0;
+  font-family: var(--ft-serif);
+  font-size: 9.5pt;
+  line-height: 14pt;
+  color: var(--text-ink);
+  border-left: none;
+  padding-left: 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* 문항 요소들 */
+.ft-print-items { display: flex; flex-direction: column; gap: 5pt; }
+.ft-print-concept { font-family: var(--ft-gothic); font-size: 9pt; line-height: 14pt; color: var(--text-ink); }
+.ft-print-label { font-family: var(--ft-gothic); font-size: 9pt; font-weight: 600; color: var(--accent); margin-right: 1em; }
+
+/* 풀이 단계 */
+.ft-print-step { margin-top: calc(0.3 * 14pt); }
+.ft-print-step-heading {
+  font-family: var(--ft-gothic);
+  font-size: 9pt;
+  font-weight: 500;
+  margin: 0 0 5pt 0;
+  color: var(--text-ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.ft-print-step-num { font-size: 8.5pt; font-weight: 600; color: var(--accent); margin-right: 1.5mm; letter-spacing: 0; }
+.ft-print-step-title { font-weight: 500; }
+.ft-print-step-body { font-family: var(--ft-gothic); font-size: 9pt; line-height: 14pt; color: var(--text-ink); }
+.ft-print-figure { margin: 3pt 0; break-inside: avoid; page-break-inside: avoid; }
+.ft-print-figure .doc-figure { display: block; inline-size: min(380px, 100%); margin-inline: auto; }
+.ft-print-figure-caption { font-family: var(--ft-gothic); font-size: 8.5pt; color: var(--accent); text-align: center; margin-top: 2pt; }
+
+/* 전시 수식: 왼쪽 정렬, 들여쓰기 0 */
+.ft-print-display-math { text-align: left; margin: calc(5pt + 0.3 * 14pt) 0; padding-left: 0; }
+.ft-print-display-math .katex-display { text-align: left; margin: 0; }
+.ft-print-display-math .katex-display > .katex { text-align: left; }
+
+/* 칩: 높이 3.4mm, 모서리 0, 8.5pt Bold */
+.ft-print-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 3.4mm;
+  box-sizing: border-box;
+  padding: 0 1mm;
+  border-radius: 0;
+  border: none;
+  font-family: var(--ft-gothic);
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  margin: 0;
+}
+.ft-print-chip-accent { background: var(--tint); color: var(--accent); }
+.ft-print-chip-gray { background: var(--gray-chip); color: var(--text-ink); }
+.ft-print-chip-review { background: #FAF1DA; color: #76531B; }
+.ft-print-callout-body { font-family: var(--ft-gothic); font-size: 9pt; line-height: 14pt; color: var(--text-ink); margin-top: 2pt; }
+
+/* 주의: 테두리 상자 없음 */
+.ft-print-mistake { margin: calc(0.25 * 14pt) 0; break-inside: avoid; page-break-inside: avoid; }
+.ft-print-wrong-example { margin-top: 5pt; display: flex; align-items: baseline; }
+.ft-print-wrong-label { font-family: var(--ft-gothic); font-size: 9pt; font-weight: 600; color: var(--text-ink); margin-right: 1.5mm; flex-shrink: 0; }
+
+/* 확인: 왼쪽 0.6pt 강조색 선 */
+.ft-print-check {
+  border-left: 0.6pt solid var(--accent);
+  padding: 0.6mm 0 0.6mm 2.5mm;
+  margin: calc(0.25 * 14pt) 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* 교사용: 회색 배경 상자. 단 끝에서 이어질 수 있다(통째로 다음 단 맨 위로 가면 문항과 떨어진다). */
+.ft-print-teacher-box {
+  background: var(--teacher-box-bg);
+  border: none;
+  border-radius: 0;
+  padding: 2.5mm 3mm;
+  margin: calc(0.5 * 14pt) 0;
+  break-inside: auto;
+}
+
+/* 답 줄: 오른쪽 정렬, 위 간격 0, 어두운(#4A4A4A) 정사각 답 아이콘 + 1mm + 답 */
+.ft-print-answer-wrap { display: flex; justify-content: flex-end; margin-top: 0; break-inside: avoid; page-break-inside: avoid; }
+.ft-print-answer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--ft-gothic);
+  font-size: 9pt;
+  line-height: 14pt;
+  color: var(--text-ink);
+}
+.ft-print-answer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3mm;
+  height: 3mm;
+  box-sizing: border-box;
+  border-radius: 0.4mm;
+  background: #4A4A4A;
+  color: #ffffff;
+  font-family: var(--ft-gothic);
+  font-size: 7pt;
+  font-weight: 700;
+  line-height: 1;
+  margin-right: 1mm;
+  flex-shrink: 0;
+}
+.ft-print-answer-text { font-family: var(--ft-gothic); font-size: 9pt; line-height: 14pt; color: var(--text-ink); }
+
+/* 빠른 정답: 별도 쪽이 아니라 본문 끝(2단 흐름 안) */
+.ft-print-quick-answers { margin-top: calc(2.2 * 14pt); break-inside: avoid; page-break-inside: avoid; }
+.ft-print-quick-title {
+  font-family: var(--ft-gothic);
+  font-size: 10pt;
+  font-weight: 700;
+  margin: 0 0 calc(5pt + 0.2 * 14pt) 0;
+  color: var(--text-ink);
+  letter-spacing: 0;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.ft-print-quick-table { width: 100%; border-collapse: collapse; font-family: var(--ft-gothic); table-layout: fixed; }
+.ft-print-quick-table td {
+  width: 20%;
+  padding: 0.6mm 0;
+  min-height: 3.6mm;
+  border-top: 0.35pt solid var(--text-ink);
+  border-bottom: 0.35pt solid var(--text-ink);
+  border-left: none;
+  border-right: none;
+  vertical-align: middle;
+}
+.ft-print-quick-cell { display: flex; align-items: baseline; width: 100%; box-sizing: border-box; }
+.ft-print-quick-num {
+  width: 32%;
+  padding-left: 0.5mm;
+  font-size: 8pt;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: left;
+  letter-spacing: 0;
+  box-sizing: border-box;
+}
+.ft-print-quick-ans { width: 68%; font-size: 8.5pt; text-align: left; color: var(--text-ink); box-sizing: border-box; }
+.ft-print-quick-table tr.ft-print-stripe { background: var(--tint); }
+
+@media print {
+  body { background: transparent; }
+  .ft-print-root {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: none !important;
+  }
+}

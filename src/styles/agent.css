@@ -1,0 +1,50 @@
+/* The teacher's agent connection (ADR-015): the top bar's state, the help on connecting, the note beside an action. */
+.agent-anchor { position: relative; display: inline-flex; }
+.agent-state { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); color: var(--ink-2); white-space: nowrap; }
+.agent-state svg { flex: none; color: var(--success); }
+/* Not connected is something to act on, not an error: the warning tone on a quiet button. */
+.button.agent-missing { padding-inline: var(--space-3); color: var(--warning); white-space: nowrap; }
+
+/* The help is a small panel under its button, like a menu (5.1) but with sentences in it. */
+.agent-help {
+  position: absolute; inset-block-start: calc(100% + var(--space-1)); inset-inline-start: 0; z-index: var(--z-dropdown);
+  display: flex; flex-direction: column; gap: var(--space-3);
+  inline-size: min(340px, calc(100vw - 2 * var(--space-4))); padding: var(--space-4);
+  color: var(--ink); background: var(--bg-raised); border-radius: var(--radius-md); box-shadow: var(--elev-2);
+  font-size: var(--text-sm); font-weight: var(--weight-regular); line-height: var(--lh-sm); text-align: start; white-space: normal;
+}
+.agent-anchor.end .agent-help { inset-inline: auto 0; }
+.agent-help:focus { outline: none; }
+.agent-help p { margin: 0; color: var(--ink-2); }
+.agent-help-title { font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.agent-ways { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding-inline-start: var(--space-5); }
+.agent-ways li > * { display: block; }
+.agent-way { font-weight: var(--weight-semibold); }
+.agent-way-hint { color: var(--ink-2); font-size: var(--text-meta); line-height: var(--lh-meta); }
+.agent-ways li > .agent-command { display: flex; align-items: center; gap: var(--space-2); margin-block: var(--space-1); }
+.agent-command code {
+  flex: 1; min-inline-size: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+  color: var(--ink); background: var(--bg-sunken); font-family: var(--font-mono); font-size: var(--text-sm);
+  user-select: all; overflow-wrap: anywhere;
+}
+.agent-command .button { flex: none; padding-inline: var(--space-3); }
+.agent-help-close { align-self: end; }
+
+.agent-note {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-2);
+  margin: 0; color: var(--ink-2); font-size: var(--text-sm);
+}
+.agent-note > .agent-anchor > .button { padding-inline: var(--space-2); color: var(--accent-text); }
+/* Under the reading card's sentence and button the note takes its own line; above 해설 만들기 it sits at the same
+   edge as the button. */
+.transcribe-action > .agent-note { flex: 1 1 100%; }
+.frame-section > .agent-note { justify-content: end; padding-block-start: var(--space-6); }
+.frame-section > .agent-note + .stage-footer { padding-block-start: var(--space-2); }
+.job-card .agent-note { color: var(--ink-2); }
+
+@media (max-width: 680px) {
+  /* The phone bar has room for the state's icon only; its words stay for a screen reader. */
+  .workspace-header .agent-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .workspace-header .button.agent-missing { min-inline-size: var(--target); padding-inline: 0; }
+}
+.frame-section > .agent-note .agent-help { inset-inline: auto 0; }

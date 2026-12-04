@@ -1,0 +1,84 @@
+/* First run and the step guide (DESIGN.md 6.0, 6.2). */
+
+.getting-started { display: flex; flex-direction: column; gap: var(--space-6); max-inline-size: 960px; margin: var(--space-10) auto var(--space-12); }
+.start-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.start-head h2 { margin: 0; font-size: var(--text-2xl); line-height: var(--lh-2xl); letter-spacing: var(--tracking-heading); }
+.start-head p { margin: 0; max-inline-size: 40em; color: var(--ink-2); font-size: var(--text-md); line-height: var(--lh-md); }
+
+/* Two equal ways in: the teacher's own file (the dashed well) and the sample (a plain card). */
+.start-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: stretch; }
+.start-option.upload-well { justify-content: center; margin: 0; padding: var(--space-8) var(--space-6); }
+.upload-well h3 { margin: var(--space-3) 0 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
+.start-sample {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-8) var(--space-6); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.start-sample h3 { margin: 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
+.start-sample > p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.start-sample-list {
+  display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0 var(--space-3); padding-inline-start: var(--space-5);
+  color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-sm);
+}
+.start-sample-list li::marker { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.start-sample .button { margin-block-start: auto; }
+
+/* The four steps as one ruled row: the order of the work, not four more cards. */
+.start-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: var(--space-5) 0 0;
+  list-style: none; border-block-start: 1px solid var(--line);
+}
+.start-steps li { display: flex; gap: var(--space-3); align-items: flex-start; }
+.start-step-number {
+  display: grid; place-items: center; flex: none; inline-size: var(--space-6); block-size: var(--space-6);
+  color: var(--accent-text); background: var(--accent-wash); border-radius: var(--radius-full);
+  font-size: var(--text-meta); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
+}
+.start-steps strong { display: block; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm); }
+.start-steps p { margin: var(--space-1) 0 0; color: var(--ink-2); font-size: var(--text-meta); line-height: var(--lh-meta); }
+
+.start-style {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center;
+  padding: var(--space-4) var(--space-5); background: var(--accent-wash); border-radius: var(--radius-md);
+}
+.start-style-icon { color: var(--accent-text); }
+.start-style h3 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm); }
+.start-style p { margin: var(--space-1) 0 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
+
+/* Step guide: one quiet line above the step's own content. */
+.stage-guide {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center;
+  margin-block-end: var(--space-5); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--accent-wash); border-radius: var(--radius-sm);
+}
+.stage-guide-icon { color: var(--accent-text); }
+.stage-guide p { margin: 0; color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-sm); line-break: strict; }
+.stage-guide-off { color: var(--ink-2); font-size: var(--text-meta); }
+
+@media (max-width: 900px) {
+  .start-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Short windows (200% zoom on a laptop, 720x450): every start button in the first screen (UC-A06), so the lead
+   sentence, the well's icon and drag hint and the sample's list wait below or drop out. */
+@media (max-height: 520px) {
+  .getting-started { gap: var(--space-4); margin-block: var(--space-4) var(--space-8); }
+  .start-head h2 { font-size: var(--text-xl); line-height: var(--lh-xl); }
+  .start-head p, .start-sample-list, .start-option .upload-icon, .start-option .upload-hint { display: none; }
+  .start-option.upload-well, .start-sample { padding: var(--space-4); }
+  .start-option.upload-well h3 { margin-block-start: 0; }
+  .start-option .button.primary { margin-block-start: var(--space-1); }
+}
+@media (max-width: 680px) {
+  .getting-started { gap: var(--space-4); margin: var(--space-6) auto var(--space-10); }
+  .start-head h2 { font-size: var(--text-xl); line-height: var(--lh-xl); }
+  .start-head p { font-size: var(--text-sm); line-height: var(--lh-sm); }
+  .start-options { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .start-option.upload-well, .start-sample { padding: var(--space-5) var(--space-4); }
+  /* Every start button in the first screen (UC-A06): the sample's problem list waits until there is room. */
+  .start-sample-list { display: none; }
+  .start-sample { align-items: stretch; text-align: center; }
+  .start-steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .start-style { grid-template-columns: auto minmax(0, 1fr); }
+  .start-style .button { grid-column: 1 / -1; justify-self: start; }
+  .stage-guide { grid-template-columns: auto minmax(0, 1fr); padding: var(--space-3); }
+  .stage-guide-off { grid-column: 2; justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); }
+}

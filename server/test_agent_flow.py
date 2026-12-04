@@ -1,0 +1,182 @@
+"""One problem made end to end the way a local installation makes it: the server asks, a worker on the same
+machine answers over the agent routes with the worker script's own client code, and the pipeline checks."""
+
+import importlib.util
+import json
+import os
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from server.test_harness import Remote
+from server.testing import RunningServer, terminal
+
+_spec = importlib.util.spec_from_file_location("ft_worker", Path(__file__).parent.parent / "agent" / "worker.py")
+worker = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(worker)
+
+
+class _Request:
+    def __init__(self, request: dict):
+        self.full_url = "agent"
+        self.data = json.dumps({"model": "scripted", "text": {"format": {"name": request["stage"] + "_response"}},
+                                "input": [{}, {"content": [{"text": request["input"]}]}]}).encode()
+
+
+class Scripted:
+    """Answers each stage like test_harness.Remote does for `x-2=0`, through the worker's backend interface."""
+
+    name = "scripted"
+
+    def __init__(self, bad_narrations: int = 0):
+        self.remote = Remote(bad_narrations=bad_narrations)
+        self.stages: list[str] = []
+        self.repairs: list[str] = []
+        self.lock = threading.Lock()
+
+    def answer(self, request: dict, _image) -> dict:
+        with self.lock:
+            self.stages.append(request["stage"])
+            if "repair_feedback" in request["input"]:
+                self.repairs.append(request["stage"])
+            body = json.loads(self.remote(_Request(request), None).read(1 << 20))
+        return {"output": json.loads(body["output"][0]["content"][0]["text"]), "model": "scripted"}
+
+
+class AgentFlowTests(unittest.TestCase):
+    def setUp(self):
+        self.running = RunningServer()
+        self.addCleanup(self.running.close)
+        environment = mock.patch.dict(os.environ, {"FORTEACHERS_URL": f"http://127.0.0.1:{self.running.server.server_port}",
+                                                   "FORTEACHERS_TOKEN": self.running.app.agent_token})
+        environment.start()
+        self.addCleanup(environment.stop)
+        poll = mock.patch.object(worker, "POLL_SECONDS", 1)
+        poll.start()
+        self.addCleanup(poll.stop)
+
+    def start_worker(self, engine) -> None:
+        stop = threading.Event()
+        thread = threading.Thread(target=worker._loop, args=(1, engine, stop), daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(stop.set)
+
+    def generate(self) -> tuple[list[dict], dict]:
+        browser = self.running.browser
+        worksheet = browser.source(browser.worksheet(), b"x-2=0")
+        worksheet["problems"][0]["confirmed"] = True
+        worksheet = browser.patch(worksheet).data
+        result = browser.request("POST", f"/api/worksheets/{worksheet['id']}/generate",
+                                 {"revision": worksheet["revision"], "problemIds": [worksheet["problems"][0]["id"]]})
+        self.assertEqual(result.status, 202, result.data)
+        stream = browser.events(result.data["jobId"])
+        try:
+            notifications = terminal(stream)
+        finally:
+            stream.close()
+        return notifications, browser.request("GET", f"/api/worksheets/{worksheet['id']}").data
+
+    def test_a_worker_answers_every_stage_and_the_checked_draft_is_stored(self):
+        engine = Scripted()
+        with mock.patch.object(worker, "say"):
+            self.start_worker(engine)
+            notifications, worksheet = self.generate()
+        self.assertEqual(notifications[-1]["state"], "completed", notifications)
+        solution = worksheet["problems"][0]["solution"]
+        self.assertEqual((solution["finalAnswer"], solution["status"]), ("$x = 2$", "draft"))
+        self.assertTrue(any(check["status"] == "pass" for check in solution["checks"]))
+        self.assertLessEqual({"extract", "explore", "narrate"}, set(engine.stages))
+        status = self.running.browser.request("GET", "/api/agent/status").data
+        self.assertEqual((status["provider"], status["connected"], status["waiting"], status["answering"]),
+                         ("agent", True, 0, 0))
+
+    def test_a_rejected_answer_comes_back_to_the_worker_as_a_repair_request(self):
+        engine = Scripted(bad_narrations=1)
+        with mock.patch.object(worker, "say"):
+            self.start_worker(engine)
+            notifications, worksheet = self.generate()
+        self.assertEqual(notifications[-1]["state"], "completed", notifications)
+        self.assertEqual(worksheet["problems"][0]["solution"]["status"], "draft")
+        self.assertIn("narrate", engine.repairs)
+
+    def test_the_request_files_and_the_answer_command_make_the_same_exchange_by_hand(self):
+        import contextlib
+        import io
+        import tempfile
+        engine = Scripted()
+        done = threading.Event()
+        results: list = []
+
+        def run_job() -> None:
+            results.append(self.generate())
+            done.set()
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(worker, "ROOT", Path(folder)):
+            job = threading.Thread(target=run_job, daemon=True)
+            job.start()
+            while not done.is_set():
+                printed = io.StringIO()
+                with contextlib.redirect_stdout(printed):
+                    code = worker.main(["next", "--wait", "1"])
+                if code != 0:
+                    continue
+                laid_out = json.loads(printed.getvalue())
+                request = {"stage": laid_out["stage"], "input": Path(laid_out["input"]).read_text()}
+                self.assertTrue(Path(laid_out["instructions"]).read_text().strip())
+                self.assertEqual(json.loads(Path(laid_out["schema"]).read_text())["type"], "object")
+                Path(laid_out["write_answer_to"]).write_text(json.dumps(engine.answer(request, None)["output"]))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(worker.main(["answer", laid_out["id"], laid_out["write_answer_to"]]), 0)
+                self.assertFalse(Path(laid_out["input"]).exists())  # an answered request leaves no files behind
+            job.join(10)
+        notifications, worksheet = results[0]
+        self.assertEqual(notifications[-1]["state"], "completed", notifications)
+        self.assertEqual(worksheet["problems"][0]["solution"]["finalAnswer"], "$x = 2$")
+
+
+class ClaudeSplitTests(unittest.TestCase):
+    """What the Claude backend puts in the cached system prompt and what stays in the user text."""
+
+    def test_shared_keys_follow_the_instructions_and_the_rest_stays_the_input(self):
+        request = {"instructions": "Read.", "shared": ["verifier_contract", "audience_guide", "method_catalog"],
+                   "input": json.dumps({"problem_text": "x-2=0", "verifier_contract": {"v": 1},
+                                        "audience_guide": ["중1"]}, ensure_ascii=False)}
+        system, text = worker.Claude._split(request)
+        self.assertTrue(system.startswith("Read.\n\n"))
+        self.assertEqual(json.loads(system[system.index("{"):]), {"verifier_contract": {"v": 1},
+                                                                  "audience_guide": ["중1"]})
+        self.assertEqual(json.loads(text), {"problem_text": "x-2=0"})
+
+    def test_a_request_with_nothing_shared_or_no_json_goes_as_it_is(self):
+        for request in ({"instructions": "Read.", "input": '{"problem_text": "x"}'},
+                        {"instructions": "Read.", "input": '{"problem_text": "x"}', "shared": ["open_contract"]},
+                        {"instructions": "Read.", "input": "not json", "shared": ["open_contract"]},
+                        {"instructions": "Read.", "input": '{"open_contract": 1}', "shared": ["open_contract"]}):
+            self.assertEqual(worker.Claude._split(request), ("Read.", request["input"]))
+
+
+class NoAgentTests(unittest.TestCase):
+    def test_a_job_nobody_answers_ends_and_says_to_connect_an_agent(self):
+        running = RunningServer()
+        self.addCleanup(running.close)
+        running.app.broker.wait_for_agent = 0.3
+        browser = running.browser
+        worksheet = browser.source(browser.worksheet(), b"x-2=0")
+        worksheet["problems"][0]["confirmed"] = True
+        worksheet = browser.patch(worksheet).data
+        result = browser.request("POST", f"/api/worksheets/{worksheet['id']}/generate",
+                                 {"revision": worksheet["revision"], "problemIds": [worksheet["problems"][0]["id"]]})
+        stream = browser.events(result.data["jobId"])
+        try:
+            last = terminal(stream)[-1]
+        finally:
+            stream.close()
+        self.assertEqual(last["state"], "failed", last)
+        self.assertEqual(last["missed"][0]["problemId"], worksheet["problems"][0]["id"], last)
+        self.assertIn("연결된 에이전트가 없어", last["message"])
+
+
+if __name__ == "__main__":
+    unittest.main()

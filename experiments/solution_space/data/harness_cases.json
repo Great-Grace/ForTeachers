@@ -1,0 +1,134 @@
+[
+  {
+    "id": "algebra-linear",
+    "domain_id": "kr-high1-algebra-v1",
+    "problem_type": "linear_equation",
+    "problem_family": "algebra-linear",
+    "unit": "linear_equation",
+    "text": "방정식 2x + 3 = 11의 해를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "algebra-quadratic",
+    "domain_id": "kr-high1-algebra-v1",
+    "problem_type": "quadratic_equation",
+    "problem_family": "algebra-quadratic",
+    "unit": "quadratic_equation",
+    "text": "이차방정식 x² - 5x + 6 = 0의 해를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "algebra-inequality",
+    "domain_id": "kr-high1-algebra-v1",
+    "problem_type": "quadratic_inequality",
+    "problem_family": "algebra-inequality",
+    "unit": "quadratic_inequality",
+    "text": "이차부등식 x² - 4x - 5 ≤ 0의 해를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "algebra-vertex",
+    "domain_id": "kr-high1-algebra-v1",
+    "problem_type": "vertex",
+    "problem_family": "algebra-vertex",
+    "unit": "vertex",
+    "text": "이차함수 y = x² - 4x + 1의 꼭짓점 좌표를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "plane-distance",
+    "domain_id": "kr-high1-coordinate-v1",
+    "problem_type": "distance",
+    "problem_family": "plane-distance",
+    "unit": "distance",
+    "text": "좌표평면 위의 점 A(1, 2), B(4, 6) 사이의 거리를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "plane-midpoint",
+    "domain_id": "kr-high1-coordinate-v1",
+    "problem_type": "midpoint",
+    "problem_family": "plane-midpoint",
+    "unit": "midpoint",
+    "text": "선분 AB의 두 끝점이 A(2, 1), B(6, 5)일 때 중점의 좌표를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "plane-pythagorean",
+    "domain_id": "kr-middle-plane-v1",
+    "problem_type": "pythagorean",
+    "problem_family": "plane-pythagorean",
+    "unit": "pythagorean",
+    "text": "직각삼각형의 두 직각변 길이가 각각 3 cm, 4 cm이다. 빗변의 길이를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "plane-similarity",
+    "domain_id": "kr-middle-plane-v1",
+    "problem_type": "similarity",
+    "problem_family": "plane-similarity",
+    "unit": "similarity",
+    "text": "두 삼각형은 서로 닮음이다. 작은 삼각형에서 길이가 4 cm인 변에 대응하는 큰 삼각형의 변을 구하시오. 큰 삼각형과 작은 삼각형의 닮음비는 3:1이다.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "solid-prism-volume",
+    "domain_id": "kr-middle-solid-v1",
+    "problem_type": "prism_volume",
+    "problem_family": "solid-prism-volume",
+    "unit": "prism_volume",
+    "text": "밑넓이가 12 cm²이고 높이가 5 cm인 직기둥의 부피를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "solid-cylinder-surface",
+    "domain_id": "kr-middle-solid-v1",
+    "problem_type": "cylinder_surface",
+    "problem_family": "solid-cylinder-surface",
+    "unit": "cylinder_surface",
+    "text": "반지름이 3 cm이고 높이가 4 cm인 원기둥의 전체 겉넓이를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "solid-cone-volume",
+    "domain_id": "kr-middle-solid-v1",
+    "problem_type": "cone_volume",
+    "problem_family": "solid-cone-volume",
+    "unit": "cone_volume",
+    "text": "밑면의 반지름이 3 cm이고 높이가 4 cm인 원뿔의 부피를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "solid-sphere-volume",
+    "domain_id": "kr-middle-solid-v1",
+    "problem_type": "sphere_volume",
+    "problem_family": "solid-sphere-volume",
+    "unit": "sphere_volume",
+    "text": "반지름이 3 cm인 구의 부피를 구하시오.",
+    "rights": "project_authored",
+    "provenance": "authored_harness_input",
+    "license": "CC0-1.0"
+  }
+]

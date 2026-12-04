@@ -1,0 +1,55 @@
+/* 내 해설 스타일 (ADR-012): the account page's column and section rhythm, plus chips, a method list and versions. */
+.style-loading { display: flex; align-items: center; gap: var(--space-3); color: var(--ink-2); font-size: var(--text-sm); }
+.style-loading p { margin: 0; }
+.style-intro { margin-block-end: var(--space-8); }
+.style-page .notice { inline-size: 100%; margin-block-end: var(--space-8); }
+.style-page .segmented { inline-size: 100%; max-inline-size: 360px; }
+
+/* The chip field and 추가 sit on one row; the field keeps its label so the row still names the input (5.3). */
+.style-chip-form { display: flex; align-items: flex-end; gap: var(--space-2); inline-size: 100%; max-inline-size: 360px; }
+.style-chip-field { flex: 1; min-inline-size: 0; }
+.style-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.style-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding-inline-start: var(--space-3);
+  min-block-size: var(--target); background: var(--bg-sunken); border-radius: var(--radius-full);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--lh-sm);
+}
+.style-chip .icon-button { border-radius: var(--radius-full); }
+.style-instructions { inline-size: 100%; max-inline-size: var(--measure-doc); }
+.style-instructions textarea { resize: vertical; }
+
+.style-search { inline-size: 100%; max-inline-size: 360px; }
+.style-search-row { position: relative; display: flex; }
+.style-search-icon { position: absolute; inset-inline-start: var(--space-3); inset-block-start: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.style-search-row input { padding-inline-start: var(--space-10); }
+.style-methods { display: flex; flex-direction: column; margin: 0; padding: 0; inline-size: 100%; list-style: none; }
+.style-method {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2);
+  border-block-end: 1px solid var(--line);
+}
+.style-method-name { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); min-inline-size: 0; font-size: var(--text-sm); line-height: var(--lh-sm); }
+.style-method-name .muted { font-size: var(--text-meta); }
+.style-method.prefer strong { color: var(--accent-text); }
+.style-method.avoid strong { color: var(--warning); }
+.style-page .style-method .segmented { flex: none; inline-size: 220px; }
+@media (max-width: 680px) {
+  .style-method { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .style-page .style-method .segmented { inline-size: 100%; }
+}
+
+.style-proposals, .style-versions { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; inline-size: 100%; list-style: none; }
+.style-proposal {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-4);
+  background: var(--bg-sunken); border-radius: var(--radius-md); font-size: var(--text-sm); line-height: var(--lh-sm);
+}
+.style-proposal p { margin: 0; color: var(--ink-2); }
+.style-version {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--space-4);
+  align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--lh-sm);
+}
+.style-version.current { background: var(--accent-wash); }
+.style-version-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.style-version-head span { color: var(--ink-2); }
+.style-version-now { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--accent-text); }
+.style-version-time { grid-column: 1; color: var(--ink-2); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.style-version .button { grid-column: 2; grid-row: 1 / span 2; }

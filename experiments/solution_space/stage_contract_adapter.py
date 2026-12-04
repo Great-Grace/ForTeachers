@@ -1,0 +1,118 @@
+"""Adapters between experiment contracts and external contract formats."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from typing import Literal, TypedDict
+
+from artifact_contracts import SourceRef as StageSourceRef
+from artifact_contracts import StageArtifact
+from pydantic import ValidationError
+
+SCHEMA_VERSION = "harness-v1"
+PROMPT_VERSION = "teacher-pipeline-v24"  # v24: an obvious misprint is read as meant (origin derived, for the teacher to confirm), figure facts must be complete enough to solve without the figure (every labelled point's coordinates, polygon sides), choice answers name the circled number(s) with the value, figure choices are named in the solved text (QA 2026-11-24); v23: the page reader is told the text layer's numbers never make a page of answers, solutions or a cover into problems (내신 QA 2026-11-23); v22: a conic the problem states is drawn from its equation in x and y, its special points placed exactly (2026-11-21); v21: each new number or position in a step is made in that step, fold steps get a short title, check and cautions add what the steps do not say, textbook terms list in the shared contract, stage caps by form (judged 2027-09 re-narration, 2026-11-19)
+STRING = {"type": "string"}
+STRINGS = {"type": "array", "items": STRING}
+JSON_VALUE = {"type": "string", "description": "JSON-encoded value; decoded and checked locally."}
+
+
+class ContractError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class SourceRef:
+    document_hash: str
+    page: int = 1
+    crop: list[float] = field(default_factory=lambda: [0, 0, 1, 1])
+    text_span: list[int] | None = None
+    image_ref: str | None = None
+
+
+def stage_artifact_from_json(payload: str) -> StageArtifact:
+    """Read the additive stage envelope without changing provider wire contracts."""
+    try:
+        return StageArtifact.model_validate_json(payload)
+    except ValidationError as error:
+        raise ContractError("Invalid stage artifact") from error
+
+
+def stage_source_from_ref(source: SourceRef, source_id: str) -> StageSourceRef:
+    """Adapt a known source using an explicit identity, never invent one for legacy data."""
+    return StageSourceRef.model_validate_json(json.dumps({
+        "sourceId": source_id, "documentHash": "sha256:" + source.document_hash,
+        "page": source.page, "crop": source.crop, "textSpan": source.text_span, "imageRef": source.image_ref,
+    }, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False))
+
+
+@dataclass
+class GenerationResult:
+    generation_id: str
+    state: str
+    teacher_id: str
+    policy_version: int
+    source: dict | None = None
+    extracted: dict | None = None
+    candidates: list[dict] = field(default_factory=list)
+    selected_path: dict | None = None
+    narration: list[dict] = field(default_factory=list)
+    document: dict = field(default_factory=dict)
+    checks: list[dict] = field(default_factory=list)
+    cost: dict = field(default_factory=dict)
+    provenance: dict = field(default_factory=dict)
+    reason: str | None = None
+    human_review_pending: list[str] = field(default_factory=lambda: ["natural_language_logic", "real_teacher_fit"])
+
+    stage_records: list[RecordData] = field(default_factory=list)
+    stage_artifacts: dict[str, JsonValue] = field(default_factory=dict)
+    failure_code: str | None = None
+    illustration: dict | None = None  # the checked explanation scene (F8), when one helps
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+StageState = Literal["completed", "needs_review", "failed", "unsupported", "unavailable"]
+FailureCode = Literal[
+    "source_invalid", "source_ambiguous", "source_semantic_mismatch",
+    "provider_failure", "budget_blocked", "revision_conflict",
+    "unsupported_verification", "narration_invalid", "render_failure",
+    "above_audience", "unsupported_method", "contradictory_constraints", "unknown_forbidden_method",
+    "timeout",
+]
+type JsonValue = str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]
+
+type Measurement = dict[str, int | dict[str, int]]
+type Cost = dict[str, str | int | float | bool | None]
+
+
+class SourceEvidence(TypedDict):
+    document_hash: str
+    page: int
+    crop: list[float]
+    text_span: list[int] | None
+    image_hash: str | None
+
+
+class RecordData(TypedDict):
+    record_id: str
+    generation_id: str
+    ordinal: int
+    stage: str
+    attempt: int
+    status: StageState
+    terminal_state: str
+    failure_code: FailureCode | None
+    input_hash: str
+    output_hash: str | None
+    model: str | None
+    prompt_version: str
+    schema_version: str
+    policy_version: int
+    source_refs: list[SourceEvidence]
+    artifact_refs: list[str]
+    duration_ms: float
+    usage: Measurement | None
+    cost: Cost
+    record_version: str

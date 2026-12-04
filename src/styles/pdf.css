@@ -1,0 +1,48 @@
+/* PDF preview (DESIGN.md 5.16, 6.7): one-row toolbar under the sticky document toolbar, then the frame fills the
+   rest of the viewport. Only the document toolbar sticks; a second sticky bar at the same offset covered it. */
+.pdf-preview { display: flex; flex-direction: column; gap: var(--space-3); }
+.pdf-toolbar {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+}
+.pdf-toolbar .segmented { min-inline-size: 200px; }
+.pdf-meta { font-size: var(--text-meta); color: var(--ink-2); white-space: nowrap; }
+/* What the export button will do with problems that have no approved explanation, or why it is off (5.16). */
+.pdf-export-note { margin: 0; font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--ink-2); }
+.pdf-toolbar .cluster { margin-inline-start: auto; }
+.pdf-frame-wrap {
+  position: relative;
+  overflow: hidden; block-size: max(420px, calc(100dvh - var(--chrome-block) - var(--doc-toolbar-block) - 132px));
+  /* Printed matter stays light in both themes, and the embedded PDF viewer follows the sheet, not the app (F17). */
+  color-scheme: light; background: var(--bg-canvas); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.pdf-preview-frame { display: block; inline-size: 100%; block-size: 100%; border: 0; background: var(--paper-print); }
+.pdf-preview-frame.pdf-frame-pending { opacity: 0; }
+/* iOS Safari: no frame, a short note and the link that opens the whole sheet (the frame would show one page). */
+.pdf-frame-wrap.unframed { block-size: auto; }
+.pdf-open-only { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6); text-align: center; }
+.pdf-open-only a.button { text-decoration: none; }
+/* A sheet-shaped skeleton on a neutral canvas: a blank dark frame while the PDF was fetching read as a broken
+   page, not as loading (F12). */
+.pdf-loading {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-3); padding: var(--space-6); background: var(--bg-canvas);
+}
+.pdf-loading-sheet {
+  display: flex; flex-direction: column; gap: var(--space-2); inline-size: min(360px, 68%); padding: var(--space-8) var(--space-6);
+  background: var(--paper-print); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--elev-1);
+}
+.pdf-loading .boot-block { inline-size: 100%; block-size: 12px; }
+.pdf-loading .boot-block:nth-child(2) { inline-size: 82%; }
+.pdf-loading .boot-block:nth-child(3) { inline-size: 64%; }
+.pdf-loading p { margin: 0; }
+.pdf-preview > .notice { margin-block: var(--space-1); }
+.compact-only { display: none; }
+.pdf-open-label { white-space: nowrap; }
+
+@media (max-width: 680px) {
+  .pdf-toolbar { position: static; gap: var(--space-2); }
+  .pdf-toolbar .segmented { min-inline-size: 150px; }
+  .pdf-meta, .wide-only, .pdf-open-label { display: none; }
+  .compact-only { display: inline; }
+  .pdf-frame-wrap { block-size: max(380px, calc(100dvh - var(--chrome-block) - 120px)); }
+}

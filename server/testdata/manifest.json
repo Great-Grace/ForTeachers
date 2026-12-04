@@ -1,0 +1,495 @@
+{
+  "source": "experiments/live_eval/cases.json (public cases)",
+  "choices": [
+    "10",
+    "1",
+    "6",
+    "36",
+    "70"
+  ],
+  "known_limits": [
+    "two-column fixtures: the running-head date above the right column is appended to the last problem of the left column, and the footer is appended to the last problem. In two_column_choices.pdf problem 6 also continues from the bottom of the left column into the right column; its single crop covers only the left-column part."
+  ],
+  "fixtures": [
+    {
+      "file": "two_column_short.pdf",
+      "title": "중간고사 대비 단원 평가",
+      "columns": 2,
+      "gutter": 0.5,
+      "problems": [
+        {
+          "case": "ps-M2",
+          "text": "흰 공 3개, 검은 공 2개가 들어 있는 주머니에서 공을 한 개씩 두 번 꺼낸다. 꺼낸 공은 다시 넣지 않는다. 두 번째에 꺼낸 공이 검은 공일 때, 첫 번째에 꺼낸 공도 검은 공일 확률을 구하시오."
+        },
+        {
+          "case": "ps-M1",
+          "text": "남학생 5명, 여학생 4명 중에서 3명의 대표를 뽑을 때, 남학생과 여학생이 모두 포함되도록 뽑는 방법의 수를 구하시오."
+        },
+        {
+          "case": "sim-E",
+          "text": "두 삼각형은 서로 닮음이다. 작은 삼각형에서 길이가 5 cm인 변에 대응하는 큰 삼각형의 변을 구하시오. 큰 삼각형과 작은 삼각형의 닮음비는 2:1이다."
+        },
+        {
+          "case": "sim-M",
+          "text": "두 삼각형은 서로 닮음이다. 작은 삼각형에서 길이가 6 cm인 변에 대응하는 큰 삼각형의 변을 구하시오. 작은 삼각형과 큰 삼각형의 닮음비는 3:5이다."
+        },
+        {
+          "case": "sim-H",
+          "text": "두 삼각형은 서로 닮음이다. 큰 삼각형에서 길이가 7 cm인 변에 대응하는 작은 삼각형의 변을 구하시오. 작은 삼각형과 큰 삼각형의 닮음비는 2:3이다."
+        },
+        {
+          "case": "mid-H2",
+          "text": "두 일차함수 y = 2x + 1, y = -x + 7의 그래프와 x축으로 둘러싸인 삼각형의 넓이를 구하시오."
+        },
+        {
+          "case": "pyth-M",
+          "text": "직각삼각형의 빗변의 길이가 13 cm이고 한 직각변의 길이가 5 cm이다. 다른 직각변의 길이를 구하시오."
+        },
+        {
+          "case": "prism-H",
+          "text": "밑면이 밑변 6 cm, 높이 4 cm인 삼각형이고 기둥의 높이가 10 cm인 삼각기둥의 부피를 구하시오."
+        }
+      ]
+    },
+    {
+      "file": "two_column_choices.pdf",
+      "title": "객관식 단원 평가",
+      "columns": 2,
+      "gutter": 0.5,
+      "problems": [
+        {
+          "case": "ps-H1",
+          "text": "확률변수 X가 정규분포 N(m, 3²)을 따르고 P(X ≤ 8) = P(X ≥ 20)일 때, 확률변수 2X + 1의 평균 E(2X + 1)의 값을 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "com-H1",
+          "text": "이차함수 f(x) = x² - 2x + k의 정의역이 {x | 0 ≤ x ≤ 3}일 때, f(x)의 최댓값이 10이다. 이때 f(x)의 최솟값을 구하시오. (단, k는 상수)",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "com-M2",
+          "text": "1, 2, 3, 4, 5의 숫자가 하나씩 적힌 5장의 카드 중에서 서로 다른 3장을 뽑아 일렬로 나열하여 만들 수 있는 세 자리 자연수 중 홀수의 개수를 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "com-H2",
+          "text": "다항식 P(x)를 x - 1로 나눈 나머지가 3이고 x + 2로 나눈 나머지가 -3이다. P(x)를 x² + x - 2로 나눈 나머지를 R(x)라 할 때, R(4)의 값을 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "dist-M",
+          "text": "좌표평면 위의 두 점 A(-2, 3), B(4, -5) 사이의 거리를 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "mid-M",
+          "text": "선분 AB의 두 끝점이 A(-3, 5), B(5, -1)일 때 중점의 좌표를 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "quad-M",
+          "text": "이차방정식 2x² + 3x - 2 = 0의 해를 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        },
+        {
+          "case": "com-E1",
+          "text": "다항식 P(x) = x³ - 2x² + 3x - 5를 x - 2로 나눈 나머지를 구하시오.",
+          "choices": [
+            "10",
+            "1",
+            "6",
+            "36",
+            "70"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "two_column_long.pdf",
+      "title": "서술형 긴 문장 평가",
+      "columns": 2,
+      "gutter": 0.5,
+      "problems": [
+        {
+          "case": "ps-H2",
+          "text": "어느 공장에서 A 기계가 전체 제품의 60 %, B 기계가 나머지 40 %를 생산한다. A 기계 제품의 불량률은 2 %, B 기계 제품의 불량률은 5 %이다. 이 공장의 제품 중 임의로 한 개를 택했더니 불량품이었을 때, 그것이 A 기계에서 생산된 제품일 확률을 구하시오."
+        },
+        {
+          "case": "mid-H1",
+          "text": "반지름의 길이가 13 cm인 원 O에 평행한 두 현 AB, CD가 있다. AB = 24 cm, CD = 10 cm이고 두 현이 원의 중심 O에 대하여 같은 쪽에 있을 때, 두 현 사이의 거리는 몇 cm인가?"
+        },
+        {
+          "case": "com-H2",
+          "text": "다항식 P(x)를 x - 1로 나눈 나머지가 3이고 x + 2로 나눈 나머지가 -3이다. P(x)를 x² + x - 2로 나눈 나머지를 R(x)라 할 때, R(4)의 값을 구하시오."
+        },
+        {
+          "case": "com-M2",
+          "text": "1, 2, 3, 4, 5의 숫자가 하나씩 적힌 5장의 카드 중에서 서로 다른 3장을 뽑아 일렬로 나열하여 만들 수 있는 세 자리 자연수 중 홀수의 개수를 구하시오."
+        },
+        {
+          "case": "com-H1",
+          "text": "이차함수 f(x) = x² - 2x + k의 정의역이 {x | 0 ≤ x ≤ 3}일 때, f(x)의 최댓값이 10이다. 이때 f(x)의 최솟값을 구하시오. (단, k는 상수)"
+        },
+        {
+          "case": "ps-M1",
+          "text": "남학생 5명, 여학생 4명 중에서 3명의 대표를 뽑을 때, 남학생과 여학생이 모두 포함되도록 뽑는 방법의 수를 구하시오."
+        },
+        {
+          "case": "geo-H2",
+          "text": "공간의 두 점 A(1, 0, 2), B(3, 4, -4)를 지름의 양 끝점으로 하는 구가 xy평면과 만나서 생기는 원의 넓이를 구하시오."
+        },
+        {
+          "case": "mid-H2",
+          "text": "두 일차함수 y = 2x + 1, y = -x + 7의 그래프와 x축으로 둘러싸인 삼각형의 넓이를 구하시오."
+        }
+      ]
+    },
+    {
+      "file": "single_column.pdf",
+      "title": "단일 단 평가",
+      "columns": 1,
+      "gutter": 1.0,
+      "problems": [
+        {
+          "case": "lin-E",
+          "text": "방정식 3x - 5 = 10의 해를 구하시오."
+        },
+        {
+          "case": "quad-E",
+          "text": "이차방정식 x² - 9 = 0의 해를 구하시오."
+        },
+        {
+          "case": "ineq-E",
+          "text": "이차부등식 x² - 9 < 0의 해를 구하시오."
+        },
+        {
+          "case": "dist-E",
+          "text": "좌표평면 위의 두 점 A(0, 0), B(3, 4) 사이의 거리를 구하시오."
+        }
+      ]
+    },
+    {
+      "file": "two_column_sparse_right.pdf",
+      "title": "마지막 문항이 오른쪽 열에만 있는 평가",
+      "columns": 2,
+      "gutter": 0.5,
+      "problems": [
+        {
+          "case": "lin-E",
+          "text": "방정식 3x - 5 = 10의 해를 구하시오."
+        },
+        {
+          "case": "quad-E",
+          "text": "이차방정식 x² - 9 = 0의 해를 구하시오."
+        },
+        {
+          "case": "ineq-E",
+          "text": "이차부등식 x² - 9 < 0의 해를 구하시오."
+        },
+        {
+          "case": "vtx-E",
+          "text": "이차함수 y = (x - 1)² + 2의 꼭짓점 좌표를 구하시오."
+        },
+        {
+          "case": "sph-M",
+          "text": "반지름이 6 cm인 구의 부피를 구하시오."
+        },
+        {
+          "case": "mid-M",
+          "text": "선분 AB의 두 끝점이 A(-3, 5), B(5, -1)일 때 중점의 좌표를 구하시오."
+        }
+      ]
+    },
+    {
+      "file": "exporter_two_page_20.pdf",
+      "title": "다쪽 단원 평가",
+      "columns": 2,
+      "gutter": 0.5,
+      "pages": 2,
+      "single_column_pages": [
+        2
+      ],
+      "numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "problems": [
+        {
+          "case": "lin-E",
+          "text": "방정식 3x - 5 = 10의 해를 구하시오."
+        },
+        {
+          "case": "lin-M",
+          "text": "방정식 5(x - 2) = 3x + 4의 해를 구하시오."
+        },
+        {
+          "case": "lin-H",
+          "text": "방정식 (x + 1)/3 - (x - 2)/4 = 1의 해를 구하시오."
+        },
+        {
+          "case": "quad-E",
+          "text": "이차방정식 x² - 9 = 0의 해를 구하시오."
+        },
+        {
+          "case": "quad-M",
+          "text": "이차방정식 2x² + 3x - 2 = 0의 해를 구하시오."
+        },
+        {
+          "case": "quad-H",
+          "text": "이차방정식 x² - 2x - 1 = 0의 해를 구하시오."
+        },
+        {
+          "case": "ineq-E",
+          "text": "이차부등식 x² - 9 < 0의 해를 구하시오."
+        },
+        {
+          "case": "ineq-M",
+          "text": "이차부등식 2x² - 5x - 3 > 0의 해를 구하시오."
+        },
+        {
+          "case": "ineq-H",
+          "text": "이차부등식 x² - 4x + 4 ≤ 0의 해를 구하시오."
+        },
+        {
+          "case": "vtx-E",
+          "text": "이차함수 y = (x - 1)² + 2의 꼭짓점 좌표를 구하시오."
+        },
+        {
+          "case": "vtx-M",
+          "text": "이차함수 y = 2x² - 8x + 3의 꼭짓점 좌표를 구하시오."
+        },
+        {
+          "case": "vtx-H",
+          "text": "이차함수 y = -1/2x² + 3x - 1의 꼭짓점 좌표를 구하시오."
+        },
+        {
+          "case": "dist-E",
+          "text": "좌표평면 위의 두 점 A(0, 0), B(3, 4) 사이의 거리를 구하시오."
+        },
+        {
+          "case": "dist-M",
+          "text": "좌표평면 위의 두 점 A(-2, 3), B(4, -5) 사이의 거리를 구하시오."
+        },
+        {
+          "case": "dist-H",
+          "text": "좌표평면 위의 두 점 A(1, 1), B(3, 4) 사이의 거리를 구하시오."
+        },
+        {
+          "case": "mid-E",
+          "text": "선분 AB의 두 끝점이 A(0, 0), B(4, 6)일 때 중점의 좌표를 구하시오."
+        },
+        {
+          "case": "mid-M",
+          "text": "선분 AB의 두 끝점이 A(-3, 5), B(5, -1)일 때 중점의 좌표를 구하시오."
+        },
+        {
+          "case": "mid-H",
+          "text": "선분 AB의 두 끝점이 A(1, 2), B(4, 7)일 때 중점의 좌표를 구하시오."
+        },
+        {
+          "case": "pyth-E",
+          "text": "직각삼각형의 두 직각변 길이가 각각 6 cm, 8 cm이다. 빗변의 길이를 구하시오."
+        },
+        {
+          "case": "pyth-M",
+          "text": "직각삼각형의 빗변의 길이가 13 cm이고 한 직각변의 길이가 5 cm이다. 다른 직각변의 길이를 구하시오."
+        }
+      ]
+    },
+    {
+      "file": "exporter_from21.pdf",
+      "title": "후반부 단원 평가",
+      "columns": 2,
+      "gutter": 0.5,
+      "pages": 1,
+      "single_column_pages": [],
+      "numbers": [
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "problems": [
+        {
+          "case": "pyth-M",
+          "text": "직각삼각형의 빗변의 길이가 13 cm이고 한 직각변의 길이가 5 cm이다. 다른 직각변의 길이를 구하시오."
+        },
+        {
+          "case": "pyth-H",
+          "text": "직각삼각형의 두 직각변 길이가 각각 2 cm, 3 cm이다. 빗변의 길이를 구하시오."
+        },
+        {
+          "case": "sim-E",
+          "text": "두 삼각형은 서로 닮음이다. 작은 삼각형에서 길이가 5 cm인 변에 대응하는 큰 삼각형의 변을 구하시오. 큰 삼각형과 작은 삼각형의 닮음비는 2:1이다."
+        },
+        {
+          "case": "sim-M",
+          "text": "두 삼각형은 서로 닮음이다. 작은 삼각형에서 길이가 6 cm인 변에 대응하는 큰 삼각형의 변을 구하시오. 작은 삼각형과 큰 삼각형의 닮음비는 3:5이다."
+        },
+        {
+          "case": "sim-H",
+          "text": "두 삼각형은 서로 닮음이다. 큰 삼각형에서 길이가 7 cm인 변에 대응하는 작은 삼각형의 변을 구하시오. 작은 삼각형과 큰 삼각형의 닮음비는 2:3이다."
+        },
+        {
+          "case": "prism-E",
+          "text": "밑넓이가 20 cm²이고 높이가 3 cm인 직기둥의 부피를 구하시오."
+        },
+        {
+          "case": "prism-M",
+          "text": "밑면의 가로가 3 cm, 세로가 4 cm인 직사각형이고 높이가 5 cm인 직육면체의 부피를 구하시오."
+        },
+        {
+          "case": "prism-H",
+          "text": "밑면이 밑변 6 cm, 높이 4 cm인 삼각형이고 기둥의 높이가 10 cm인 삼각기둥의 부피를 구하시오."
+        }
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "file": "attack_answer_line_before_head.txt",
+      "kind": "text",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 3,
+      "note": "a bare answer line 2 continues problem 1's number and must not head a problem"
+    },
+    {
+      "file": "attack_answer_line_before_head.pdf",
+      "kind": "pdf",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 3,
+      "note": "the same bare answer line 2 in a PDF keeps its problem"
+    },
+    {
+      "file": "attack_number_table.txt",
+      "kind": "text",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 3,
+      "note": "a vertical table of 2, 3, 4 inside problem 1 stays in its problem"
+    },
+    {
+      "file": "attack_number_table.pdf",
+      "kind": "pdf",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 3,
+      "note": "a one-cell-wide table of consecutive numbers is not a run of problem heads"
+    },
+    {
+      "file": "attack_figure_digits.txt",
+      "kind": "text",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 3,
+      "note": "figure digits 2, 3, 4 stay in their problem"
+    },
+    {
+      "file": "attack_figure_digits.pdf",
+      "kind": "pdf",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 3,
+      "note": "large bold figure digits at the left edge are not heads without the exporter's accent head"
+    },
+    {
+      "file": "attack_right_one_line_column.txt",
+      "kind": "text",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 6,
+      "note": "the right column's one-line problem 6 is read after the five left problems"
+    },
+    {
+      "file": "attack_right_one_line_column.pdf",
+      "kind": "pdf",
+      "columns": 2,
+      "gutter": 0.5,
+      "expected": 6,
+      "note": "a right column holding one one-line problem is still a column"
+    },
+    {
+      "file": "attack_left_one_line_column.txt",
+      "kind": "text",
+      "columns": 1,
+      "gutter": 1.0,
+      "expected": 6,
+      "note": "the mirror: the left column's one-line problem 1 does not swallow problem 2"
+    },
+    {
+      "file": "attack_left_one_line_column.pdf",
+      "kind": "pdf",
+      "columns": 2,
+      "gutter": 0.5,
+      "expected": 6,
+      "note": "a left column holding one one-line problem is still a column"
+    }
+  ]
+}

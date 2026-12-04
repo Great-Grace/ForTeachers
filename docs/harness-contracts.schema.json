@@ -1,0 +1,2596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "problemId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Problemid",
+          "type": "string"
+        },
+        "contentHash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Contenthash",
+          "type": "string"
+        },
+        "mediaType": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ],
+          "title": "Mediatype",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        }
+      },
+      "required": [
+        "id",
+        "problemId",
+        "contentHash",
+        "mediaType",
+        "source"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warning",
+            "fail"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2000,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "message"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Choice": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "blockIds": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Blockids",
+          "type": "array"
+        },
+        "passageIds": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Passageids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "blockIds"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "DiagramSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "kind": {
+          "const": "function_graph",
+          "default": "function_graph",
+          "title": "Kind",
+          "type": "string"
+        },
+        "functions": {
+          "items": {
+            "$ref": "#/$defs/FunctionPlot"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Functions",
+          "type": "array"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/PlotPoint"
+          },
+          "maxItems": 8,
+          "title": "Points",
+          "type": "array"
+        },
+        "xLabel": {
+          "default": "x",
+          "maxLength": 20,
+          "title": "Xlabel",
+          "type": "string"
+        },
+        "yLabel": {
+          "default": "y",
+          "maxLength": 20,
+          "title": "Ylabel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "functions"
+      ],
+      "title": "DiagramSpec",
+      "type": "object"
+    },
+    "DocBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "kind": {
+          "enum": [
+            "concept",
+            "step",
+            "answer",
+            "check",
+            "mistake",
+            "teacher_note",
+            "figure",
+            "alternative"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "edition": {
+          "default": "both",
+          "enum": [
+            "both",
+            "teacher"
+          ],
+          "title": "Edition",
+          "type": "string"
+        },
+        "heading": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heading"
+        },
+        "body": {
+          "default": "",
+          "maxLength": 10000,
+          "title": "Body",
+          "type": "string"
+        },
+        "latex": {
+          "anyOf": [
+            {
+              "maxLength": 10000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latex"
+        },
+        "stepRef": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stepref"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "concept",
+                "condition",
+                "case",
+                "direction",
+                "reading",
+                "arithmetic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "edited": {
+          "default": false,
+          "title": "Edited",
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "diagram": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "function_graph": "#/$defs/DiagramSpec",
+                  "scene": "#/$defs/SceneSpec",
+                  "source": "#/$defs/SourceFigure"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/DiagramSpec"
+                },
+                {
+                  "$ref": "#/$defs/SceneSpec"
+                },
+                {
+                  "$ref": "#/$defs/SourceFigure"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diagram"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "DocBlock",
+      "type": "object"
+    },
+    "FunctionPlot": {
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Expr",
+          "type": "string"
+        },
+        "var": {
+          "default": "x",
+          "maxLength": 20,
+          "minLength": 1,
+          "title": "Var",
+          "type": "string"
+        },
+        "start": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "End",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "maxLength": 60,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expr",
+        "start",
+        "end"
+      ],
+      "title": "FunctionPlot",
+      "type": "object"
+    },
+    "GraphChoice": {
+      "additionalProperties": false,
+      "description": "A \"which graph\" problem: the plotted range and each choice's shape. The answer is the choice whose shape\nequals the solved function's computed shape.",
+      "properties": {
+        "variable": {
+          "maxLength": 20,
+          "minLength": 1,
+          "title": "Variable",
+          "type": "string"
+        },
+        "rangeStart": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Rangestart",
+          "type": "string"
+        },
+        "rangeEnd": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Rangeend",
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "$ref": "#/$defs/GraphChoiceShape"
+          },
+          "maxItems": 5,
+          "minItems": 2,
+          "title": "Choices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "variable",
+        "rangeStart",
+        "rangeEnd",
+        "choices"
+      ],
+      "title": "GraphChoice",
+      "type": "object"
+    },
+    "GraphChoiceShape": {
+      "additionalProperties": false,
+      "description": "What one graph choice shows, read by transcription and confirmed by the teacher (F3).",
+      "properties": {
+        "label": {
+          "maxLength": 4,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "start": {
+          "enum": [
+            "negative",
+            "zero",
+            "positive"
+          ],
+          "title": "Start",
+          "type": "string"
+        },
+        "endVsStart": {
+          "enum": [
+            "lower",
+            "equal",
+            "higher"
+          ],
+          "title": "Endvsstart",
+          "type": "string"
+        },
+        "monotonic": {
+          "enum": [
+            "increasing",
+            "decreasing",
+            "none"
+          ],
+          "title": "Monotonic",
+          "type": "string"
+        },
+        "concavity": {
+          "items": {
+            "enum": [
+              "up",
+              "down",
+              "line"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Concavity",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "start",
+        "endVsStart",
+        "monotonic",
+        "concavity"
+      ],
+      "title": "GraphChoiceShape",
+      "type": "object"
+    },
+    "ImageBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "sourceRefs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sourcerefs",
+          "type": "array"
+        },
+        "kind": {
+          "const": "image",
+          "title": "Kind",
+          "type": "string"
+        },
+        "assetId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Assetid",
+          "type": "string"
+        },
+        "alt": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Alt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "assetId"
+      ],
+      "title": "ImageBlock",
+      "type": "object"
+    },
+    "MathBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "sourceRefs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sourcerefs",
+          "type": "array"
+        },
+        "kind": {
+          "const": "math",
+          "title": "Kind",
+          "type": "string"
+        },
+        "latex": {
+          "maxLength": 10000,
+          "title": "Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "latex"
+      ],
+      "title": "MathBlock",
+      "type": "object"
+    },
+    "Passage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "blockIds": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Blockids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "blockIds"
+      ],
+      "title": "Passage",
+      "type": "object"
+    },
+    "PlotPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "X",
+          "type": "string"
+        },
+        "y": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Y",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "maxLength": 20,
+          "title": "Label",
+          "type": "string"
+        },
+        "guides": {
+          "default": true,
+          "title": "Guides",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "PlotPoint",
+      "type": "object"
+    },
+    "Problem": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceRefs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "maxItems": 40,
+          "title": "Sourcerefs",
+          "type": "array"
+        },
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "image": "#/$defs/ImageBlock",
+                "math": "#/$defs/MathBlock",
+                "table": "#/$defs/TableBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/MathBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "maxItems": 200,
+          "title": "Blocks",
+          "type": "array"
+        },
+        "passages": {
+          "items": {
+            "$ref": "#/$defs/Passage"
+          },
+          "maxItems": 20,
+          "title": "Passages",
+          "type": "array"
+        },
+        "choices": {
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "maxItems": 10,
+          "title": "Choices",
+          "type": "array"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/Asset"
+          },
+          "maxItems": 12,
+          "title": "Assets",
+          "type": "array"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subject"
+        },
+        "curriculum": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Curriculum",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "number": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Number",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 20000,
+          "title": "Text",
+          "type": "string"
+        },
+        "memo": {
+          "default": "",
+          "maxLength": 4000,
+          "title": "Memo",
+          "type": "string"
+        },
+        "depth": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "short",
+            "standard",
+            "deep"
+          ],
+          "title": "Depth",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "needsFigure": {
+          "default": false,
+          "title": "Needsfigure",
+          "type": "boolean"
+        },
+        "figureNote": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Figurenote",
+          "type": "string"
+        },
+        "figureFacts": {
+          "items": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Figurefacts",
+          "type": "array"
+        },
+        "figureFactsConfirmed": {
+          "default": false,
+          "title": "Figurefactsconfirmed",
+          "type": "boolean"
+        },
+        "graphChoice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GraphChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "figureCaptions": {
+          "additionalProperties": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "default": {},
+          "maxProperties": 12,
+          "title": "Figurecaptions",
+          "type": "object"
+        },
+        "figureLayout": {
+          "additionalProperties": {
+            "enum": [
+              "right",
+              "below"
+            ],
+            "type": "string"
+          },
+          "default": {},
+          "maxProperties": 24,
+          "title": "Figurelayout",
+          "type": "object"
+        },
+        "solution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Solution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "crop": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crop"
+        },
+        "expectedChoices": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expectedchoices"
+        },
+        "readIssues": {
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Readissues",
+          "type": "array"
+        },
+        "inputFingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputfingerprint"
+        },
+        "artifacts": {
+          "items": {
+            "$ref": "#/$defs/StageArtifact"
+          },
+          "maxItems": 20,
+          "title": "Artifacts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "number",
+        "text"
+      ],
+      "title": "Problem",
+      "type": "object"
+    },
+    "ProofReviewItem": {
+      "additionalProperties": false,
+      "description": "One proof step the teacher must confirm before approval: proofs are not verified automatically.",
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "title": "Text",
+          "type": "string"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "ProofReviewItem",
+      "type": "object"
+    },
+    "SceneAux": {
+      "additionalProperties": false,
+      "description": "An auxiliary construction server/geometry_aux.py adds from the scene's own points.",
+      "properties": {
+        "recipe": {
+          "enum": [
+            "altitude",
+            "median",
+            "incircle",
+            "centroid",
+            "external_tangents"
+          ],
+          "title": "Recipe",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        },
+        "name": {
+          "default": "",
+          "pattern": "^(?:[A-Z][A-Za-z0-9']{0,3})?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "recipe",
+        "args"
+      ],
+      "title": "SceneAux",
+      "type": "object"
+    },
+    "SceneCircle": {
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "Center",
+          "type": "string"
+        },
+        "radius": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Radius",
+          "type": "string"
+        },
+        "aux": {
+          "default": false,
+          "title": "Aux",
+          "type": "boolean"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "center",
+        "radius"
+      ],
+      "title": "SceneCircle",
+      "type": "object"
+    },
+    "SceneConic": {
+      "additionalProperties": false,
+      "description": "A parabola, ellipse or hyperbola in its textbook form, drawn whole (two branches, a closed oval) rather than as\nthe square-root halves a function curve allows: those took four of the three curves a scene holds (QA figures\n2026-11-21, conics 28% of all drawings).\n\nparabola, axis x: (y-k)^2 = 4p(x-h); axis y: (x-h)^2 = 4p(y-k).\nellipse: (x-h)^2/a^2 + (y-k)^2/b^2 = 1.\nhyperbola, axis x: (x-h)^2/a^2 - (y-k)^2/b^2 = 1; axis y: (y-k)^2/a^2 - (x-h)^2/b^2 = 1.\nreach: how far along the axis an open curve is drawn from its vertex (parabola) or centre (hyperbola); empty to\nfit the scene's points. asymptotes and directrix are drawn dashed across the view.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "parabola",
+            "ellipse",
+            "hyperbola"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "h": {
+          "default": "0",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "H",
+          "type": "string"
+        },
+        "k": {
+          "default": "0",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "K",
+          "type": "string"
+        },
+        "a": {
+          "default": "1",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "A",
+          "type": "string"
+        },
+        "b": {
+          "default": "1",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "B",
+          "type": "string"
+        },
+        "p": {
+          "default": "1",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "P",
+          "type": "string"
+        },
+        "axis": {
+          "default": "x",
+          "enum": [
+            "x",
+            "y"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "reach": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Reach",
+          "type": "string"
+        },
+        "asymptotes": {
+          "default": false,
+          "title": "Asymptotes",
+          "type": "boolean"
+        },
+        "directrix": {
+          "default": false,
+          "title": "Directrix",
+          "type": "boolean"
+        },
+        "aux": {
+          "default": false,
+          "title": "Aux",
+          "type": "boolean"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "SceneConic",
+      "type": "object"
+    },
+    "SceneCurve": {
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Expr",
+          "type": "string"
+        },
+        "start": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "End",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "maxLength": 60,
+          "title": "Label",
+          "type": "string"
+        },
+        "aux": {
+          "default": false,
+          "title": "Aux",
+          "type": "boolean"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "expr",
+        "start",
+        "end"
+      ],
+      "title": "SceneCurve",
+      "type": "object"
+    },
+    "SceneMark": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "right_angle",
+            "angle"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "vertex": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "Vertex",
+          "type": "string"
+        },
+        "a": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "A",
+          "type": "string"
+        },
+        "b": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "B",
+          "type": "string"
+        },
+        "value": {
+          "default": "",
+          "maxLength": 30,
+          "title": "Value",
+          "type": "string"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "vertex",
+        "a",
+        "b"
+      ],
+      "title": "SceneMark",
+      "type": "object"
+    },
+    "ScenePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "x": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "X",
+          "type": "string"
+        },
+        "y": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Y",
+          "type": "string"
+        },
+        "aux": {
+          "default": false,
+          "title": "Aux",
+          "type": "boolean"
+        },
+        "showCoordinates": {
+          "default": false,
+          "title": "Showcoordinates",
+          "type": "boolean"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "x",
+        "y"
+      ],
+      "title": "ScenePoint",
+      "type": "object"
+    },
+    "ScenePolygon": {
+      "additionalProperties": false,
+      "properties": {
+        "vertices": {
+          "items": {
+            "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 3,
+          "title": "Vertices",
+          "type": "array"
+        },
+        "shade": {
+          "default": false,
+          "title": "Shade",
+          "type": "boolean"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vertices"
+      ],
+      "title": "ScenePolygon",
+      "type": "object"
+    },
+    "SceneRegion": {
+      "additionalProperties": false,
+      "properties": {
+        "upper": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Upper",
+          "type": "string"
+        },
+        "lower": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Lower",
+          "type": "string"
+        },
+        "start": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "End",
+          "type": "string"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "upper",
+        "lower",
+        "start",
+        "end"
+      ],
+      "title": "SceneRegion",
+      "type": "object"
+    },
+    "SceneSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "A",
+          "type": "string"
+        },
+        "b": {
+          "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
+          "title": "B",
+          "type": "string"
+        },
+        "aux": {
+          "default": false,
+          "title": "Aux",
+          "type": "boolean"
+        },
+        "length": {
+          "default": "",
+          "maxLength": 60,
+          "title": "Length",
+          "type": "string"
+        },
+        "stage": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Stage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "title": "SceneSegment",
+      "type": "object"
+    },
+    "SceneSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "default": "2",
+          "enum": [
+            "2",
+            "3"
+          ],
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "kind": {
+          "const": "scene",
+          "default": "scene",
+          "title": "Kind",
+          "type": "string"
+        },
+        "caption": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Caption",
+          "type": "string"
+        },
+        "axes": {
+          "default": false,
+          "title": "Axes",
+          "type": "boolean"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/SceneStage"
+          },
+          "maxItems": 5,
+          "title": "Stages",
+          "type": "array"
+        },
+        "frame": {
+          "default": 0,
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Frame",
+          "type": "integer"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ScenePoint"
+          },
+          "maxItems": 24,
+          "title": "Points",
+          "type": "array"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/SceneSegment"
+          },
+          "maxItems": 30,
+          "title": "Segments",
+          "type": "array"
+        },
+        "polygons": {
+          "items": {
+            "$ref": "#/$defs/ScenePolygon"
+          },
+          "maxItems": 10,
+          "title": "Polygons",
+          "type": "array"
+        },
+        "circles": {
+          "items": {
+            "$ref": "#/$defs/SceneCircle"
+          },
+          "maxItems": 10,
+          "title": "Circles",
+          "type": "array"
+        },
+        "curves": {
+          "items": {
+            "$ref": "#/$defs/SceneCurve"
+          },
+          "maxItems": 3,
+          "title": "Curves",
+          "type": "array"
+        },
+        "conics": {
+          "items": {
+            "$ref": "#/$defs/SceneConic"
+          },
+          "maxItems": 3,
+          "title": "Conics",
+          "type": "array"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/SceneRegion"
+          },
+          "maxItems": 10,
+          "title": "Regions",
+          "type": "array"
+        },
+        "marks": {
+          "items": {
+            "$ref": "#/$defs/SceneMark"
+          },
+          "maxItems": 10,
+          "title": "Marks",
+          "type": "array"
+        },
+        "aux": {
+          "items": {
+            "$ref": "#/$defs/SceneAux"
+          },
+          "maxItems": 6,
+          "title": "Aux",
+          "type": "array"
+        }
+      },
+      "title": "SceneSpec",
+      "type": "object"
+    },
+    "SceneStage": {
+      "additionalProperties": false,
+      "description": "One step of an evolving figure: stage 0 is the figure as the problem gives it, stage k the k-th step's\naddition; the caption names what the stage adds.",
+      "properties": {
+        "stepId": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Stepid",
+          "type": "string"
+        },
+        "caption": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Caption",
+          "type": "string"
+        }
+      },
+      "title": "SceneStage",
+      "type": "object"
+    },
+    "SkippedForm": {
+      "additionalProperties": false,
+      "description": "A file that holds the same paper twice (a 수능 original's 홀수형 and 짝수형): the pages of the second form\nare left out, and the screen says which form was kept.",
+      "properties": {
+        "kept": {
+          "maxLength": 20,
+          "title": "Kept",
+          "type": "string"
+        },
+        "skipped": {
+          "maxLength": 20,
+          "title": "Skipped",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "maximum": 60,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 60,
+          "title": "Pages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kept",
+        "skipped",
+        "pages"
+      ],
+      "title": "SkippedForm",
+      "type": "object"
+    },
+    "Solution": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 1000,
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 10000,
+          "title": "Summary",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "maxItems": 100,
+          "title": "Steps",
+          "type": "array"
+        },
+        "finalAnswer": {
+          "maxLength": 10000,
+          "title": "Finalanswer",
+          "type": "string"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "maxItems": 200,
+          "title": "Checks",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "audience": {
+          "anyOf": [
+            {
+              "enum": [
+                "m1s1",
+                "m1s2",
+                "m1",
+                "m2s1",
+                "m2s2",
+                "m2",
+                "m3s1",
+                "m3s2",
+                "m3",
+                "h1s1",
+                "h1s2",
+                "h1",
+                "h2s1",
+                "h2s2",
+                "h2",
+                "h3"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "enum": [
+                "short",
+                "standard",
+                "deep"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StageArtifact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "contractStatus": {
+          "default": "legacy_unverified",
+          "enum": [
+            "legacy_unverified",
+            "versioned"
+          ],
+          "title": "Contractstatus",
+          "type": "string"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "enum": [
+                "verified",
+                "cross_checked",
+                "needs_review"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "document": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DocBlock"
+          },
+          "maxItems": 300,
+          "title": "Document",
+          "type": "array"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SolutionReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "acknowledgedChecks": {
+          "default": [],
+          "items": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "title": "Acknowledgedchecks",
+          "type": "array"
+        },
+        "proofReview": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProofReviewItem"
+          },
+          "maxItems": 100,
+          "title": "Proofreview",
+          "type": "array"
+        },
+        "sourceReview": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ProofReviewItem"
+          },
+          "maxItems": 20,
+          "title": "Sourcereview",
+          "type": "array"
+        },
+        "generationId": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generationid"
+        },
+        "policyVersion": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policyversion"
+        },
+        "unconfirmedFigureFacts": {
+          "default": false,
+          "title": "Unconfirmedfigurefacts",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "steps",
+        "finalAnswer",
+        "checks",
+        "status"
+      ],
+      "title": "Solution",
+      "type": "object"
+    },
+    "SolutionReference": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer"
+        },
+        "steps": {
+          "additionalProperties": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "default": {},
+          "title": "Steps",
+          "type": "object"
+        }
+      },
+      "title": "SolutionReference",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "pdf",
+            "image",
+            "text"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pageCount": {
+          "title": "Pagecount",
+          "type": "integer"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "sourceId": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourceid"
+        },
+        "documentHash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Documenthash"
+        },
+        "unreadable": {
+          "anyOf": [
+            {
+              "enum": [
+                "scan",
+                "codes",
+                "math",
+                "office",
+                "layer"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unreadable"
+        },
+        "skippedForm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SkippedForm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "pageCount",
+        "url"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SourceFigure": {
+      "additionalProperties": false,
+      "description": "The problem's own figure shown again in the explanation (F8): one of the problem's assets, not a drawing.",
+      "properties": {
+        "schemaVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "kind": {
+          "const": "source",
+          "default": "source",
+          "title": "Kind",
+          "type": "string"
+        },
+        "assetId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Assetid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assetId"
+      ],
+      "title": "SourceFigure",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "documentHash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Documenthash",
+          "type": "string"
+        },
+        "page": {
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "crop": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Crop",
+          "type": "array"
+        },
+        "textSpan": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Textspan"
+        },
+        "imageRef": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Imageref"
+        }
+      },
+      "required": [
+        "sourceId",
+        "documentHash",
+        "page",
+        "crop"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "StageArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "sourceRefs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "maxItems": 40,
+          "title": "Sourcerefs",
+          "type": "array"
+        },
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "image": "#/$defs/ImageBlock",
+                "math": "#/$defs/MathBlock",
+                "table": "#/$defs/TableBlock",
+                "text": "#/$defs/TextBlock"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/MathBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              }
+            ]
+          },
+          "maxItems": 200,
+          "title": "Blocks",
+          "type": "array"
+        },
+        "passages": {
+          "items": {
+            "$ref": "#/$defs/Passage"
+          },
+          "maxItems": 20,
+          "title": "Passages",
+          "type": "array"
+        },
+        "choices": {
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "maxItems": 10,
+          "title": "Choices",
+          "type": "array"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/Asset"
+          },
+          "maxItems": 12,
+          "title": "Assets",
+          "type": "array"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subject"
+        },
+        "curriculum": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Curriculum",
+          "type": "array"
+        },
+        "artifactId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "problemId": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Problemid",
+          "type": "string"
+        },
+        "inputFingerprint": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Inputfingerprint",
+          "type": "string"
+        },
+        "policyVersion": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Policyversion",
+          "type": "string"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/StageCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "createdFromRevision": {
+          "minimum": 1,
+          "title": "Createdfromrevision",
+          "type": "integer"
+        },
+        "stage": {
+          "enum": [
+            "restore",
+            "confirm",
+            "solve",
+            "verify",
+            "narrate",
+            "approve",
+            "export"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "ready",
+            "failed",
+            "needs_review",
+            "approved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceRefs",
+        "artifactId",
+        "problemId",
+        "inputFingerprint",
+        "policyVersion",
+        "checks",
+        "createdFromRevision",
+        "stage",
+        "status"
+      ],
+      "title": "StageArtifact",
+      "type": "object"
+    },
+    "StageCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "enum": [
+            "restore",
+            "confirm",
+            "solve",
+            "verify",
+            "narrate",
+            "approve",
+            "export"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warning",
+            "fail",
+            "unsupported",
+            "unassessed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2000,
+          "title": "Message",
+          "type": "string"
+        },
+        "verifierVersion": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verifierversion"
+        }
+      },
+      "required": [
+        "stage",
+        "status",
+        "message"
+      ],
+      "title": "StageCheck",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "heading": {
+          "maxLength": 1000,
+          "title": "Heading",
+          "type": "string"
+        },
+        "body": {
+          "maxLength": 10000,
+          "title": "Body",
+          "type": "string"
+        },
+        "latex": {
+          "anyOf": [
+            {
+              "maxLength": 10000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latex"
+        }
+      },
+      "required": [
+        "heading",
+        "body"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TableBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "sourceRefs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sourcerefs",
+          "type": "array"
+        },
+        "kind": {
+          "const": "table",
+          "title": "Kind",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "rows"
+      ],
+      "title": "TableBlock",
+      "type": "object"
+    },
+    "TextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "sourceRefs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sourcerefs",
+          "type": "array"
+        },
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 20000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text"
+      ],
+      "title": "TextBlock",
+      "type": "object"
+    },
+    "Worksheet": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "frame": {
+          "default": "standard",
+          "enum": [
+            "standard",
+            "lesson",
+            "mistakes"
+          ],
+          "title": "Frame",
+          "type": "string"
+        },
+        "audience": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "m1s1",
+            "m1s2",
+            "m1",
+            "m2s1",
+            "m2s2",
+            "m2",
+            "m3s1",
+            "m3s2",
+            "m3",
+            "h1s1",
+            "h1s2",
+            "h1",
+            "h2s1",
+            "h2s2",
+            "h2",
+            "h3"
+          ],
+          "title": "Audience",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "problems": {
+          "items": {
+            "$ref": "#/$defs/Problem"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "updatedAt": {
+          "title": "Updatedat",
+          "type": "string"
+        },
+        "jobId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Jobid"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "revision",
+        "updatedAt"
+      ],
+      "title": "Worksheet",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/StageArtifact"
+    },
+    {
+      "$ref": "#/$defs/Worksheet"
+    }
+  ],
+  "examples": [
+    {
+      "sourceRefs": [
+        {
+          "sourceId": "source-1",
+          "documentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "page": 1,
+          "crop": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "textSpan": null,
+          "imageRef": null
+        }
+      ],
+      "blocks": [
+        {
+          "id": "text-1",
+          "kind": "text",
+          "text": "x + 1 = 2",
+          "sourceRefs": [
+            {
+              "sourceId": "source-1",
+              "documentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "page": 1,
+              "crop": [
+                0.1,
+                0.2,
+                0.9,
+                0.8
+              ],
+              "textSpan": null,
+              "imageRef": null
+            }
+          ]
+        },
+        {
+          "id": "math-1",
+          "kind": "math",
+          "latex": "x+1=2"
+        },
+        {
+          "id": "image-1",
+          "kind": "image",
+          "assetId": "asset-1",
+          "alt": "Authored diagram"
+        },
+        {
+          "id": "table-1",
+          "kind": "table",
+          "rows": [
+            [
+              "x",
+              "y"
+            ],
+            [
+              "1",
+              "2"
+            ]
+          ]
+        }
+      ],
+      "passages": [
+        {
+          "id": "passage-1",
+          "blockIds": [
+            "text-1",
+            "image-1"
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "choice-1",
+          "label": "A",
+          "blockIds": [
+            "math-1"
+          ],
+          "passageIds": [
+            "passage-1"
+          ]
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-1",
+          "problemId": "problem-1",
+          "contentHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "mediaType": "image/png",
+          "source": {
+            "sourceId": "source-1",
+            "documentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "page": 1,
+            "crop": [
+              0.1,
+              0.2,
+              0.9,
+              0.8
+            ],
+            "textSpan": null,
+            "imageRef": null
+          }
+        }
+      ],
+      "subject": "math",
+      "curriculum": [
+        "authored-example"
+      ],
+      "artifactId": "artifact-1",
+      "problemId": "problem-1",
+      "inputFingerprint": "sha256:dc0ca52912adf604c1528adf4e24118c7c4d85be47b199d675c83e7f16951ab1",
+      "policyVersion": "teacher-policy-1",
+      "checks": [
+        {
+          "stage": "verify",
+          "status": "unassessed",
+          "message": "Authored contract example"
+        }
+      ],
+      "createdFromRevision": 1,
+      "stage": "solve",
+      "status": "needs_review"
+    },
+    {
+      "id": "worksheet-legacy",
+      "title": "Authored legacy worksheet",
+      "revision": 1,
+      "updatedAt": "2026-10-13T00:00:00Z",
+      "problems": [
+        {
+          "id": "problem-legacy",
+          "number": "1",
+          "text": "x=1",
+          "solution": {
+            "title": "Legacy",
+            "summary": "",
+            "steps": [
+              {
+                "heading": "Solve",
+                "body": "x=1"
+              }
+            ],
+            "finalAnswer": "1",
+            "checks": [],
+            "status": "draft"
+          }
+        }
+      ]
+    }
+  ]
+}

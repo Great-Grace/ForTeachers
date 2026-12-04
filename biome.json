@@ -1,0 +1,10 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "vcs": { "enabled": false },
+  "files": {
+    "includes": ["src/**", "tests/**", "*.ts", "!**/dist", "!**/experiments", "!**/server", "!**/node_modules", "!**/*.css", "!!.claude"]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": { "enabled": true }
+}

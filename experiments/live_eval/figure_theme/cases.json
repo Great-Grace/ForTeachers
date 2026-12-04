@@ -1,0 +1,1839 @@
+[
+ {
+  "id": "ft-T01",
+  "level": "H",
+  "subject": "",
+  "type": "trig_area",
+  "text": "삼각형 ABC에서 AB=5, AC=7이고 ∠A=60°일 때, 삼각형 ABC의 넓이를 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "35*sqrt(3)/4",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "5",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "7/2",
+     "y": "7*sqrt(3)/2"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "5"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "C",
+     "b": "A",
+     "length": "7"
+    }
+   ],
+   "polygons": [],
+   "circles": [],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "A",
+     "a": "B",
+     "b": "C",
+     "value": "60"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T02",
+  "level": "H",
+  "subject": "",
+  "type": "trig_area_split",
+  "text": "그림과 같이 삼각형 ABC에서 점 D는 변 BC 위에 있다. ∠BAD=30°, AB=3, AC=4일 때, BD : DC를 구하시오. [3점]",
+  "kind": "ratio",
+  "oracle": "3:8",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": true,
+  "figure_facts": [
+   "∠DAC=90°",
+   "점 D는 선분 BC 위에 있다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "3*sqrt(3)/2",
+     "y": "3/2"
+    },
+    {
+     "name": "C",
+     "x": "0",
+     "y": "-4"
+    },
+    {
+     "name": "D",
+     "x": "12*sqrt(3)/11",
+     "y": "0"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "3"
+    },
+    {
+     "a": "A",
+     "b": "C",
+     "length": "4"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "D",
+     "length": ""
+    }
+   ],
+   "polygons": [],
+   "circles": [],
+   "marks": [
+    {
+     "kind": "right_angle",
+     "vertex": "A",
+     "a": "D",
+     "b": "C",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T03",
+  "level": "H",
+  "subject": "",
+  "type": "trig_sine_rule",
+  "text": "삼각형 ABC에서 AB=8, ∠A=45°, ∠B=105°일 때, 삼각형 ABC의 외접원의 반지름의 길이 R를 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "8",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "2*sqrt(2)-2*sqrt(6)",
+     "y": "2*sqrt(6)+2*sqrt(2)"
+    },
+    {
+     "name": "B",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "8*sqrt(2)",
+     "y": "0"
+    },
+    {
+     "name": "O",
+     "x": "4*sqrt(2)",
+     "y": "4*sqrt(2)"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "8"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "C",
+     "b": "A",
+     "length": ""
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "8"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "B",
+     "a": "A",
+     "b": "C",
+     "value": "105"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T04",
+  "level": "H",
+  "subject": "",
+  "type": "trig_cosine_rule",
+  "text": "삼각형 ABC에서 AB=6, BC=10, ∠B=120°일 때, AC의 길이를 구하시오. [2점]",
+  "kind": "value",
+  "oracle": "14",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 2,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "6",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "-5",
+     "y": "5*sqrt(3)"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "6"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": "10"
+    },
+    {
+     "a": "C",
+     "b": "A",
+     "length": ""
+    }
+   ],
+   "polygons": [],
+   "circles": [],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "B",
+     "a": "A",
+     "b": "C",
+     "value": "120"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T05",
+  "level": "H",
+  "subject": "",
+  "type": "cyclic_quadrilateral",
+  "text": "원에 내접하는 사각형 ABCD에서 AB=2, BC=4, CD=4, ∠ABC=120°일 때, AD의 길이를 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "6",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "-1",
+     "y": "sqrt(3)"
+    },
+    {
+     "name": "B",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "4",
+     "y": "0"
+    },
+    {
+     "name": "D",
+     "x": "32/7",
+     "y": "16*sqrt(3)/7"
+    },
+    {
+     "name": "O",
+     "x": "2",
+     "y": "4*sqrt(3)/3"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "2"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": "4"
+    },
+    {
+     "a": "C",
+     "b": "D",
+     "length": "4"
+    },
+    {
+     "a": "D",
+     "b": "A",
+     "length": "6"
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "2*sqrt(21)/3"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "B",
+     "a": "A",
+     "b": "C",
+     "value": "120"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T06",
+  "level": "H",
+  "subject": "",
+  "type": "tangent_chord",
+  "text": "그림과 같이 원 O에 내접하는 삼각형 ABC에서 ∠ABC=30°이고, 점 A에서의 접선이 직선 BC와 점 D에서 만난다. ∠ADB=30°, AB=6일 때, BD의 길이를 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "6*sqrt(3)",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": true,
+  "figure_facts": [
+   "직선 AD는 원 O에 점 A에서 접한다",
+   "점 D는 선분 BC를 C 쪽으로 연장한 직선 위에 있다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "6",
+     "y": "2*sqrt(3)"
+    },
+    {
+     "name": "B",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "8",
+     "y": "0"
+    },
+    {
+     "name": "O",
+     "x": "4",
+     "y": "0"
+    },
+    {
+     "name": "D",
+     "x": "12",
+     "y": "0"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "6"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "C",
+     "b": "D",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "D",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "O",
+     "length": "",
+     "aux": true
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "4"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "right_angle",
+     "vertex": "A",
+     "a": "D",
+     "b": "O",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T07",
+  "level": "H",
+  "subject": "",
+  "type": "trig_area",
+  "text": "삼각형 ABC에서 AB=6, ∠A=30°, ∠B=60°일 때, 삼각형 ABC의 넓이를 구하시오. [2점]",
+  "kind": "value",
+  "oracle": "9*sqrt(3)/2",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 2,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "6",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "9/2",
+     "y": "3*sqrt(3)/2"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "6"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "C",
+     "b": "A",
+     "length": ""
+    }
+   ],
+   "polygons": [],
+   "circles": [],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "B",
+     "a": "A",
+     "b": "C",
+     "value": "60"
+    },
+    {
+     "kind": "right_angle",
+     "vertex": "C",
+     "a": "A",
+     "b": "B",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T08",
+  "level": "H",
+  "subject": "",
+  "type": "trig_area",
+  "text": "그림과 같이 삼각형 ABC에서 점 H는 꼭짓점 A에서 변 BC에 내린 수선의 발이고, ∠ABC=30°, ∠ACB=45°이다. AH=4일 때, BC의 길이를 구하시오. [4점]",
+  "kind": "value",
+  "oracle": "4+4*sqrt(3)",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 4,
+  "needs_figure": true,
+  "figure_facts": [
+   "AH=4",
+   "∠ABC=30°",
+   "∠ACB=45°",
+   "선분 AH는 변 BC와 수직이다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "B",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "H",
+     "x": "4*sqrt(3)",
+     "y": "0"
+    },
+    {
+     "name": "A",
+     "x": "4*sqrt(3)",
+     "y": "4"
+    },
+    {
+     "name": "C",
+     "x": "4*sqrt(3)+4",
+     "y": "0"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "H",
+     "length": "4",
+     "aux": true
+    }
+   ],
+   "polygons": [],
+   "circles": [],
+   "marks": [
+    {
+     "kind": "right_angle",
+     "vertex": "H",
+     "a": "A",
+     "b": "C",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T09",
+  "level": "H",
+  "subject": "",
+  "type": "inscribed_angle",
+  "text": "그림과 같이 반지름의 길이가 6인 원 O의 현 AB의 길이가 6$\\sqrt{3}$이고, 점 P는 원 O 위의 점이다. ∠APB의 크기를 구하시오. [2점]",
+  "kind": "value",
+  "oracle": "60",
+  "unit": "deg",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 2,
+  "needs_figure": true,
+  "figure_facts": [
+   "점 P는 현 AB에 대하여 원 O의 중심과 같은 쪽에 있는 호 위에 있다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "O",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "A",
+     "x": "-3*sqrt(3)",
+     "y": "3"
+    },
+    {
+     "name": "B",
+     "x": "3*sqrt(3)",
+     "y": "3"
+    },
+    {
+     "name": "P",
+     "x": "0",
+     "y": "-6"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "6*sqrt(3)"
+    },
+    {
+     "a": "P",
+     "b": "A",
+     "length": ""
+    },
+    {
+     "a": "P",
+     "b": "B",
+     "length": ""
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "6"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "P",
+     "a": "A",
+     "b": "B",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T10",
+  "level": "H",
+  "subject": "",
+  "type": "trig_area",
+  "text": "삼각형 ABC에서 AB=4, AC=6이고 넓이가 6$\\sqrt{3}$이다. ∠A가 예각일 때, BC의 길이를 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "2*sqrt(7)",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "4",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "3",
+     "y": "3*sqrt(3)"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "4"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "C",
+     "b": "A",
+     "length": "6"
+    }
+   ],
+   "polygons": [],
+   "circles": [],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-T11",
+  "level": "H",
+  "subject": "",
+  "type": "cyclic_quadrilateral",
+  "text": "원에 내접하는 사각형 ABCD에서 AB=3, BC=5, CD=6, DA=4일 때, $\\cos A$의 값을 구하시오. [4점]",
+  "kind": "value",
+  "oracle": "-3/7",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 4,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "3",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "54/13",
+     "y": "20*sqrt(10)/13"
+    },
+    {
+     "name": "D",
+     "x": "-12/7",
+     "y": "8*sqrt(10)/7"
+    },
+    {
+     "name": "O",
+     "x": "3/2",
+     "y": "37*sqrt(10)/40"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": "3"
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": "5"
+    },
+    {
+     "a": "C",
+     "b": "D",
+     "length": "6"
+    },
+    {
+     "a": "D",
+     "b": "A",
+     "length": "4"
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "sqrt(1729/160)"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "A",
+     "a": "B",
+     "b": "D",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-T12",
+  "level": "H",
+  "subject": "",
+  "type": "tangent_chord",
+  "text": "그림과 같이 원 O에 내접하는 삼각형 ABC에서 ∠ABC=50°, ∠ACB=30°이고, 점 A에서의 접선이 직선 BC와 점 D에서 만난다. ∠ADB의 크기를 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "20",
+  "unit": "deg",
+  "audience": "algebra",
+  "audience_basis": "[12대수02-03] 사인법칙과 코사인법칙을 이해하고, 실생활 문제를 해결할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": true,
+  "figure_facts": [
+   "직선 AD는 원 O에 점 A에서 접한다",
+   "점 D는 선분 BC를 B 쪽으로 연장한 직선 위에 있다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "3.2635",
+     "y": "3.8893"
+    },
+    {
+     "name": "B",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "10",
+     "y": "0"
+    },
+    {
+     "name": "O",
+     "x": "5",
+     "y": "-0.8816"
+    },
+    {
+     "name": "D",
+     "x": "-7.4223",
+     "y": "0"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "D",
+     "length": ""
+    },
+    {
+     "a": "A",
+     "b": "O",
+     "length": "",
+     "aux": true
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "5.0771"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "angle",
+     "vertex": "D",
+     "a": "A",
+     "b": "C",
+     "value": ""
+    },
+    {
+     "kind": "right_angle",
+     "vertex": "A",
+     "a": "D",
+     "b": "O",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "ft-S01",
+  "level": "H",
+  "subject": "",
+  "type": "series_shaded",
+  "text": "그림과 같이 한 변의 길이가 2인 정사각형 R₁의 각 변의 중점을 연결하여 정사각형 R₂를 만들고, R₂의 각 변의 중점을 연결하여 정사각형 R₃를 만든다. 이와 같은 과정을 계속할 때, R₁과 R₂ 사이의 영역, R₃와 R₄ 사이의 영역, …을 모두 색칠한 도형의 넓이의 합을 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "8/3",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": true,
+  "figure_facts": [
+   "색칠된 영역은 R₁과 R₂ 사이의 네 모서리 부분이다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "2",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "2",
+     "y": "2"
+    },
+    {
+     "name": "D",
+     "x": "0",
+     "y": "2"
+    },
+    {
+     "name": "E",
+     "x": "1",
+     "y": "0"
+    },
+    {
+     "name": "F",
+     "x": "2",
+     "y": "1"
+    },
+    {
+     "name": "G",
+     "x": "1",
+     "y": "2"
+    },
+    {
+     "name": "H",
+     "x": "0",
+     "y": "1"
+    },
+    {
+     "name": "I",
+     "x": "3/2",
+     "y": "1/2"
+    },
+    {
+     "name": "J",
+     "x": "3/2",
+     "y": "3/2"
+    },
+    {
+     "name": "K",
+     "x": "1/2",
+     "y": "3/2"
+    },
+    {
+     "name": "L",
+     "x": "1/2",
+     "y": "1/2"
+    }
+   ],
+   "segments": [
+    {
+     "a": "A",
+     "b": "B",
+     "length": ""
+    },
+    {
+     "a": "B",
+     "b": "C",
+     "length": ""
+    },
+    {
+     "a": "C",
+     "b": "D",
+     "length": ""
+    },
+    {
+     "a": "D",
+     "b": "A",
+     "length": ""
+    },
+    {
+     "a": "E",
+     "b": "F",
+     "length": ""
+    },
+    {
+     "a": "F",
+     "b": "G",
+     "length": ""
+    },
+    {
+     "a": "G",
+     "b": "H",
+     "length": ""
+    },
+    {
+     "a": "H",
+     "b": "E",
+     "length": ""
+    },
+    {
+     "a": "I",
+     "b": "J",
+     "length": ""
+    },
+    {
+     "a": "J",
+     "b": "K",
+     "length": ""
+    },
+    {
+     "a": "K",
+     "b": "L",
+     "length": ""
+    },
+    {
+     "a": "L",
+     "b": "I",
+     "length": ""
+    }
+   ],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "E",
+      "H"
+     ],
+     "shade": true
+    },
+    {
+     "vertices": [
+      "B",
+      "F",
+      "E"
+     ],
+     "shade": true
+    },
+    {
+     "vertices": [
+      "C",
+      "G",
+      "F"
+     ],
+     "shade": true
+    },
+    {
+     "vertices": [
+      "D",
+      "H",
+      "G"
+     ],
+     "shade": true
+    }
+   ],
+   "circles": [],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S02",
+  "level": "H",
+  "subject": "",
+  "type": "series_sum",
+  "text": "그림과 같이 반지름의 길이가 2인 원 R₁에 정삼각형을 내접시키고, 그 정삼각형에 원 R₃를 내접시키고, 원 R₃에 다시 정삼각형을 내접시키는 과정을 계속한다. 원 R₁, R₃, R₅, …의 넓이의 합을 구하시오. [4점]",
+  "kind": "value",
+  "oracle": "16*pi/3",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 4,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "O",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "A",
+     "x": "2",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "-1",
+     "y": "sqrt(3)"
+    },
+    {
+     "name": "C",
+     "x": "-1",
+     "y": "-sqrt(3)"
+    },
+    {
+     "name": "D",
+     "x": "1/2",
+     "y": "sqrt(3)/2"
+    },
+    {
+     "name": "E",
+     "x": "-1",
+     "y": "0"
+    },
+    {
+     "name": "F",
+     "x": "1/2",
+     "y": "-sqrt(3)/2"
+    }
+   ],
+   "segments": [],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "B",
+      "C"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "D",
+      "E",
+      "F"
+     ],
+     "shade": false
+    }
+   ],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "2"
+    },
+    {
+     "center": "O",
+     "radius": "1"
+    },
+    {
+     "center": "O",
+     "radius": "1/2"
+    }
+   ],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S03",
+  "level": "H",
+  "subject": "",
+  "type": "series_sum",
+  "text": "그림과 같이 한 변의 길이가 6인 정삼각형 R₁의 각 변의 중점을 연결하여 정삼각형 R₂를 만들고, R₂의 각 변의 중점을 연결하여 정삼각형 R₃를 만든다. 이와 같은 과정을 계속할 때, 모든 정삼각형 R₁, R₂, R₃, …의 넓이의 합을 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "12*sqrt(3)",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "6",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "3",
+     "y": "3*sqrt(3)"
+    },
+    {
+     "name": "D",
+     "x": "9/2",
+     "y": "3*sqrt(3)/2"
+    },
+    {
+     "name": "E",
+     "x": "3/2",
+     "y": "3*sqrt(3)/2"
+    },
+    {
+     "name": "F",
+     "x": "3",
+     "y": "0"
+    },
+    {
+     "name": "G",
+     "x": "3",
+     "y": "3*sqrt(3)/2"
+    },
+    {
+     "name": "H",
+     "x": "9/4",
+     "y": "3*sqrt(3)/4"
+    },
+    {
+     "name": "I",
+     "x": "15/4",
+     "y": "3*sqrt(3)/4"
+    }
+   ],
+   "segments": [],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "B",
+      "C"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "D",
+      "E",
+      "F"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "G",
+      "H",
+      "I"
+     ],
+     "shade": false
+    }
+   ],
+   "circles": [],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S04",
+  "level": "H",
+  "subject": "",
+  "type": "series_length",
+  "text": "그림과 같이 한 변의 길이가 3인 정삼각형 R₁에 원 R₂를 내접시키고, 원 R₂에 정삼각형 R₃를 내접시키고, 정삼각형 R₃에 원 R₄를 내접시키는 과정을 계속한다. 모든 정삼각형 R₁, R₃, R₅, …의 둘레의 길이의 합을 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "18",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "3",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "3/2",
+     "y": "3*sqrt(3)/2"
+    },
+    {
+     "name": "G",
+     "x": "3/2",
+     "y": "sqrt(3)/2"
+    },
+    {
+     "name": "D",
+     "x": "3/2",
+     "y": "sqrt(3)"
+    },
+    {
+     "name": "E",
+     "x": "3/4",
+     "y": "sqrt(3)/4"
+    },
+    {
+     "name": "F",
+     "x": "9/4",
+     "y": "sqrt(3)/4"
+    }
+   ],
+   "segments": [],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "B",
+      "C"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "D",
+      "E",
+      "F"
+     ],
+     "shade": false
+    }
+   ],
+   "circles": [
+    {
+     "center": "G",
+     "radius": "sqrt(3)/2"
+    },
+    {
+     "center": "G",
+     "radius": "sqrt(3)/4"
+    }
+   ],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S05",
+  "level": "H",
+  "subject": "",
+  "type": "series_sum",
+  "text": "그림과 같이 반지름의 길이가 1인 원 R₁에 정사각형을 내접시키고, 그 정사각형에 원 R₃를 내접시키고, 원 R₃에 다시 정사각형을 내접시키는 과정을 계속한다. 모든 원 R₁, R₃, R₅, …의 넓이의 합을 구하시오. [4점]",
+  "kind": "value",
+  "oracle": "2*pi",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 4,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "O",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "A",
+     "x": "sqrt(2)/2",
+     "y": "sqrt(2)/2"
+    },
+    {
+     "name": "B",
+     "x": "-sqrt(2)/2",
+     "y": "sqrt(2)/2"
+    },
+    {
+     "name": "C",
+     "x": "-sqrt(2)/2",
+     "y": "-sqrt(2)/2"
+    },
+    {
+     "name": "D",
+     "x": "sqrt(2)/2",
+     "y": "-sqrt(2)/2"
+    },
+    {
+     "name": "E",
+     "x": "sqrt(2)/2",
+     "y": "0"
+    },
+    {
+     "name": "F",
+     "x": "0",
+     "y": "sqrt(2)/2"
+    },
+    {
+     "name": "G",
+     "x": "-sqrt(2)/2",
+     "y": "0"
+    },
+    {
+     "name": "H",
+     "x": "0",
+     "y": "-sqrt(2)/2"
+    }
+   ],
+   "segments": [],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "E",
+      "F",
+      "G",
+      "H"
+     ],
+     "shade": false
+    }
+   ],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "1"
+    },
+    {
+     "center": "O",
+     "radius": "sqrt(2)/2"
+    },
+    {
+     "center": "O",
+     "radius": "1/2"
+    }
+   ],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S06",
+  "level": "H",
+  "subject": "",
+  "type": "series_sum",
+  "text": "그림과 같이 크기가 60°인 각의 두 변에 원 R₁이 접하고, 각의 두 변과 원 R₁에 동시에 접하는 원 R₂를 그린다. 같은 방법으로 원 R₃, R₄, …를 차례로 그릴 때, R₁의 반지름의 길이가 3일 때 모든 원 R₁, R₂, R₃, …의 넓이의 합을 구하시오. [4점]",
+  "kind": "value",
+  "oracle": "81*pi/8",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 4,
+  "needs_figure": true,
+  "figure_facts": [
+   "R₂는 R₁과 각의 꼭짓점 사이에 있다",
+   "원 R₁이 각의 두 변에 접하는 점을 A, B라 한다"
+  ],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "O",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "A",
+     "x": "9/2",
+     "y": "3*sqrt(3)/2"
+    },
+    {
+     "name": "B",
+     "x": "9/2",
+     "y": "-3*sqrt(3)/2"
+    },
+    {
+     "name": "C1",
+     "x": "6",
+     "y": "0"
+    },
+    {
+     "name": "C2",
+     "x": "2",
+     "y": "0"
+    },
+    {
+     "name": "C3",
+     "x": "2/3",
+     "y": "0"
+    }
+   ],
+   "segments": [
+    {
+     "a": "O",
+     "b": "A",
+     "length": ""
+    },
+    {
+     "a": "O",
+     "b": "B",
+     "length": ""
+    }
+   ],
+   "polygons": [],
+   "circles": [
+    {
+     "center": "C1",
+     "radius": "3"
+    },
+    {
+     "center": "C2",
+     "radius": "1"
+    },
+    {
+     "center": "C3",
+     "radius": "1/3"
+    }
+   ],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S07",
+  "level": "H",
+  "subject": "",
+  "type": "series_sum",
+  "text": "그림과 같이 한 변의 길이가 4인 정사각형 R₁의 각 변의 중점을 연결하여 정사각형 R₂를 만들고, R₂의 각 변의 중점을 연결하여 정사각형 R₃를 만든다. 이와 같은 과정을 계속할 때, 모든 정사각형 R₁, R₂, R₃, …의 넓이의 합을 구하시오. [3점]",
+  "kind": "value",
+  "oracle": "32",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 3,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "A",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "B",
+     "x": "4",
+     "y": "0"
+    },
+    {
+     "name": "C",
+     "x": "4",
+     "y": "4"
+    },
+    {
+     "name": "D",
+     "x": "0",
+     "y": "4"
+    },
+    {
+     "name": "E",
+     "x": "2",
+     "y": "0"
+    },
+    {
+     "name": "F",
+     "x": "4",
+     "y": "2"
+    },
+    {
+     "name": "G",
+     "x": "2",
+     "y": "4"
+    },
+    {
+     "name": "H",
+     "x": "0",
+     "y": "2"
+    },
+    {
+     "name": "I",
+     "x": "3",
+     "y": "1"
+    },
+    {
+     "name": "J",
+     "x": "3",
+     "y": "3"
+    },
+    {
+     "name": "K",
+     "x": "1",
+     "y": "3"
+    },
+    {
+     "name": "L",
+     "x": "1",
+     "y": "1"
+    }
+   ],
+   "segments": [],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "E",
+      "F",
+      "G",
+      "H"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "I",
+      "J",
+      "K",
+      "L"
+     ],
+     "shade": false
+    }
+   ],
+   "circles": [],
+   "marks": []
+  }
+ },
+ {
+  "id": "ft-S08",
+  "level": "H",
+  "subject": "",
+  "type": "series_length",
+  "text": "그림과 같이 반지름의 길이가 2인 원에 정사각형 R₁이 내접하고, R₁의 각 변의 중점을 연결하여 정사각형 R₂를 만들고, R₂의 각 변의 중점을 연결하여 정사각형 R₃를 만든다. 이와 같은 과정을 계속할 때, 모든 정사각형 R₁, R₂, R₃, …의 둘레의 길이의 합을 구하시오. [4점]",
+  "kind": "value",
+  "oracle": "16*(sqrt(2)+1)",
+  "audience": "calculus2",
+  "audience_basis": "[12미적Ⅱ-01-05] 등비급수의 합을 구하고, 이를 활용할 수 있다.",
+  "audience_confidence": "high",
+  "points": 4,
+  "needs_figure": false,
+  "figure_facts": [],
+  "scene": {
+   "schemaVersion": "2",
+   "kind": "scene",
+   "caption": "",
+   "axes": false,
+   "points": [
+    {
+     "name": "O",
+     "x": "0",
+     "y": "0"
+    },
+    {
+     "name": "A",
+     "x": "sqrt(2)",
+     "y": "sqrt(2)"
+    },
+    {
+     "name": "B",
+     "x": "-sqrt(2)",
+     "y": "sqrt(2)"
+    },
+    {
+     "name": "C",
+     "x": "-sqrt(2)",
+     "y": "-sqrt(2)"
+    },
+    {
+     "name": "D",
+     "x": "sqrt(2)",
+     "y": "-sqrt(2)"
+    },
+    {
+     "name": "E",
+     "x": "0",
+     "y": "sqrt(2)"
+    },
+    {
+     "name": "F",
+     "x": "-sqrt(2)",
+     "y": "0"
+    },
+    {
+     "name": "G",
+     "x": "0",
+     "y": "-sqrt(2)"
+    },
+    {
+     "name": "H",
+     "x": "sqrt(2)",
+     "y": "0"
+    },
+    {
+     "name": "I",
+     "x": "sqrt(2)/2",
+     "y": "sqrt(2)/2"
+    },
+    {
+     "name": "J",
+     "x": "-sqrt(2)/2",
+     "y": "sqrt(2)/2"
+    },
+    {
+     "name": "K",
+     "x": "-sqrt(2)/2",
+     "y": "-sqrt(2)/2"
+    },
+    {
+     "name": "L",
+     "x": "sqrt(2)/2",
+     "y": "-sqrt(2)/2"
+    }
+   ],
+   "segments": [],
+   "polygons": [
+    {
+     "vertices": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "E",
+      "F",
+      "G",
+      "H"
+     ],
+     "shade": false
+    },
+    {
+     "vertices": [
+      "I",
+      "J",
+      "K",
+      "L"
+     ],
+     "shade": false
+    }
+   ],
+   "circles": [
+    {
+     "center": "O",
+     "radius": "2"
+    }
+   ],
+   "marks": []
+  }
+ }
+]

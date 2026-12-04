@@ -1,0 +1,33 @@
+name: verify
+# Runs on main pushes and on PRs that touch code; a newer push cancels the run before it.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Pandoc is pinned to the version used in development: older releases write Typst math differently
+      # (x plus lr((x minus 1))) and the export tests check the written form.
+      - run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+          curl -sSL -o /tmp/pandoc.deb https://github.com/jgm/pandoc/releases/download/3.9.0.2/pandoc-3.9.0.2-1-amd64.deb
+          sudo dpkg -i /tmp/pandoc.deb && pandoc --version | head -1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v5
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --project server
+      - run: bash scripts/verify.sh

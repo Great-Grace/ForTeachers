@@ -1,0 +1,271 @@
+[
+ {
+  "id": "lin-H",
+  "level": "H",
+  "subject": "linear_equation",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$x = 2$",
+  "raw": "x=2",
+  "want": "x=2",
+  "failure": null,
+  "reason": "",
+  "cost": 12339,
+  "sec": 24.1,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "4 \\left(x + 1\\right) - 3 \\left(x - 2\\right) = 12",
+    "분모 $3$과 $4$를 없애기 위해 양변에 $12$를 곱합니다. 첫째 분수의 분모 $3$은 $4$가 되고, 둘째 분수의 분모 $4$는 $3$이 되며, 오른쪽의 $1$은 $12$가 됩니다."
+   ],
+   [
+    "x + 10 = 12",
+    "괄호를 풀면 왼쪽은 $4 x + 4 - 3 x + 6$이 됩니다. 동류항을 정리하여 $x + 10 = 12$를 얻습니다."
+   ],
+   [
+    "x = 2",
+    "양변에서 왼쪽의 상수항 $10$을 빼어 $x = 2$를 얻습니다."
+   ]
+  ]
+ },
+ {
+  "id": "dist-M",
+  "level": "M",
+  "subject": "distance",
+  "verdict": "correct",
+  "level_v": "verified",
+  "answer": "10",
+  "raw": 10,
+  "want": "10",
+  "failure": null,
+  "reason": "",
+  "cost": 8900,
+  "sec": 16.1,
+  "open": false,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "\\sqrt{\\left(4 + 2\\right)^{2} + \\left(-5 - 3\\right)^{2}} = 10",
+    "A의 x좌표 $-2$와 B의 x좌표 $4$의 차, 그리고 A의 y좌표 $3$과 B의 y좌표 $-5$의 차를 거리 공식에 대입합니다. 두 차이를 각각 제곱해 더하고 제곱근을 구하면 됩니다: $\\sqrt{\\left(4 + 2\\right)^{2} + \\left(-5 - 3\\right)^{2}} = 10$."
+   ]
+  ]
+ },
+ {
+  "id": "quad-H",
+  "level": "H",
+  "subject": "quadratic_equation",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$x = 1 + \\sqrt{2}\\text{ 또는 }x = 1 - \\sqrt{2}$",
+  "raw": "x=1+sqrt(2) or x=1-sqrt(2)",
+  "want": "x=1 - sqrt(2) or x=1 + sqrt(2)",
+  "failure": null,
+  "reason": "",
+  "cost": 23833,
+  "sec": 44.2,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "x^{2} - 2 x - 1 = 0",
+    "주어진 식 $x^{2} - 2 x - 1 = 0$에서 이차항과 일차항인 $x^{2} - 2 x$에 주목합니다. 이 부분을 완전제곱식으로 만들 때 필요한 상수는 1입니다."
+   ],
+   [
+    "\\left(x - 1\\right)^{2} = 2",
+    "양변에 2를 더하면 왼쪽의 상수항이 -1에서 1로 바뀝니다. 따라서 왼쪽의 $x^{2} - 2 x + 1$을 $\\left(x - 1\\right)^{2}$으로 묶어 나타냅니다."
+   ],
+   [
+    "x = 1 + \\sqrt{2}\\text{ 또는 }x = 1 - \\sqrt{2}",
+    "$\\left(x - 1\\right)^{2} = 2$에서 $x - 1$은 $\\sqrt{2}$일 수도 있고 $- \\sqrt{2}$일 수도 있습니다. 각각에 1을 더해 두 해를 구합니다."
+   ]
+  ]
+ },
+ {
+  "id": "cyl-H",
+  "level": "H",
+  "subject": "cylinder_surface",
+  "verdict": "no_output",
+  "level_v": null,
+  "answer": null,
+  "raw": "48*pi",
+  "want": "48*pi",
+  "failure": null,
+  "reason": "",
+  "cost": 18106,
+  "sec": 30.1,
+  "open": false,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": []
+ },
+ {
+  "id": "sim-M",
+  "level": "M",
+  "subject": "similarity",
+  "verdict": "correct",
+  "level_v": "verified",
+  "answer": "10",
+  "raw": 10,
+  "want": "10",
+  "failure": null,
+  "reason": "",
+  "cost": 28530,
+  "sec": 42.1,
+  "open": false,
+  "latex_missing": 1,
+  "raw_math": 0,
+  "narr": [
+   [
+    null,
+    "두 삼각형은 서로 닮음이므로 대응하는 변에 닮음비를 적용할 수 있습니다. 작은 삼각형의 길이가 6인 변에 대응하는 큰 삼각형의 변을 구하는 상황인지 확인합니다."
+   ],
+   [
+    "\\frac{6 \\cdot 5}{3} = 10",
+    "닮음비에서 작은 삼각형에 해당하는 수는 3, 큰 삼각형에 해당하는 수는 5입니다. 따라서 작은 삼각형의 변의 길이 6에 5를 곱하고 3으로 나누어 대응하는 큰 삼각형의 변의 길이를 구합니다."
+   ]
+  ]
+ },
+ {
+  "id": "mid-E1",
+  "level": "E",
+  "subject": "중학",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$\\left( 4, \\  3\\right)$",
+  "raw": "(4, 3)",
+  "want": "(4, 3)",
+  "failure": null,
+  "reason": "",
+  "cost": 19745,
+  "sec": 34.1,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "y = x - 1",
+    "두 번째 방정식 $x - y = 1$에서 $y$의 계수가 $-1$이므로, 정리하면 $y = x - 1$입니다."
+   ],
+   [
+    "x + \\left(x - 1\\right) = 7",
+    "첫 번째 방정식 $x + y = 7$의 $y$ 자리에 앞에서 구한 $x - 1$을 넣어 $x + \\left(x - 1\\right) = 7$을 만듭니다."
+   ],
+   [
+    "x = 4",
+    "$x + \\left(x - 1\\right) = 7$에서 괄호를 풀고 동류항을 정리하면 $2 x - 1 = 7$입니다. 양변에 $1$을 더한 뒤 $2$로 나누어 $x = 4$를 구합니다."
+   ],
+   [
+    "y = 4 - 1",
+    "$y = x - 1$의 $x$ 자리에 구한 값 $4$를 넣어 $y = 4 - 1$로 씁니다."
+   ],
+   [
+    "y = 3",
+    "$4 - 1$을 계산하면 $y = 3$이므로, $x = 4$와 함께 순서쌍을 완성합니다."
+   ]
+  ]
+ },
+ {
+  "id": "com-E1",
+  "level": "E",
+  "subject": "공통수학",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$1$",
+  "raw": "1",
+  "want": "1",
+  "failure": null,
+  "reason": "",
+  "cost": 21182,
+  "sec": 40.1,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "x^{3} - 2 x^{2} + 3 x - 5 = \\left(x - 2\\right) \\left(x^{2} + 3\\right) + 1",
+    "$x^{3} - 2 x^{2}$에서 $x - 2$를 묶고, 남은 $3 x - 5$를 $3 \\left(x - 2\\right) + 1$로 나타냅니다. 그러면 전체를 $x - 2$의 배수인 $\\left(x - 2\\right) \\left(x^{2} + 3\\right)$과 상수 $1$의 합으로 정리할 수 있습니다."
+   ],
+   [
+    null,
+    "앞에서 얻은 항등식에서 $\\left(x - 2\\right) \\left(x^{2} + 3\\right)$은 나누는 식 $x - 2$의 배수입니다. 남은 상수 $1$은 일차식 $x - 2$보다 차수가 낮으므로 나머지에 해당합니다."
+   ]
+  ]
+ },
+ {
+  "id": "cal-E2",
+  "level": "E",
+  "subject": "미적분",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$1$",
+  "raw": "1",
+  "want": "1",
+  "failure": null,
+  "reason": "",
+  "cost": 11588,
+  "sec": 26.1,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "\\frac{d}{d x} \\log{\\left(x^{2} + 1 \\right)} = \\frac{2 x}{x^{2} + 1}",
+    "$\\log{\\left(x^{2} + 1 \\right)}$에서 바깥 함수 $\\log{\\left(u \\right)}$의 미분과 안쪽 식 $x^{2} + 1$의 미분을 연쇄법칙으로 결합하여, 도함수를 $\\frac{2 x}{x^{2} + 1}$로 나타냅니다."
+   ],
+   [
+    "\\frac{2 \\cdot 1}{1^{2} + 1} = 1",
+    "앞 단계의 도함수 $\\frac{2 x}{x^{2} + 1}$에 $x = 1$을 대입합니다. 그러면 $\\frac{2 \\cdot 1}{1^{2} + 1}$이 되어 값은 $1$입니다."
+   ]
+  ]
+ },
+ {
+  "id": "m1-E2",
+  "level": "E",
+  "subject": "수학I",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$210$",
+  "raw": 210,
+  "want": "210",
+  "failure": null,
+  "reason": "",
+  "cost": 30015,
+  "sec": 50.2,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "\\sum_{k=1}^{10} \\left(3 + 4 \\left(k - 1\\right)\\right) = 210",
+    "첫째항 3과 공차 4를 일반항 표현 $3 + 4 \\left(k - 1\\right)$에 대입하고, 항 번호 $k$를 1부터 10까지 바꾸어 각 항을 더합니다."
+   ]
+  ]
+ },
+ {
+  "id": "geo-E2",
+  "level": "E",
+  "subject": "기하",
+  "verdict": "correct",
+  "level_v": "cross_checked",
+  "answer": "$1$",
+  "raw": "1",
+  "want": "1",
+  "failure": null,
+  "reason": "",
+  "cost": 12071,
+  "sec": 28.1,
+  "open": true,
+  "latex_missing": 0,
+  "raw_math": 0,
+  "narr": [
+   [
+    "1 \\cdot 3 + 2 \\left(-1\\right) = 1",
+    "첫 번째 성분끼리 곱한 $1 \\cdot 3$과 두 번째 성분끼리 곱한 $2 \\left(-1\\right)$을 더해 내적을 구합니다."
+   ]
+  ]
+ }
+]

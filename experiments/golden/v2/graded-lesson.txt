@@ -1,0 +1,25 @@
+vtx-M      M vertex MANUAL       cross_checked None                       want=[2, -5]                cat  $0.000  
+quad-M     M quadra MANUAL       cross_checked None                       want=x=-2 or x=1/2          cat  $0.000  
+pyth-H     H pythag MANUAL       cross_checked None                       want=sqrt(13)               cat  $0.000  
+cone-H     H cone_v MANUAL       cross_checked None                       want=12*pi                  cat  $0.000  
+mid-M2     M 중학     MANUAL       cross_checked None                       want=5/12                   cat  $0.000  
+com-M1     M 공통수학   MANUAL       cross_checked None                       want=x=1-2*i or x=1+2*i     cat  $0.000  
+m1-H1      H 수학I    MANUAL       cross_checked None                       want=11/16                  cat  $0.000  
+m2-H1      H 수학II   MANUAL       cross_checked None                       want=3/2                    cat  $0.000  
+ps-H2      H 확률과통계  MANUAL       cross_checked None                       want=3/8                    cat  $0.000  
+geo-H2     H 기하     MANUAL       cross_checked None                       want=13*pi                  cat  $0.000  
+
+verdicts {'MANUAL': 10} | cost $0.000 | n 10
+levels {'cross_checked': 10}
+WRONG by level {}
+  vertex       {'MANUAL': 1}
+  quadratic_equation {'MANUAL': 1}
+  pythagorean  {'MANUAL': 1}
+  cone_volume  {'MANUAL': 1}
+  중학           {'MANUAL': 1}
+  공통수학         {'MANUAL': 1}
+  수학I          {'MANUAL': 1}
+  수학II         {'MANUAL': 1}
+  확률과통계        {'MANUAL': 1}
+  기하           {'MANUAL': 1}
+latex missing steps 0 | raw grammar in narration 0

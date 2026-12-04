@@ -1,0 +1,182 @@
+[
+ {
+  "id": "lin-H",
+  "frame": "standard",
+  "level": "H",
+  "type": "linear_equation"
+ },
+ {
+  "id": "quad-H",
+  "frame": "standard",
+  "level": "H",
+  "type": "quadratic_equation"
+ },
+ {
+  "id": "dist-M",
+  "frame": "standard",
+  "level": "M",
+  "type": "distance"
+ },
+ {
+  "id": "sim-M",
+  "frame": "standard",
+  "level": "M",
+  "type": "similarity"
+ },
+ {
+  "id": "cyl-H",
+  "frame": "standard",
+  "level": "H",
+  "type": "cylinder_surface"
+ },
+ {
+  "id": "mid-E1",
+  "frame": "standard",
+  "level": "E",
+  "type": "중학"
+ },
+ {
+  "id": "com-E1",
+  "frame": "standard",
+  "level": "E",
+  "type": "공통수학"
+ },
+ {
+  "id": "m1-E2",
+  "frame": "standard",
+  "level": "E",
+  "type": "수학I"
+ },
+ {
+  "id": "cal-E2",
+  "frame": "standard",
+  "level": "E",
+  "type": "미적분"
+ },
+ {
+  "id": "geo-E2",
+  "frame": "standard",
+  "level": "E",
+  "type": "기하"
+ },
+ {
+  "id": "quad-M",
+  "frame": "lesson",
+  "level": "M",
+  "type": "quadratic_equation"
+ },
+ {
+  "id": "vtx-M",
+  "frame": "lesson",
+  "level": "M",
+  "type": "vertex"
+ },
+ {
+  "id": "pyth-H",
+  "frame": "lesson",
+  "level": "H",
+  "type": "pythagorean"
+ },
+ {
+  "id": "cone-H",
+  "frame": "lesson",
+  "level": "H",
+  "type": "cone_volume"
+ },
+ {
+  "id": "mid-M2",
+  "frame": "lesson",
+  "level": "M",
+  "type": "중학"
+ },
+ {
+  "id": "com-M1",
+  "frame": "lesson",
+  "level": "M",
+  "type": "공통수학"
+ },
+ {
+  "id": "m1-H1",
+  "frame": "lesson",
+  "level": "H",
+  "type": "수학I"
+ },
+ {
+  "id": "m2-H1",
+  "frame": "lesson",
+  "level": "H",
+  "type": "수학II"
+ },
+ {
+  "id": "ps-H2",
+  "frame": "lesson",
+  "level": "H",
+  "type": "확률과통계"
+ },
+ {
+  "id": "geo-H2",
+  "frame": "lesson",
+  "level": "H",
+  "type": "기하"
+ },
+ {
+  "id": "ineq-H",
+  "frame": "mistakes",
+  "level": "H",
+  "type": "quadratic_inequality"
+ },
+ {
+  "id": "ineq-X",
+  "frame": "mistakes",
+  "level": "X",
+  "type": "quadratic_inequality"
+ },
+ {
+  "id": "mid-H1",
+  "frame": "mistakes",
+  "level": "H",
+  "type": "중학"
+ },
+ {
+  "id": "com-H2",
+  "frame": "mistakes",
+  "level": "H",
+  "type": "공통수학"
+ },
+ {
+  "id": "m1-M2",
+  "frame": "mistakes",
+  "level": "M",
+  "type": "수학I"
+ },
+ {
+  "id": "m2-E1",
+  "frame": "mistakes",
+  "level": "E",
+  "type": "수학II"
+ },
+ {
+  "id": "cal-M2",
+  "frame": "mistakes",
+  "level": "M",
+  "type": "미적분"
+ },
+ {
+  "id": "ps-M2",
+  "frame": "mistakes",
+  "level": "M",
+  "type": "확률과통계"
+ },
+ {
+  "id": "ps-E2",
+  "frame": "mistakes",
+  "level": "E",
+  "type": "확률과통계"
+ },
+ {
+  "id": "geo-M2",
+  "frame": "mistakes",
+  "level": "M",
+  "type": "기하"
+ }
+]

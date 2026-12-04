@@ -1,0 +1,25 @@
+lin-H      H linear MANUAL       verified      None                       want=x=2                    cat  $0.000  
+quad-H     H quadra MANUAL       cross_checked None                       want=x=1 - sqrt(2) or x=1 + cat  $0.000  
+dist-M     M distan MANUAL       cross_checked None                       want=10                     cat  $0.000  
+sim-M      M simila MANUAL       cross_checked None                       want=10                     cat  $0.000  
+cyl-H      H cylind MANUAL       cross_checked None                       want=48*pi                  cat  $0.000  
+mid-E1     E 중학     no_output    None          None                       want=(4, 3)                 cat  $0.000  
+com-E1     E 공통수학   MANUAL       cross_checked None                       want=1                      cat  $0.000  
+m1-E2      E 수학I    MANUAL       cross_checked None                       want=210                    cat  $0.000  
+cal-E2     E 미적분    MANUAL       cross_checked None                       want=1                      cat  $0.000  
+geo-E2     E 기하     MANUAL       cross_checked None                       want=1                      cat  $0.000  
+
+verdicts {'MANUAL': 9, 'no_output': 1} | cost $0.000 | n 10
+levels {'verified': 1, 'cross_checked': 8}
+WRONG by level {}
+  linear_equation {'MANUAL': 1}
+  quadratic_equation {'MANUAL': 1}
+  distance     {'MANUAL': 1}
+  similarity   {'MANUAL': 1}
+  cylinder_surface {'MANUAL': 1}
+  중학           {'no_output': 1}
+  공통수학         {'MANUAL': 1}
+  수학I          {'MANUAL': 1}
+  미적분          {'MANUAL': 1}
+  기하           {'MANUAL': 1}
+latex missing steps 0 | raw grammar in narration 0

@@ -1,0 +1,25 @@
+# ForTeachers on this machine only: the dashboard is http://localhost:8030 and nothing listens on the network.
+# Start it with ./ft up (it also starts the agent worker), or by hand: docker compose up -d
+services:
+  forteachers:
+    image: ghcr.io/great-grace/forteachers:${FORTEACHERS_VERSION:-latest}
+    build: .
+    ports:
+      - "127.0.0.1:${FORTEACHERS_PORT:-8030}:8000"
+    environment:
+      FORTEACHERS_PUBLISHED_PORT: "${FORTEACHERS_PORT:-8030}"
+      # agent (default): your own Claude/Codex answers. anthropic | openai: an API key from your shell, at your cost.
+      FORTEACHERS_PROVIDER: "${FORTEACHERS_PROVIDER:-agent}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      # Optional settings from your shell (README, 환경 변수). Unset ones keep the server's defaults.
+      FORTEACHERS_API_MONTHLY_MICRO_USD: "${FORTEACHERS_API_MONTHLY_MICRO_USD:-20000000}"
+      FORTEACHERS_AGENT_WAIT: "${FORTEACHERS_AGENT_WAIT:-600}"
+      FORTEACHERS_PREPARE: "${FORTEACHERS_PREPARE:-0}"
+      FORTEACHERS_PROBLEM_WORKERS: "${FORTEACHERS_PROBLEM_WORKERS:-4}"
+    # Your worksheets, drafts and the agent token live in ./data, owned by you.
+    user: "${FT_UID:-1000}:${FT_GID:-1000}"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    stop_grace_period: 60s

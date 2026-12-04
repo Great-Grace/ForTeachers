@@ -1,0 +1,52 @@
+node_modules/
+dist/
+server/data/
+# A local installation: worksheets, drafts and the agent token (./ft up), and requests an agent is answering
+/data/
+.forteachers/
+server/.venv/
+server/.pytest_cache/
+**/__pycache__/
+.omo/evidence/
+.env
+.env.*
+!.env.example
+*.zip
+.ruff_cache/
+.omo/ulw-execute/
+.omo/boulder.json
+
+# Local-only material; never commit
+references/
+# Exam PDFs the pilot QA reads (publisher text, never committed)
+QA_source/
+
+# Worker logs of private reference evaluations (may quote reference material)
+.harness/runs/*hard-eval*
+.harness/tasks/*hard-eval*
+
+# Private CSAT benchmark (reads references/_eval; contains reference material)
+experiments/solution_space/test_csat_killer_benchmark.py
+
+# Antigravity (Gemini) outputs may transcribe reference material; only task specs are tracked
+.harness/research/*
+!.harness/research/*.task.md
+
+# E2E use-case runs (screenshots, reports, a pinned dist copy)
+e2e/.out/
+
+# Contest deck build output (node docs/contest/deck/build.mjs)
+docs/contest/out/
+
+# macOS Finder metadata
+.DS_Store
+
+# Agent work logs and project notes: kept on disk for the maintainers' tools, never published
+.harness/
+.omo/
+
+# Promo video renders and their tool caches (large binaries; kept outside the repo)
+video/
+
+# One-off experiment outputs
+experiments/zero_cost/

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>골든셋 해설 검수</title>
+<style>/*KATEX_CSS*/</style>
+<style>
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink); background: var(--canvas); font-synthesis: none;
+  --canvas: #f7f6f3; --surface: #ffffff; --subtle: #f0efeb; --ink: #252522;
+  --muted: #64645e; --line: #deded7; --action: #303832; --action-ink: #ffffff;
+  --wash: #e9eee8; --success: #315b37; --warning-wash: #faf1da; --warning: #76531b;
+  --error-wash: #faece8; --error: #a43d30; --focus: #42674c;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+  --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 20px; --text-xl: 28px;
+  --rail-width: 216px; --document-width: 840px;
+  --radius-sm: 6px; --radius: 12px; --motion-fast: 140ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #191918; --surface: #242423; --subtle: #30302e; --ink: #f2f1ed;
+    --muted: #b7b7af; --line: #494942; --action: #dbe5dc; --action-ink: #202820;
+    --wash: #334035; --success: #b4d6b8; --warning-wash: #403824; --warning: #e7cb8f;
+    --error-wash: #452d29; --error: #f4b1a7; --focus: #b4d6b8;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+p { line-height: 1.7; margin: 0; }
+p, h1, h2, h3 { overflow-wrap: anywhere; }
+h1, h2, h3 { letter-spacing: -.025em; margin: 0; }
+h1 { font-size: var(--text-lg); line-height: 1.4; }
+h2 { font-size: var(--text-lg); line-height: 1.4; }
+h3 { font-size: var(--text-base); line-height: 1.5; }
+.muted { color: var(--muted); font-size: var(--text-sm); }
+.eyebrow { font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-block-size: 44px; padding: var(--s2) var(--s4); font-size: var(--text-sm); font-weight: 600;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  transition: background var(--motion-fast) ease-out, transform var(--motion-fast) ease-out;
+}
+.button.primary { color: var(--action-ink); background: var(--action); border-color: transparent; }
+.button:hover:not(:disabled) { background: var(--subtle); }
+.button.primary:hover:not(:disabled) { opacity: .88; background: var(--action); }
+.button:active:not(:disabled) { transform: scale(.98); }
+
+.shell { display: grid; grid-template-columns: var(--rail-width) minmax(0, 1fr); min-block-size: 100dvh; }
+.rail { position: sticky; top: 0; block-size: 100dvh; overflow-y: auto; border-inline-end: 1px solid var(--line); padding: var(--s4) var(--s3); }
+.rail h2 { font-size: var(--text-sm); padding: 0 var(--s2) var(--s2); }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.rail-item {
+  inline-size: 100%; min-block-size: 44px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2);
+  text-align: start; padding: var(--s2); border: 0; border-radius: var(--radius-sm); background: transparent;
+  transition: background var(--motion-fast) ease-out;
+}
+.rail-item:hover { background: var(--subtle); }
+.rail-item[aria-current="true"] { background: var(--wash); }
+.rail-key { font-size: var(--text-sm); font-weight: 600; }
+.rail-meta { display: block; font-size: var(--text-xs); color: var(--muted); }
+.state { inline-size: 16px; block-size: 16px; color: var(--muted); }
+.state.done { color: var(--success); }
+
+.main { min-inline-size: 0; padding: var(--s6) var(--s6) var(--s12); }
+.column { max-inline-size: var(--document-width); margin-inline: auto; display: grid; gap: var(--s6); }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
+.topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.progress { font-size: var(--text-sm); color: var(--muted); }
+.progress strong { color: var(--ink); }
+.picker { display: none; }
+.picker select { inline-size: 100%; min-block-size: 44px; padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: var(--text-base); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s6); display: grid; gap: var(--s4); }
+.item-head { display: grid; gap: var(--s1); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.facts div { display: flex; gap: var(--s1); }
+.facts dt { font-weight: 600; }
+.facts dd { margin: 0; }
+.problem { font-size: var(--text-base); padding: var(--s4); background: var(--subtle); border-radius: var(--radius-sm); }
+.doc { display: grid; gap: var(--s4); }
+.block { display: grid; gap: var(--s1); }
+.block + .block { padding-block-start: var(--s4); border-block-start: 1px solid var(--line); }
+.block-label { font-size: var(--text-xs); font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.block.answer .block-label, .block.mistake .block-label { color: var(--ink); }
+.block.mistake { background: var(--warning-wash); border-radius: var(--radius-sm); padding: var(--s3) var(--s4); }
+.block.mistake + .block, .block + .block.mistake { border-block-start: 0; }
+.block.mistake .block-label { color: var(--warning); }
+.block.note { background: var(--wash); border-radius: var(--radius-sm); padding: var(--s3) var(--s4); }
+.block.note + .block, .block + .block.note { border-block-start: 0; }
+.display { overflow-x: auto; padding-block: var(--s1); }
+.figure { display: flex; justify-content: center; padding-block: var(--s2); }
+.problem-figure { padding-block: var(--s3) 0; }
+.figure svg { max-inline-size: 100%; block-size: auto; }
+.block.figure .block-label { color: var(--muted); }
+.tex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-sm); background: var(--subtle); border-radius: var(--radius-sm); padding: 0 var(--s1); overflow-wrap: anywhere; }
+.notice { padding: var(--s3) var(--s4); border-radius: var(--radius-sm); background: var(--warning-wash); color: var(--warning); font-size: var(--text-sm); line-height: 1.7; }
+.notice.error { background: var(--error-wash); color: var(--error); }
+
+.form { display: grid; gap: var(--s4); }
+.form-head { display: grid; gap: var(--s1); }
+fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.score { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s4); padding-block: var(--s3); border-block-start: 1px solid var(--line); }
+.score legend { float: inline-start; padding: 0; }
+.score-name { font-size: var(--text-base); font-weight: 600; }
+.score-hint { display: block; font-size: var(--text-xs); color: var(--muted); line-height: 1.6; }
+.segments { display: flex; gap: var(--s1); }
+.seg { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.seg span {
+  display: inline-flex; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px;
+  padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  font-size: var(--text-sm); font-weight: 600; transition: background var(--motion-fast) ease-out;
+}
+.seg:hover span { background: var(--subtle); }
+.seg input:checked + span { background: var(--action); color: var(--action-ink); border-color: transparent; }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+.verdicts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); padding-block-start: var(--s3); border-block-start: 1px solid var(--line); }
+.verdicts legend { float: inline-start; grid-column: 1 / -1; padding: 0; font-size: var(--text-base); font-weight: 600; }
+.verdicts .seg span { inline-size: 100%; flex-direction: column; gap: 0; padding: var(--s2); line-height: 1.4; }
+.verdicts .seg small { font-weight: 400; font-size: var(--text-xs); }
+.field { display: grid; gap: var(--s2); font-size: var(--text-sm); font-weight: 600; }
+.field textarea { inline-size: 100%; min-block-size: 88px; resize: vertical; padding: var(--s3); font-size: var(--text-base); font-weight: 400; line-height: 1.7; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.field-hint { font-weight: 400; color: var(--muted); }
+.field-hint.warn { color: var(--warning); }
+.pager { display: flex; justify-content: space-between; gap: var(--s3); }
+
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .picker { display: block; }
+  .main { padding: var(--s4) var(--s3) var(--s10); }
+  .panel { padding: var(--s4); }
+  .score { grid-template-columns: minmax(0, 1fr); }
+  .verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button, .rail-item, .seg span { transition: none; }
+  .button:active:not(:disabled) { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="문항 목록">
+    <h2>문항</h2>
+    <ol id="rail"></ol>
+  </nav>
+  <main class="main">
+    <div class="column">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="run-label"></p>
+          <h1>골든셋 해설 검수</h1>
+        </div>
+        <div class="topbar-actions">
+          <p class="progress" id="progress" aria-live="polite"></p>
+          <button class="button" type="button" id="export">내보내기</button>
+        </div>
+      </header>
+      <label class="picker"><span class="eyebrow">문항 선택</span><select id="picker"></select></label>
+      <p class="notice" id="math-missing" hidden>수식 렌더러(KaTeX)를 넣지 못해 수식을 LaTeX 원문(고정폭 글자)으로 표시합니다.</p>
+      <article class="panel" id="item" aria-labelledby="item-title"></article>
+      <section class="panel" aria-labelledby="form-title">
+        <form class="form" id="form">
+          <div class="form-head">
+            <h2 id="form-title">채점</h2>
+            <p class="muted">각 항목 1~4점. 3점은 작은 수정이면 되고, 2점은 여러 군데 고쳐야 합니다. 입력은 이 브라우저에 자동 저장됩니다.</p>
+          </div>
+          <div id="scores"></div>
+          <fieldset class="verdicts" id="verdicts"><legend>종합 판단</legend></fieldset>
+          <label class="field">메모
+            <textarea name="note" id="note" rows="3"></textarea>
+            <span class="field-hint" id="note-hint">C·D이면 이유를 한 줄 적습니다.</span>
+          </label>
+          <div class="pager">
+            <button class="button" type="button" id="prev">이전 문항</button>
+            <button class="button primary" type="button" id="next">다음 문항</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*KATEX_JS*/</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const ITEMS = DATA.items;
+const STORE = `forteachers-golden-review:${DATA.run}`;
+const RUBRIC = [
+  ["R1", "설명의 정확성", "틀린 말이나 오해를 부르는 표현이 없다", "틀린 설명이 있다(정답은 맞아도)"],
+  ["R2", "단계의 연결", "학생이 따라갈 때 건너뛴 추론이 없다", "핵심 추론이 빠져 다음 단계를 이해할 수 없다"],
+  ["R3", "핵심 개념", "이 문제에 맞는 개념·발상을 구체적으로 짚는다", "일반론이거나 문제와 맞지 않는다"],
+  ["R4", "학년 눈높이", "해당 학년 교과서의 용어와 난이도다", "학년에 맞지 않는 용어나 방법을 쓴다"],
+  ["R5", "표기", "교과서 표기와 일치하고 내부 표기가 보이지 않는다", "표기가 틀리거나 섞여 읽기 어렵다"],
+  ["R6", "분량", "필요한 만큼만 쓴다", "지나치게 길거나 짧아 쓰기 어렵다"],
+  ["R7", "양식 적합성", "기본: 핵심만. 수업: 단계마다 \"왜\". 오답 대비: 구체적 실수와 바로잡는 법", "양식의 목적이 드러나지 않는다"],
+];
+const KEYS = RUBRIC.map((r) => r[0]);
+const VERDICTS = [["A", "그대로 쓴다"], ["B", "조금 고쳐 쓴다"], ["C", "많이 고쳐야 한다"], ["D", "못 쓴다"]];
+const FRAMES = { standard: "기본", lesson: "수업", mistakes: "오답 대비" };
+const LEVELS = { E: "쉬움", M: "보통", H: "어려움", X: "고난도" };
+const COURSES = { common1: "공통수학1", common2: "공통수학2", algebra: "대수", calculus1: "미적분I", calculus2: "미적분II", probability: "확률과 통계", geometry: "기하" };
+const MISTAKES = { concept: "개념", condition: "조건", reading: "문제 읽기", direction: "부등호 방향", arithmetic: "계산", case: "경우 나누기" };
+const CHECK = '<svg class="state done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PARTIAL = '<svg class="state" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>';
+const EMPTY = '<svg class="state" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function tex(src, display) {
+  if (window.katex) return window.katex.renderToString(src, { displayMode: display, throwOnError: false });
+  return `<code class="tex" title="LaTeX 원문">${esc(src)}</code>`;
+}
+function prose(text) {
+  return String(text ?? "").split(/(\$[^$]+\$)/).map((part) =>
+    part.length > 2 && part.startsWith("$") && part.endsWith("$") ? tex(part.slice(1, -1), false) : esc(part)).join("");
+}
+function audience(code) {
+  const m = /^m(\d)s(\d)$/.exec(code || "");
+  if (m) return `중${m[1]} ${m[2]}학기`;
+  return COURSES[code] || code || "";
+}
+
+let reviews = {};
+try { reviews = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch { reviews = {}; }
+const save = () => localStorage.setItem(STORE, JSON.stringify(reviews));
+const complete = (r) => !!r && KEYS.every((k) => Number.isInteger(r[k])) && "ABCD".includes(r.verdict || "-");
+const state = (key) => { const r = reviews[key]; return complete(r) ? "done" : r && Object.keys(r).length ? "partial" : "empty"; };
+const STATE_TEXT = { done: "완료", partial: "작성 중", empty: "미채점" };
+
+let current = Math.max(0, ITEMS.findIndex((it) => `#${it.key}` === decodeURIComponent(location.hash)));
+
+function renderRail() {
+  $("rail").innerHTML = ITEMS.map((it, i) => {
+    const s = state(it.key);
+    const glyph = s === "done" ? CHECK : s === "partial" ? PARTIAL : EMPTY;
+    return `<li><button type="button" class="rail-item" data-i="${i}" aria-current="${i === current}" aria-label="${esc(it.key)} ${FRAMES[it.frame]} ${STATE_TEXT[s]}">
+      <span><span class="rail-key">${esc(it.id)}</span><span class="rail-meta">${FRAMES[it.frame]} · ${esc(audience(it.audience))}</span></span>${glyph}</button></li>`;
+  }).join("");
+  $("picker").innerHTML = ITEMS.map((it, i) =>
+    `<option value="${i}"${i === current ? " selected" : ""}>${i + 1}. ${esc(it.key)} (${STATE_TEXT[state(it.key)]})</option>`).join("");
+  const done = ITEMS.filter((it) => state(it.key) === "done").length;
+  $("progress").innerHTML = `<strong>${done}/${ITEMS.length}</strong> 완료`;
+  $("export").disabled = done === 0;
+  $("export").textContent = done ? `내보내기 (${done}건)` : "내보내기";
+}
+
+function blockHtml(b, n) {
+  const kind = b.kind;
+  if (kind === "figure") {
+    const drawn = b.svg
+      ? `<div class="figure">${b.svg}</div>`
+      : `<p class="notice error">그림을 그리지 못함: ${esc(b.figureError || "이유 없음")}</p>`;
+    const caption = b.caption ? ` · ${esc(b.caption)}` : "";
+    return `<section class="block figure"><span class="block-label">그림${caption}</span>${drawn}</section>`;
+  }
+  let label = "";
+  let cls = kind;
+  if (kind === "concept") label = "핵심 개념";
+  else if (kind === "step") label = `${n}단계`;
+  else if (kind === "answer") label = "답";
+  else if (kind === "check") label = "확인";
+  else if (kind === "alternative") label = "다른 풀이";
+  else if (kind === "mistake") label = `자주 하는 실수${b.category ? ` · ${MISTAKES[b.category] || b.category}` : ""}`;
+  else if (kind === "teacher_note") { label = b.heading || "교사용"; cls = "note"; }
+  else label = kind;
+  const heading = b.heading && kind !== "teacher_note" ? `<h3>${prose(b.heading)}</h3>` : "";
+  const body = b.body ? `<p>${prose(b.body)}</p>` : "";
+  const display = b.latex ? `<div class="display">${tex(b.latex, true)}</div>` : "";
+  return `<section class="block ${cls}"><span class="block-label">${esc(label)}</span>${heading}${body}${display}</section>`;
+}
+
+function renderItem() {
+  const it = ITEMS[current];
+  let step = 0;
+  const doc = it.blocks
+    ? `<div class="doc">${it.blocks.map((b) => blockHtml(b, b.kind === "step" ? ++step : 0)).join("")}</div>`
+    : `<p class="notice error">해설 미출력: ${esc(it.message || "생성 결과가 없습니다.")}</p>`;
+  $("item").innerHTML = `
+    <div class="item-head">
+      <p class="eyebrow">${current + 1} / ${ITEMS.length} · ${esc(it.key)}</p>
+      <h2 id="item-title">${it.title ? prose(it.title) : esc(it.id)}</h2>
+      <dl class="facts">
+        <div><dt>양식</dt><dd>${FRAMES[it.frame]}</dd></div>
+        <div><dt>대상</dt><dd>${esc(audience(it.audience))}</dd></div>
+        <div><dt>난이도</dt><dd>${LEVELS[it.level] || esc(it.level)}</dd></div>
+        <div><dt>유형</dt><dd>${esc(it.type)}</dd></div>
+        ${it.verification ? `<div><dt>검증</dt><dd>${esc(it.verification)}</dd></div>` : ""}
+      </dl>
+    </div>
+    <div class="problem"><span class="block-label">문제</span><p>${prose(it.problem)}</p>${
+      it.problemFigure ? `<div class="figure problem-figure">${it.problemFigure.svg || ""}</div>${
+        it.problemFigure.error ? `<p class="notice error">문제 그림을 그리지 못함: ${esc(it.problemFigure.error)}</p>` : ""}` : ""}</div>
+    ${doc}`;
+}
+
+function renderForm() {
+  const r = reviews[ITEMS[current].key] || {};
+  $("scores").innerHTML = RUBRIC.map(([key, name, high, low]) => `
+    <fieldset class="score">
+      <legend><span class="score-name">${key} ${name}</span>
+        <span class="score-hint">4점: ${esc(high)}</span><span class="score-hint">1점: ${esc(low)}</span></legend>
+      <div class="segments">${[1, 2, 3, 4].map((v) => `<label class="seg"><input type="radio" name="${key}" value="${v}"${r[key] === v ? " checked" : ""} aria-label="${key} ${v}점"><span>${v}</span></label>`).join("")}</div>
+    </fieldset>`).join("");
+  $("verdicts").innerHTML = `<legend>종합 판단</legend>${VERDICTS.map(([v, text]) =>
+    `<label class="seg"><input type="radio" name="verdict" value="${v}"${r.verdict === v ? " checked" : ""}><span>${v}<small>${text}</small></span></label>`).join("")}`;
+  $("note").value = r.note || "";
+  $("prev").disabled = current === 0;
+  $("next").disabled = current === ITEMS.length - 1;
+  noteHint();
+}
+
+function noteHint() {
+  const r = reviews[ITEMS[current].key] || {};
+  const need = (r.verdict === "C" || r.verdict === "D") && !(r.note || "").trim();
+  $("note-hint").classList.toggle("warn", need);
+  $("note-hint").textContent = need ? "C·D 판단에는 이유를 한 줄 적어 주세요." : "C·D이면 이유를 한 줄 적습니다.";
+}
+
+function show(i, focusTop) {
+  current = Math.min(ITEMS.length - 1, Math.max(0, i));
+  history.replaceState(null, "", `#${encodeURIComponent(ITEMS[current].key)}`);
+  renderRail();
+  renderItem();
+  renderForm();
+  if (focusTop) { window.scrollTo(0, 0); $("item-title").setAttribute("tabindex", "-1"); $("item-title").focus({ preventScroll: true }); }
+}
+
+$("form").addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.type !== "radio") return;
+  const key = ITEMS[current].key;
+  const r = reviews[key] || (reviews[key] = {});
+  r[t.name] = t.name === "verdict" ? t.value : Number(t.value);
+  save();
+  renderRail();
+  noteHint();
+});
+$("note").addEventListener("input", (e) => {
+  const key = ITEMS[current].key;
+  (reviews[key] || (reviews[key] = {})).note = e.target.value;
+  save();
+  noteHint();
+});
+$("form").addEventListener("submit", (e) => e.preventDefault());
+$("prev").addEventListener("click", () => show(current - 1, true));
+$("next").addEventListener("click", () => show(current + 1, true));
+$("rail").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) show(Number(b.dataset.i), true); });
+$("picker").addEventListener("change", (e) => show(Number(e.target.value), true));
+
+$("export").addEventListener("click", () => {
+  const lines = ITEMS.filter((it) => complete(reviews[it.key])).map((it) => {
+    const r = reviews[it.key];
+    const row = { key: it.key };
+    for (const k of KEYS) row[k] = r[k];
+    row.verdict = r.verdict;
+    row.note = r.note || "";
+    return JSON.stringify(row);
+  });
+  const d = new Date();
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const url = URL.createObjectURL(new Blob([`${lines.join("\n")}\n`], { type: "application/x-ndjson" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `reviews-${day}.jsonl`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+});
+
+$("run-label").textContent = `실행 ${DATA.run} · 해설 ${ITEMS.filter((it) => it.blocks).length}건 / 문항 ${ITEMS.length}건`;
+$("math-missing").hidden = !!window.katex;
+show(current, false);
+</script>
+</body>
+</html>

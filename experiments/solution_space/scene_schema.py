@@ -1,0 +1,141 @@
+"""The illustrate stage's wire contract: the scene schema, the task text sent to the model, and the limits both
+state. Nothing here reads a scene; scene.py checks one against its own coordinates."""
+
+from __future__ import annotations
+
+import re
+
+from contracts import object_schema
+from stage_contract_adapter import STRING, STRINGS
+
+BOOLEAN = {"type": "boolean"}
+# A geometric series figure draws R1, R2 and R3 one inside the next (up to 4 points each) before the shaded area is
+# added, so it needs more points and shapes than a single-step figure.
+MAX_POINTS, MAX_SEGMENTS, MAX_SHAPES, MAX_CURVES, MAX_MARKS = 24, 30, 10, 3, 10
+MAX_AUX = 6
+# What the wire schema and the renderer hold, not what one explanation should get: a four-frame figure of a standard
+# or mistakes explanation crowds out the text it belongs to (기하 27 read as "그림 4개", R6/R7), and every extra stage
+# is a paid illustrate call with a 70% repair rate. A lesson walks the class through the construction and keeps five.
+MAX_STAGES = 5
+STAGE_CAPS = {"standard": 3, "mistakes": 3, "lesson": 5}
+DEFAULT_STAGE_CAP = 3
+
+
+def stage_cap(frame: str = "", max_frames: int = MAX_STAGES) -> int:
+    """The most stages one explanation's form gets: its own cap, and never more than the caller already allows
+    (a short explanation passes two). A form this module does not know gets the standard cap."""
+    return min(max_frames, STAGE_CAPS.get(frame, DEFAULT_STAGE_CAP))
+
+
+NAME = re.compile(r"^[A-Z][A-Za-z0-9']{0,3}$")
+# Every drawable carries the stage it appears in (0 is the figure as the problem gives it, k the k-th step's addition).
+STAGE = {"type": "integer", "description": "the stage this element first appears in: 0 for the problem's own figure, k for the k-th step's addition"}
+STAGE_SCHEMA = object_schema({
+    "stepId": {"type": "string", "description": "the id of the step whose addition this stage shows; \"\" for stage 0"},
+    "caption": {"type": "string", "description": "a few Korean words naming what this stage adds, without numbers or formulas; \"\" for none"},
+})
+# The auxiliary constructions server/geometry_aux.py adds, with how many point names each takes.
+AUX_ARGS = {"altitude": 3, "median": 3, "incircle": 3, "centroid": 3, "external_tangents": 2}
+AUX_SCHEMA = object_schema({
+    "recipe": {"type": "string", "enum": list(AUX_ARGS),
+               "description": "altitude: perpendicular from args[0] to line args[1]args[2]; median: args[0] to the midpoint of args[1]args[2]; incircle and centroid: the triangle args[0]args[1]args[2]; external_tangents: tangents from args[0] to the circle centred at args[1]"},
+    "args": {**STRINGS, "description": "point names the recipe uses, in the order the recipe describes; they must be points you list"},
+    "name": {**STRING, "description": "name for the added point (default H, M, I, G); for external_tangents the prefix of the two tangent points (default T1, T2); empty for the default"},
+    "stage": STAGE,
+})
+TOLERANCE = 1e-6
+SCENE_SCHEMA = object_schema({
+    "draw": BOOLEAN,
+    "caption": STRING,
+    "axes": BOOLEAN,
+    "stages": {"type": "array", "items": STAGE_SCHEMA,
+               "description": "one entry per stage: stage 0 is the figure as the problem gives it (stepId \"\"), stage k the construction step k adds (stepId of that step); [] for a single drawing, at most 3"},
+    # A point's curves ride on the point: a separate on_curves array of objects pushed the compiled grammar past
+    # Anthropic's structured-output limit, and every illustrate call was refused with HTTP 400 (2026-11-09).
+    # decode_wire turns them back into the scene's top-level on_curves.
+    "points": {"type": "array", "items": object_schema({
+        "name": STRING, "x": STRING, "y": STRING, "aux": BOOLEAN, "show_coordinates": BOOLEAN, "stage": STAGE,
+        "on_curves": {"type": "array", "items": {"type": "integer"},
+                      "description": "indexes into curves of the curves this point lies on; [] for none"}})},
+    "segments": {"type": "array", "items": object_schema({
+        "from": STRING, "to": STRING, "aux": BOOLEAN, "length": STRING, "stage": STAGE})},
+    "polygons": {"type": "array", "items": object_schema({"vertices": STRINGS, "shade": BOOLEAN, "stage": STAGE})},
+    "circles": {"type": "array", "items": object_schema({"center": STRING, "radius": STRING, "aux": BOOLEAN,
+                                                         "stage": STAGE})},
+    "curves": {"type": "array", "items": object_schema({
+        "expr": STRING, "from": STRING, "to": STRING, "label": STRING, "aux": BOOLEAN, "stage": STAGE})},
+    "regions": {"type": "array", "items": object_schema({
+        "upper": STRING, "lower": STRING, "from": STRING, "to": STRING, "stage": STAGE})},
+    "marks": {"type": "array", "items": object_schema({
+        "kind": {"type": "string", "enum": ["right_angle", "angle"]}, "vertex": STRING, "from": STRING, "to": STRING,
+        "value": STRING, "stage": STAGE})},
+    "aux": {"type": "array", "items": AUX_SCHEMA,
+            "description": "auxiliary constructions computed from your points and applied in order before drawing; [] for none"},
+})
+ILLUSTRATE_TASK = (
+    "Decide whether one drawing would help a student follow this solution (a geometry figure with the auxiliary lines "
+    "the solution uses, or a graph with the points and regions it finds); draw=false when it would not. When it would, "
+    "describe the drawing as a scene on a coordinate plane: choose coordinates that satisfy every condition of the "
+    "problem and every value the solution finds (for a figure without coordinates, place it, e.g. a right angle at the "
+    "origin). All numbers and formulas in the grammar (sqrt(2), 3/2, pi, x^3-3*x+1). points: each named point (A, B, "
+    "O, H, P1) with x and y; aux=true for a point the solution adds; show_coordinates=true prints its coordinates and is "
+    "allowed only for a point on a listed curve. segments: from and to point names; aux=true for an auxiliary line the "
+    "solution draws (printed dashed); length is the value to print beside it, \"\" for none. polygons: vertex names in "
+    "order, shade=true to shade it. circles: center name and radius. curves: functions of x with the plotted range "
+    "(from, to) and an optional label (y=f(x)); only functions the problem or the solution states. A parabola, ellipse "
+    "or hyperbola the problem states is one curve written as its equation in x and y (x^2/9-y^2/16=1, y^2=8*x), never "
+    "as square-root halves; its foci, vertices and the points you list on it (on_curves) are placed exactly for you. "
+    "regions: the area "
+    "between upper and lower functions of x from from to to, shaded. marks: right_angle or angle at vertex between the "
+    "rays to from and to; value is the angle in degrees to print as a plain number (30, 22.5), \"\" for none. A point's on_curves lists the "
+    "curves it lies on (indexes into curves), [] for none. aux: auxiliary constructions computed from your points and applied in order before drawing: "
+    "altitude (vertex, base_a, base_b), median (vertex, base_a, base_b), incircle (three vertices), centroid (three "
+    "vertices), external_tangents (external point, circle centre); name names the added point (defaults H, M, I, G; for "
+    "external_tangents the prefix T of the two tangent points), \"\" for the default, and [] when none are needed. "
+    "Their coordinates are computed for you and are not checked. Every printed length, angle and coordinate is checked "
+    "against your coordinates, so use exact values. caption: a few Korean words naming what the drawing shows, without "
+    "numbers or formulas. "
+    "stages: when the figure grows from step to step, give one entry per stage (at most 3) and put the stage number on "
+    "every point, segment, polygon, circle, curve, region, mark and auxiliary construction. Stage 0 is the figure as "
+    "the problem gives it: stepId \"\" and the elements the problem already has. Stage k (k >= 1) adds the construction "
+    "shown in step k: stepId is that step's id (selected_path.steps ids), caption a few Korean words for what it "
+    "adds, and only the new elements carry stage k; an element drawn earlier stays at its earlier stage. Each stage "
+    "after 0 must add a construction the step uses — an auxiliary line or foot, the next similar shape, or the "
+    "length/angle the step computes, printed on that element — and nothing else: shading or labels alone belong in the "
+    "previous stage. At most one stage per step, and a short explanation gets at most two frames. An element may use "
+    "only points that exist at its own or an earlier stage, and stage 0 holds only what the problem itself gives "
+    "(never aux=true). Name every point a stage adds exactly as that step names it; do not invent D, E, F. If the step "
+    "computes a length, angle, radius or ratio that belongs to an element in its stage, print that value there. A "
+    "radius ends at the circle's centre. A series problem draws R1 (stage 0), R2 and, only when the ratio is the point "
+    "of the step, a third stage; do not draw every term. \n"
+    "Leave stages [] for a figure that does not change from step to step. "
+    "Name added elements exactly as the explanation does (steps_text has the steps' text and math). A point, segment "
+    "or circle marked aux=true must be tied to the steps in one of these ways: its name appears in a step's text or "
+    "math; its printed length or value appears there (6 when a step writes 6^2); or it is the standard construction "
+    "for a relation a step names — the foot of the perpendicular for a height or distance step, the radius to a "
+    "chord's midpoint for a chord step, the radius to the centre only when the step is about the radius, or the legs "
+    "of the right triangle for a Pythagoras or distance "
+    "step. Points and lines the problem itself gives stay even when a step does not repeat their names. If an added "
+    "element is still untied, rename it to the name the steps use (steps_text lists them) or leave it out when it is "
+    "only decoration; never drop the rest of a valid figure for one untied element. Use the steps' point names "
+    "exactly: do not label P' or a different letter when the steps say P for the same point. A problem whose text "
+    "is about a figure — two similar triangles, a circle, a solid — should get draw=true even when its steps name no "
+    "points: give the vertices the problem's letters or A, B, C, and put the steps' numbers on it. draw=false is for "
+    "a problem no drawing would help, not for one whose points are hard to name. "
+    "axes=true for a graph on the coordinate plane, false for a pure geometry figure.")
+# Words that make a problem about a figure or a graph; bare 원 or 각 would also match 원소 or 생각.
+DRAWING_WORDS = ("그림", "삼각형", "사각형", "다각형", "반지름", "지름", "원의", "원이", "원과", "원을", "원 위", "선분", "직선",
+                 "곡선", "그래프", "넓이", "좌표평면", "접선", "수선", "평행", "수직", "중점", "둘러싸인", "\\angle",
+                 "\\overline", "\\triangle")
+
+
+def wants_drawing(problem_text: str, direction: dict | None) -> bool:
+    """Whether the problem is about a figure or a graph, so a drawing may help: it came with a figure, or its text
+    names figures, points, lines, curves or areas."""
+    if isinstance(direction, dict) and direction.get("figure_image"):
+        return True
+    return any(word in problem_text for word in DRAWING_WORDS)
+
+
+# Every drawable carries the stage it first appears in; a scene without stages is one drawing (stage 0).
+DRAWABLES = ("points", "segments", "polygons", "circles", "curves", "regions", "marks", "aux")

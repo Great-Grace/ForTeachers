@@ -1,0 +1,6 @@
+/* Diagram images shared by the editor and the HTML print fallback. The editor's document blocks live in
+   styles/document.css. */
+.doc-figure { display: block; inline-size: min(380px, 100%); max-inline-size: 100%; margin: var(--space-2) auto; }
+/* Inline math directly followed by a Hangul particle keeps a hair of space, on screen and in the HTML print, so
+   "$8$이다" does not read as "80이다" (QA AK). */
+.math-inline.before-hangul { margin-inline-end: 0.2em; }

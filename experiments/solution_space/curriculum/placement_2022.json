@@ -1,0 +1,30 @@
+{
+ "note": "Our placement, not part of the curriculum notice. level = (grade - 1) * 2 + (semester - 1); 중1-1 = 12, 고1-1 = 18, 고3-2 = 23. Middle-school grades follow the usual textbook placement of each unit; semesters and high-school elective grades are estimates (estimated: true).",
+ "elementary": {"2수": {"label": "초1~2", "level": 3}, "4수": {"label": "초3~4", "level": 7}, "6수": {"label": "초5~6", "level": 11}},
+ "middle_units": {
+  "소인수분해": [1, 1], "정수와 유리수": [1, 1], "문자의 사용과 식": [1, 1], "일차방정식": [1, 1], "좌표평면과 그래프": [1, 1],
+  "기본 도형": [1, 2], "작도와 합동": [1, 2], "평면도형의 성질": [1, 2], "입체도형의 성질": [1, 2], "대푯값": [1, 2], "도수분포표와 상대도수": [1, 2],
+  "유리수와 순환소수": [2, 1], "식의 계산": [2, 1], "일차부등식": [2, 1], "연립일차방정식": [2, 1], "일차함수와 그 그래프": [2, 1], "일차함수와 일차방정식의 관계": [2, 1],
+  "삼각형과 사각형의 성질": [2, 2], "도형의 닮음": [2, 2], "피타고라스 정리": [2, 2], "경우의 수와 확률": [2, 2],
+  "제곱근과 실수": [3, 1], "다항식의 곱셈과 인수분해": [3, 1], "이차방정식": [3, 1], "이차함수와 그 그래프": [3, 1],
+  "삼각비": [3, 2], "원의 성질": [3, 2], "산포도": [3, 2], "상자그림과 산점도": [3, 2]
+ },
+ "middle_semester_estimated": true,
+ "courses": {
+  "10공수1": {"name": "공통수학1", "grade": 10, "semester": 1, "estimated": true},
+  "10기수1": {"name": "기본수학1", "grade": 10, "semester": 1, "estimated": true},
+  "10공수2": {"name": "공통수학2", "grade": 10, "semester": 2, "estimated": true},
+  "10기수2": {"name": "기본수학2", "grade": 10, "semester": 2, "estimated": true},
+  "12대수": {"name": "대수", "grade": 11, "semester": 1, "estimated": true},
+  "12미적Ⅰ": {"name": "미적분Ⅰ", "grade": 11, "semester": 2, "estimated": true},
+  "12확통": {"name": "확률과 통계", "grade": 11, "semester": 2, "estimated": true},
+  "12미적Ⅱ": {"name": "미적분Ⅱ", "grade": 12, "semester": 1, "estimated": true},
+  "12기하": {"name": "기하", "grade": 12, "semester": 1, "estimated": true},
+  "12경수": {"name": "경제 수학", "grade": 12, "semester": 1, "estimated": true},
+  "12인수": {"name": "인공지능 수학", "grade": 12, "semester": 1, "estimated": true},
+  "12직수": {"name": "직무 수학", "grade": 12, "semester": 1, "estimated": true},
+  "12수문": {"name": "수학과 문화", "grade": 12, "semester": 1, "estimated": true},
+  "12실통": {"name": "실용 통계", "grade": 12, "semester": 1, "estimated": true},
+  "12수과": {"name": "수학과제 탐구", "grade": 12, "semester": 1, "estimated": true}
+ }
+}

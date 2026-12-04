@@ -1,0 +1,444 @@
+"""Explanation drawings (F8): a checked coordinate scene drawn as one Typst box, like the function graphs (F4).
+
+The scene was checked against its own coordinates by the illustrate stage (experiments/solution_space/scene.py); here
+it is only drawn. Names, numbers and formulas are rendered through the same safe label path as the graphs, never as
+raw markup. Geometry keeps one scale for both axes so angles and lengths look as they are; a graph may stretch.
+"""
+
+from __future__ import annotations
+
+import math
+from itertools import pairwise
+from typing import NamedTuple
+
+from server import geometry_aux
+from server.drawing_base import DiagramError
+from server.drawing_base import bounds as value_bounds
+from server.drawing_base import coordinates as _coordinates
+from server.drawing_base import number as _number
+from server.label_placing import CURVE_POINT_GAP_MM as CURVE_POINT_GAP_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import DOT_GAP_MM as DOT_GAP_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import INK_GAP_MM as INK_GAP_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import LABEL_GAP_MM as LABEL_GAP_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import LEADER_GAP_MM as LEADER_GAP_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import MAX_HEIGHT_MM, PAD_MM, WIDTH_MM, SceneLayout, _unit
+from server.label_placing import OWN_GAP_MM as OWN_GAP_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import SEGMENT_MARGIN_MM as SEGMENT_MARGIN_MM  # noqa: PLC0414 - explicit re-export
+from server.label_placing import PlacedLabel as PlacedLabel  # noqa: PLC0414 - explicit re-export
+from server.label_placing import label_problems as label_problems  # noqa: PLC0414 - explicit re-export
+from server.scene_canvas import AUX as AUX  # noqa: PLC0414 - explicit re-export
+from server.scene_canvas import CURVE_INK, Canvas, Spot, line, mm, polyline
+from server.scene_canvas import INK as INK  # noqa: PLC0414 - explicit re-export
+from server.scene_canvas import NEW as NEW  # noqa: PLC0414 - explicit re-export
+from server.scene_canvas import SHADE as SHADE  # noqa: PLC0414 - explicit re-export
+from server.scene_canvas import SHADE_NEW as SHADE_NEW  # noqa: PLC0414 - explicit re-export
+from server.scene_curves import _clip_line, _function, _samples, conic_lines
+from server.scene_curves import conic_runs as conic_runs  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import STAGE as STAGE  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import Formula as Formula  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import Name as Name  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneAux as SceneAux  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneCircle as SceneCircle  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneConic as SceneConic  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneCurve as SceneCurve  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneMark as SceneMark  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import ScenePoint as ScenePoint  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import ScenePolygon as ScenePolygon  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneRegion as SceneRegion  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneSegment as SceneSegment  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneSpec as SceneSpec  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import SceneStage as SceneStage  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import _conic_of as _conic_of  # noqa: PLC0414 - explicit re-export
+from server.scene_spec import scene_from_stage as scene_from_stage  # noqa: PLC0414 - explicit re-export
+from server.typst_text import string as _string
+
+
+def _external_tangents(spec: SceneSpec, point: str, centre: str, prefix: str) -> SceneSpec:
+    index = next((i for i, c in enumerate(spec.circles) if c.center == centre), None)
+    if index is None:
+        raise ValueError(f"no circle centred at {centre!r}")
+    return geometry_aux.add_external_tangents(spec, p_name=point, circle_idx=index,
+                                              t1_name=prefix + "1", t2_name=prefix + "2")
+
+
+def _construct(spec: SceneSpec, entry: SceneAux) -> SceneSpec:
+    """The scene with one auxiliary construction added; ValueError when the scene cannot carry it."""
+    args, name = entry.args, entry.name
+    match entry.recipe:
+        case "altitude":
+            return geometry_aux.add_altitude(spec, *args, h_name=name or "H")
+        case "median":
+            return geometry_aux.add_median(spec, *args, m_name=name or "M")
+        case "incircle":
+            return geometry_aux.add_incircle(spec, *args, i_name=name or "I")
+        case "centroid":
+            return geometry_aux.add_centroid(spec, *args, g_name=name or "G")
+        case "external_tangents":
+            return _external_tangents(spec, args[0], args[1], name or "T")
+    return spec
+
+
+def _apply_aux(spec: SceneSpec) -> SceneSpec:
+    """The scene with every requested auxiliary construction added, in the model's order (server/geometry_aux.py)."""
+    for entry in spec.aux:
+        before = spec
+        try:
+            spec = _construct(spec, entry)
+        except ValueError as error:
+            raise DiagramError(f"Auxiliary construction {entry.recipe}: {error}") from error
+        # What the construction adds appears with the stage that asked for it, like any other element.
+        spec = spec.model_copy(update={
+            kind: [*getattr(spec, kind)[:len(getattr(before, kind))],
+                   *[item.model_copy(update={"stage": entry.stage})
+                     for item in getattr(spec, kind)[len(getattr(before, kind)):]]]
+            for kind in ("points", "segments", "marks", "circles")})
+    return spec
+
+
+def layout_scene(spec: SceneSpec) -> SceneLayout:
+    """The scene drawn: Typst content plus every placed label's box (mm), so its positions can be checked. A staged
+    scene is laid out once in full and then drawn frame by frame with those label boxes, so the frames share one
+    extent and no label jumps between stages."""
+    spec = _apply_aux(spec)
+    if not spec.stages:
+        return _draw_scene(spec, None)
+    full = _draw_scene(spec, None)
+    fixed = {label.key: (label.box, label.leader_line) for label in full.labels if label.key}
+    return _draw_scene(spec, spec.frame, fixed)
+
+
+class _Figure(NamedTuple):
+    """A scene's elements as numbers, in scene coordinates."""
+    points: dict[str, Spot]
+    curves: list[tuple[list[list[Spot]], SceneCurve]]  # each curve's finite runs
+    regions: list[list[Spot]]  # each shaded region's outline
+    circles: list[tuple[Spot, float, SceneCircle]]
+    conics: list[tuple[list[list[Spot]], SceneConic]]
+
+
+def _region_outline(region: SceneRegion) -> list[Spot]:
+    upper, lower = _function(region.upper), _function(region.lower)
+    a, b = _number(region.start), _number(region.end)
+    xs = [a + (b - a) * i / 80 for i in range(81)]
+    try:
+        return [(x, float(upper(x))) for x in xs] + [(x, float(lower(x))) for x in reversed(xs)]
+    except (ValueError, ZeroDivisionError, OverflowError, TypeError) as error:
+        raise DiagramError("A shaded region has no values on its range") from error
+
+
+def _measure(spec: SceneSpec) -> _Figure:
+    points = {p.name: (_number(p.x), _number(p.y)) for p in spec.points}
+    curves = [(_samples(_function(c.expr), _number(c.start), _number(c.end)), c) for c in spec.curves]
+    regions = [_region_outline(r) for r in spec.regions]
+    circles = [(points[c.center], _number(c.radius), c) for c in spec.circles if c.center in points]
+    conics = [(conic_runs(c, list(points.values())), c) for c in spec.conics]
+    return _Figure(points, curves, regions, circles, conics)
+
+
+def _conic_reach(conics: list[tuple[list[list[Spot]], SceneConic]]) -> tuple[list[float], list[float]]:
+    """The x and y values the conics need in view: their runs, a vertical directrix, a parabola's level one."""
+    xs, ys = [], []
+    for runs, conic in conics:
+        xs += [x for run in runs for x, _ in run]
+        ys += [y for run in runs for _, y in run]
+        for (ox, oy), (dx, dy) in conic_lines(conic):
+            if dx == 0:  # a vertical directrix stays in view
+                xs.append(ox)
+            elif dy == 0 and conic.kind == "parabola":
+                ys.append(oy)
+    return xs, ys
+
+
+def _reach(figure: _Figure) -> tuple[list[float], list[float]]:
+    """The x and y values that must be in view, the function graphs' y values apart (those are cut at poles)."""
+    points, curves = figure.points, figure.curves
+    xs = [x for x, _ in points.values()] + [x for runs, _ in curves for run in runs for x, _ in run]
+    ys = [y for _, y in points.values()]
+    conic_xs, conic_ys = _conic_reach(figure.conics)
+    xs += conic_xs
+    ys += conic_ys
+    for (cx, cy), r, _ in figure.circles:
+        xs += [cx - r, cx + r]
+        ys += [cy - r, cy + r]
+    return xs, ys
+
+
+def _view(figure: _Figure, axes: bool) -> tuple[float, float, float, float]:
+    """The part of the plane the drawing shows (x0, x1, y0, y1): everything drawn, with 8% margins."""
+    xs, ys = _reach(figure)
+    curve_ys = [y for runs, _ in figure.curves for run in runs for _, y in run]
+    if not xs:
+        raise DiagramError("The scene has nothing to draw")
+    x0, x1 = min(xs), max(xs)
+    y0, y1 = value_bounds(curve_ys, tuple(ys)) if curve_ys else (min(ys), max(ys))
+    if axes:  # the origin and both axes stay in view on a graph
+        x0, x1, y0, y1 = min(x0, 0.0), max(x1, 0.0), min(y0, 0.0), max(y1, 0.0)
+    span_x, span_y = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
+    return x0 - span_x * 0.08, x1 + span_x * 0.08, y0 - span_y * 0.08, y1 + span_y * 0.08
+
+
+def _centre(points: dict[str, Spot], view: tuple[float, float, float, float]) -> Spot:
+    """The middle of the scene's points, or of the view when it has none: labels lean away from it."""
+    if points:
+        return sum(x for x, _ in points.values()) / len(points), sum(y for _, y in points.values()) / len(points)
+    return (view[0] + view[1]) / 2, (view[2] + view[3]) / 2
+
+
+def _scale(view: tuple[float, float, float, float], graph: bool) -> tuple[float, float]:
+    """Millimetres per unit along x and y: a graph fills a fixed box, geometry keeps one scale for both."""
+    x0, x1, y0, y1 = view
+    inner_w = WIDTH_MM - 2 * PAD_MM
+    if graph:
+        return inner_w / (x1 - x0), (MAX_HEIGHT_MM * 0.8 - 2 * PAD_MM) / (y1 - y0)
+    scale = min(inner_w / (x1 - x0), (MAX_HEIGHT_MM - 2 * PAD_MM) / (y1 - y0))
+    return scale, scale
+
+
+def _draw_regions(canvas: Canvas, spec: SceneSpec, outlines: list[list[Spot]]) -> None:
+    for index, region in enumerate(spec.regions):
+        if not canvas.shown(region):
+            continue
+        canvas.out.append(canvas.path(outlines[index], "none", f"region:{index}", canvas.shade(region), closed=True))
+
+
+def _draw_polygons(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> None:
+    for index, polygon in enumerate(spec.polygons):
+        coords = [points[v] for v in polygon.vertices if v in points]
+        if len(coords) >= 3 and canvas.shown(polygon):
+            canvas.out.append(canvas.path(coords, canvas.stroke(polygon, aux=False), f"polygon:{index}",
+                                          canvas.shade(polygon) if polygon.shade else None, closed=True))
+            if polygon.shade:
+                canvas.placer.shaded.append([canvas.at(point) for point in coords])
+
+
+def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> None:
+    """Both axes with their names, and the origin's O unless a point already sits there."""
+    out, placer, px, py = canvas.out, canvas.placer, canvas.px, canvas.py
+    x0, x1, y0, y1 = canvas.x0, canvas.x1, canvas.y0, canvas.y1
+    axis = "0.5pt + rgb(\"#555555\")"
+    ax_y, ax_x = py(min(max(0.0, y0), y1)), px(min(max(0.0, x0), x1))
+    out.append(line((px(x0), ax_y), (px(x1) + 1.5, ax_y), axis))
+    out.append(line((ax_x, py(y0)), (ax_x, py(y1) - 1.5), axis))
+    canvas.trace("axis:x", (px(x0), ax_y), (px(x1), ax_y))
+    canvas.trace("axis:y", (ax_x, py(y0)), (ax_x, py(y1)))
+    out.append(f"place(dx: {mm(px(x1) + 1.8)}, dy: {mm(ax_y - 1.6)}, $x$)")
+    out.append(f"place(dx: {mm(ax_x + 1)}, dy: {mm(py(y1) - 4.2)}, $y$)")
+    placer.reserve("axis", "x", (px(x1) + 3.3, ax_y), (3.0, 3.2))
+    placer.reserve("axis", "y", (ax_x + 2.5, py(y1) - 2.6), (3.0, 3.2))
+    origin_taken = any(math.dist(canvas.at(point), (ax_x, ax_y)) < 2.4 for point in points.values())
+    if x0 <= 0 <= x1 and y0 <= 0 <= y1 and "O" not in points and not origin_taken:
+        out.append(f"place(dx: {mm(ax_x - 3.0)}, dy: {mm(ax_y + 0.6)}, text(\"O\"))")
+        placer.reserve("axis", "origin", (ax_x - 2.0, ax_y + 2.2), (2.0, 3.2))
+
+
+_CurveJob = tuple[int, list[Spot], str]
+_LengthJob = tuple[str, Spot, Spot, str]
+_AngleJob = tuple[str, Spot, float, str, str]
+_PointJob = tuple[str, Spot, str, str, Spot, Spot]
+
+
+def _draw_curves(canvas: Canvas, curves: list[tuple[list[list[Spot]], SceneCurve]]) -> list[_CurveJob]:
+    """Each function graph, clipped to the view's height; the curves to name, with where they run (mm)."""
+    jobs: list[_CurveJob] = []
+    for index, (runs, curve) in enumerate(curves):
+        visible: list[Spot] = []
+        if not canvas.shown(curve):
+            continue
+        for run in runs:
+            inside = [(x, y) for x, y in run if canvas.y0 <= y <= canvas.y1]
+            if len(inside) >= 2:
+                canvas.out.append(canvas.path(inside, canvas.stroke(curve, CURVE_INK), f"curve:{index}"))
+                visible.extend(canvas.at(point) for point in inside)
+        if curve.label and visible:
+            jobs.append((index, visible, curve.label))
+    return jobs
+
+
+def _draw_circles(canvas: Canvas, circles: list[tuple[Spot, float, SceneCircle]]) -> None:
+    for (cx, cy), r, circle in circles:
+        if not canvas.shown(circle):
+            continue
+        ring = [(cx + r * math.cos(t * math.pi / 60), cy + r * math.sin(t * math.pi / 60)) for t in range(121)]
+        canvas.out.append(canvas.path(ring, canvas.stroke(circle), f"circle:{circle.center}"))
+        canvas.placer.circles.append((canvas.px(cx), canvas.py(cy), r * canvas.sx))
+
+
+def _draw_conics(canvas: Canvas, conics: list[tuple[list[list[Spot]], SceneConic]]) -> None:
+    """Each conic inside the view, then its asymptotes and directrix dashed across it."""
+    x0, x1, y0, y1 = canvas.x0, canvas.x1, canvas.y0, canvas.y1
+    for index, (runs, conic) in enumerate(conics):
+        if not canvas.shown(conic):
+            continue
+        stroke = canvas.stroke(conic, CURVE_INK)
+        for run in runs:
+            inside = [(x, y) for x, y in run if x0 <= x <= x1 and y0 <= y <= y1]
+            if len(inside) >= 2:
+                canvas.out.append(canvas.path(inside, stroke, f"conic:{index}"))
+        guide = canvas.stroke(conic, aux=True)
+        for number, (origin, direction) in enumerate(conic_lines(conic)):
+            clipped = _clip_line(origin, direction, (x0, x1, y0, y1))
+            if clipped:
+                canvas.out.append(canvas.path(clipped, guide, f"conic:{index}:line:{number}"))
+
+
+def _draw_segments(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> list[_LengthJob]:
+    """Each segment between two known points; the lengths to print, with their segment's ends (mm)."""
+    jobs: list[_LengthJob] = []
+    for segment in spec.segments:
+        if segment.a not in points or segment.b not in points or not canvas.shown(segment):
+            continue
+        a, b = canvas.at(points[segment.a]), canvas.at(points[segment.b])
+        name = f"{segment.a}{segment.b}"
+        canvas.out.append(line(a, b, canvas.stroke(segment)))
+        canvas.trace(f"segment:{name}", a, b)
+        canvas.placer.segments[name] = (a, b)
+        if segment.length:
+            jobs.append((name, a, b, segment.length))
+    return jobs
+
+
+def _draw_right_angle(canvas: Canvas, at: Spot, u1: Spot, u2: Spot, stroke: str, owner: str) -> None:
+    (vx, vy), s = at, 2.0
+    corner = [(vx + u1[0] * s, vy + u1[1] * s), (vx + (u1[0] + u2[0]) * s, vy + (u1[1] + u2[1]) * s),
+              (vx + u2[0] * s, vy + u2[1] * s)]
+    canvas.out.append(polyline(corner, stroke))
+    canvas.trace(owner, corner[0], corner[1])
+    canvas.trace(owner, corner[1], corner[2])
+
+
+def _draw_angle_arc(canvas: Canvas, at: Spot, u1: Spot, u2: Spot, stroke: str, owner: str) -> float:
+    """The arc of an angle mark; the direction of its middle, where the value is printed."""
+    vx, vy = at
+    t1, t2 = math.atan2(u1[1], u1[0]), math.atan2(u2[1], u2[0])
+    sweep = (t2 - t1 + math.pi) % (2 * math.pi) - math.pi
+    arc = [(vx + 3.2 * math.cos(t1 + sweep * k / 24), vy + 3.2 * math.sin(t1 + sweep * k / 24)) for k in range(25)]
+    canvas.out.append(polyline(arc, stroke))
+    for start, end in pairwise(arc):
+        canvas.trace(owner, start, end)
+    return t1 + sweep / 2
+
+
+def _draw_marks(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> list[_AngleJob]:
+    """Right-angle corners and angle arcs; the angle values to print, with the arc's vertex (mm) and middle."""
+    jobs: list[_AngleJob] = []
+    for mark in spec.marks:
+        if not {mark.vertex, mark.a, mark.b} <= set(points) or not canvas.shown(mark):
+            continue
+        stroke = f"0.5pt + rgb(\"{canvas.colour(mark)}\")"
+        v, a, b = (points[name] for name in (mark.vertex, mark.a, mark.b))
+        px, py = canvas.px, canvas.py
+        u1 = _unit((px(a[0]) - px(v[0]), py(a[1]) - py(v[1])))
+        u2 = _unit((px(b[0]) - px(v[0]), py(b[1]) - py(v[1])))
+        at = (px(v[0]), py(v[1]))
+        owner = f"mark:{mark.kind}:{mark.vertex}{mark.a}{mark.b}"
+        if mark.kind == "right_angle":
+            _draw_right_angle(canvas, at, u1, u2, stroke, owner)
+            continue
+        middle = _draw_angle_arc(canvas, at, u1, u2, stroke, owner)
+        if mark.value:
+            jobs.append((mark.vertex, at, middle, mark.value, owner))
+    return jobs
+
+
+def _draw_points(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> list[_PointJob]:
+    """Each point's dot; the names to print, each with the direction away from the figure's centre."""
+    jobs: list[_PointJob] = []
+    px, py, centre = canvas.px, canvas.py, canvas.centre
+    for point in spec.points:
+        if not canvas.shown(point):
+            continue
+        x, y = points[point.name]
+        colour = canvas.colour(point, aux=point.aux)
+        canvas.out.append(
+            f"place(dx: {mm(px(x) - 0.6)}, dy: {mm(py(y) - 0.6)}, circle(radius: 0.6mm, fill: rgb(\"{colour}\")))")
+        canvas.placer.dots[point.name] = (px(x) - 0.8, py(y) - 0.8, px(x) + 0.8, py(y) + 0.8)
+        direction = _unit((px(x) - px(centre[0]), py(y) - py(centre[1]))) if (x, y) != centre else (0.0, -1.0)
+        text = point.name + (_coordinates(point.x, point.y) if point.showCoordinates else "")
+        size = (1.9 * len(point.name) + (1.5 * (len(text) - len(point.name))), 3.2)
+        jobs.append((point.name, (px(x), py(y)), text, colour, direction, size))
+    return jobs
+
+
+def _place_labels(canvas: Canvas, lengths: list[_LengthJob], curves: list[_CurveJob], angles: list[_AngleJob],
+                  points: list[_PointJob]) -> None:
+    """Every label placed once all strokes and dots are known: lengths first, point names last."""
+    placer = canvas.placer
+    for name, a, b, text in lengths:
+        placer.length(name, a, b, text)
+    for index, visible, text in curves:
+        placer.curve(index, visible, text)
+    for vertex, at, mid, value, owner in angles:
+        placer.angle(vertex, at, mid, value, owner)
+    for name, at, text, colour, direction, size in points:
+        placer.point(name, at, text, colour, direction, size)
+    canvas.out.extend(placer.leaders)
+    for label in placer.labels:
+        canvas.out.append(_centred((label.box[0] + label.box[2]) / 2, (label.box[1] + label.box[3]) / 2,
+                                   label.content))
+
+
+def _draw_scene(spec: SceneSpec, frame: int | None,
+                fixed: dict[tuple[str, str, str], tuple[tuple[float, float, float, float], str | None]]
+                | None = None) -> SceneLayout:
+    figure = _measure(spec)
+    points = figure.points
+    view = _view(figure, spec.axes)
+    canvas = Canvas(view, _scale(view, graph=bool(figure.curves)), _centre(points, view), frame, bool(spec.stages),
+                    fixed)
+    canvas.out += [f"box(width: {mm(canvas.width)}, height: {mm(canvas.height)}, {{",
+                   'set text(size: 8pt, tracking: 0pt, font: ("STIX Two Math", "Pretendard", "Noto Sans KR"))']
+    _draw_regions(canvas, spec, figure.regions)
+    _draw_polygons(canvas, spec, points)
+    if spec.axes:
+        _draw_axes(canvas, points)
+    curve_jobs = _draw_curves(canvas, figure.curves)
+    _draw_circles(canvas, figure.circles)
+    _draw_conics(canvas, figure.conics)
+    length_jobs = _draw_segments(canvas, spec, points)
+    angle_jobs = _draw_marks(canvas, spec, points)
+    point_jobs = _draw_points(canvas, spec, points)
+    _place_labels(canvas, length_jobs, curve_jobs, angle_jobs, point_jobs)
+    canvas.out.append("})")
+    return _layout(canvas, spec, points, _captioned("\n".join(canvas.out), spec, frame))
+
+
+def _captioned(drawing: str, spec: SceneSpec, frame: int | None) -> str:
+    # A stage after 0 puts its caption in the document under the figure (screen, PDF, Word, HWPX); a single drawing
+    # keeps its caption inside the image as before.
+    caption = spec.caption if not (spec.stages and frame) else ""
+    if caption:
+        drawing = (f"block(breakable: false, {{ {drawing}\nalign(center, block(above: 1mm, text(size: 8pt, "
+                   f"font: (\"Pretendard\", \"Noto Sans KR\"), fill: rgb(\"#555555\"), {_string(caption)})))\n}})")
+    return drawing
+
+
+def _layout(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot], drawing: str) -> SceneLayout:
+    """The drawing with what the placer recorded, for the checks that read label boxes and drawn segments."""
+    placer = canvas.placer
+    return SceneLayout(content=drawing, labels=tuple(placer.labels), dropped=tuple(placer.dropped),
+                       notes=tuple(placer.notes),
+                       segments=tuple((name, a, b) for name, (a, b) in placer.segments.items()),
+                       points=tuple((point.name, canvas.at(points[point.name]))
+                                    for point in spec.points if canvas.shown(point)),
+                       circles=tuple(placer.circles),
+                       shaded=tuple(tuple(polygon) for polygon in placer.shaded),
+                       width=canvas.width, height=canvas.height)
+
+
+def frame_caption(spec: SceneSpec) -> str:
+    """The caption a document prints under this frame. The given figure keeps its caption inside the image, so only a
+    later stage adds one: its own, or "n단계 그림"."""
+    if spec.stages and spec.frame > 0:
+        return spec.stages[spec.frame].caption or f"{spec.frame}단계 그림"
+    return ""
+
+
+def typst_scene(spec: SceneSpec) -> str:
+    """The scene as Typst content: a box sized to the scene, one scale for both axes unless it is a graph."""
+    return layout_scene(spec).content
+
+
+def _centred(x: float, y: float, content: str) -> str:
+    """Content centred on a spot (a point label, a length beside its segment)."""
+    return (f"context {{ let c = box({content}); let s = measure(c); "
+            f"place(dx: {x:.2f}mm - s.width / 2, dy: {y:.2f}mm - s.height / 2, c) }}")

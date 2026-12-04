@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""The teacher's side of ForTeachers: takes stage requests from the local server and answers them with an AI
+the teacher already pays for.
+
+    python3 agent/worker.py run [--backend claude|codex] [--parallel 2]   # answer requests until stopped
+    python3 agent/worker.py next [--wait 600]                             # for an agent: take one request
+    python3 agent/worker.py answer <id> <answer.json>                     # for an agent: hand its answer back
+    python3 agent/worker.py status
+
+`run` drives `claude -p` or `codex exec` once per request: the stage's instructions and input go in, the JSON the
+stage's schema describes comes out. `next` and `answer` are the same exchange done by hand, for an agent that reads
+the request files and writes the answer itself (skills/forteachers/SKILL.md).
+
+The server checks every answer (schema, then the mathematics); a rejected one comes back as a new request whose
+input carries `repair_feedback`. This file needs only Python's standard library.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_URL = "http://127.0.0.1:8030"
+POLL_SECONDS = 20
+QUOTA_WORDS = ("quota", "rate limit", "usage limit", "hit your", "limit reached")
+
+
+class WorkerError(Exception):
+    """An answer could not be made; `code` is what the server is told."""
+
+    def __init__(self, code: str, message: str):
+        self.code, self.message = code, message
+        super().__init__(message)
+
+
+# --- the server ---------------------------------------------------------------------------------------------------
+
+def server_url() -> str:
+    return os.environ.get("FORTEACHERS_URL", DEFAULT_URL).rstrip("/")
+
+
+def token() -> str:
+    """The server writes its agent token into its data folder; a worker on the same machine reads it there."""
+    given = os.environ.get("FORTEACHERS_TOKEN", "").strip()
+    if given:
+        return given
+    folders = [Path(p) for p in (os.environ.get("FORTEACHERS_DATA_PATH"),) if p] + [ROOT / "data", ROOT / "server" / "data"]
+    for folder in folders:
+        path = folder / "agent-token"
+        if path.is_file():
+            return path.read_text().strip()
+    raise SystemExit("서버의 연결 정보(agent-token)를 찾지 못했어요. 먼저 ./ft up 으로 서버를 켜 주세요.")
+
+
+def call(method: str, path: str, body: dict | None = None, *, timeout: float = 30) -> tuple[int, bytes, str]:
+    request = urllib.request.Request(
+        server_url() + path, method=method,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read(), response.headers.get_content_type()
+    except urllib.error.HTTPError as error:
+        return error.code, error.read(), error.headers.get_content_type()
+
+
+def claim(worker: str, backend: str, wait: float) -> dict | None:
+    status, body, _ = call("GET", f"/api/agent/next?wait={wait:g}&worker={worker}&backend={backend}", timeout=wait + 15)
+    if status == 204:
+        return None
+    if status != 200:
+        raise WorkerError("network", f"server answered {status}: {body[:200].decode(errors='replace')}")
+    return json.loads(body)
+
+
+def fetch_image(request: dict) -> tuple[bytes, str] | None:
+    if not request.get("image"):
+        return None
+    status, body, mime = call("GET", f"/api/agent/requests/{request['id']}/image")
+    if status != 200:
+        raise WorkerError("network", f"image request answered {status}")
+    return body, mime
+
+
+def send(request_id: str, worker: str, answer: dict) -> bool:
+    status, _, _ = call("POST", f"/api/agent/requests/{request_id}/answer?worker={worker}", answer)
+    return status == 200
+
+
+# --- backends: one model call per request ---------------------------------------------------------------------------
+
+def _run(command: list[str], stdin: str, cwd: str, timeout: float, name: str) -> subprocess.CompletedProcess:
+    try:
+        done = subprocess.run(command, input=stdin, capture_output=True, text=True, cwd=cwd, timeout=timeout,
+                              env={**os.environ, "NO_COLOR": "1", "PWD": cwd}, check=False)
+    except subprocess.TimeoutExpired:
+        raise WorkerError("timeout", f"{name} did not answer within {timeout:.0f} s") from None
+    except OSError as error:
+        raise WorkerError("unsupported", f"{name} could not start: {error}") from None
+    if done.returncode != 0:
+        tail = ((done.stderr or done.stdout).strip().splitlines() or [""])[-1][:200]
+        text = (done.stderr + done.stdout).lower()
+        raise WorkerError("quota" if any(word in text for word in QUOTA_WORDS) else "network",
+                          f"{name} exited {done.returncode}: {tail}")
+    return done
+
+
+class Claude:
+    """`claude -p` with no tools, settings, MCP servers or session files: only the stage's text in, JSON out."""
+
+    name = "claude"
+    MODELS = (("haiku", "haiku"), ("opus", "opus"), ("sonnet", "sonnet"))
+    EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+    def __init__(self, model: str | None, timeout: float):
+        self.model, self.timeout = model, timeout
+        self.executable = shutil.which("claude")
+        if self.executable is None:
+            raise SystemExit("claude 명령을 찾지 못했어요. Claude Code를 설치하고 로그인한 뒤 다시 실행해 주세요.")
+
+    def _model(self, hint: dict) -> str:
+        if self.model:
+            return self.model
+        wanted = str(hint.get("model") or "")
+        return next((ours for word, ours in self.MODELS if word in wanted), "sonnet")
+
+    @staticmethod
+    def _split(request: dict) -> tuple[str, str]:
+        """The system prompt and the user text. What every call of a stage sends unchanged (request["shared"]: the
+        contract, the method catalog, the audience guide) goes behind the instructions, where Claude Code caches
+        it: an extract call was 11k input tokens of which the problem itself was a few hundred, all at full price
+        on every problem (measured 2026-12-04). The model reads the same keys and values either way."""
+        try:
+            context = json.loads(request["input"])
+        except ValueError:
+            context = None
+        keys = [key for key in request.get("shared") or [] if isinstance(context, dict) and key in context]
+        if not keys or len(keys) == len(context):
+            return request["instructions"], request["input"]
+        common = json.dumps({key: context[key] for key in keys}, ensure_ascii=False, sort_keys=True)
+        rest = json.dumps({key: value for key, value in context.items() if key not in keys}, ensure_ascii=False,
+                          sort_keys=True)
+        return (f"{request['instructions']}\n\nThese keys of the input are the same for every problem and are given "
+                f"here; read them as part of the input JSON:\n{common}"), rest
+
+    def answer(self, request: dict, image: tuple[bytes, str] | None) -> dict:
+        hint = request.get("hint") or {}
+        system, text = self._split(request)
+        command = [self.executable, "-p", "--model", self._model(hint), "--system-prompt", system,
+                   "--tools", "", "--setting-sources", "", "--no-session-persistence", "--strict-mcp-config",
+                   "--disable-slash-commands", "--input-format", "stream-json", "--output-format", "stream-json",
+                   "--verbose", "--json-schema", json.dumps(request["schema"])]
+        if hint.get("effort") in self.EFFORTS:
+            command += ["--effort", hint["effort"]]
+        content: list[dict] = [{"type": "text", "text": text}]
+        if image:
+            content.append({"type": "image", "source": {"type": "base64", "media_type": image[1],
+                                                        "data": base64.b64encode(image[0]).decode("ascii")}})
+        stdin = json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n"
+        # An empty working directory keeps project instructions, hooks and files out of the call.
+        with tempfile.TemporaryDirectory(prefix="ft-agent-") as cwd:
+            done = _run(command, stdin, cwd, self.timeout, self.name)
+        final = None
+        for line in done.stdout.splitlines():
+            if line.strip():
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(event, dict) and event.get("type") == "result":
+                    final = event
+        if final is None or final.get("is_error") or final.get("subtype") != "success":
+            text = json.dumps(final or {}, ensure_ascii=False).lower()
+            raise WorkerError("quota" if any(word in text for word in QUOTA_WORDS) else "incomplete",
+                              f"claude gave no result ({(final or {}).get('subtype')})")
+        output = final.get("structured_output")
+        if not isinstance(output, dict):
+            raise WorkerError("incomplete", "claude gave no structured output")
+        raw = final.get("usage") or {}
+        cached = int(raw.get("cache_read_input_tokens") or 0)
+        usage = {"input_tokens": int(raw.get("input_tokens") or 0) + cached + int(raw.get("cache_creation_input_tokens") or 0),
+                 "output_tokens": int(raw.get("output_tokens") or 0), "input_tokens_details": {"cached_tokens": cached}}
+        models = list((final.get("modelUsage") or {}).keys())
+        return {"output": output, "usage": usage, "model": models[0] if len(models) == 1 else self._model(hint)}
+
+
+CODEX_EFFORTS = {"low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high"}
+
+
+class Codex:
+    """`codex exec` in an empty folder with a read-only sandbox; the schema shapes its last message."""
+
+    name = "codex"
+
+    def __init__(self, model: str | None, timeout: float):
+        self.model, self.timeout = model, timeout
+        self.executable = shutil.which("codex")
+        if self.executable is None:
+            raise SystemExit("codex 명령을 찾지 못했어요. Codex CLI를 설치하고 로그인한 뒤 다시 실행해 주세요.")
+
+    def answer(self, request: dict, image: tuple[bytes, str] | None) -> dict:
+        hint = request.get("hint") or {}
+        with tempfile.TemporaryDirectory(prefix="ft-agent-") as cwd:
+            folder = Path(cwd)
+            (folder / "schema.json").write_text(json.dumps(request["schema"]))
+            command = [self.executable, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
+                       "--output-schema", "schema.json", "-o", "answer.json"]
+            if self.model:
+                command += ["-m", self.model]
+            if hint.get("effort") in CODEX_EFFORTS:
+                command += ["-c", f'model_reasoning_effort="{CODEX_EFFORTS[hint["effort"]]}"']
+            if image:
+                name = "page" + {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}.get(image[1], ".png")
+                (folder / name).write_bytes(image[0])
+                command += ["-i", name]
+            command.append("-")  # the prompt comes on stdin
+            prompt = (f"{request['instructions']}\n\n"
+                      "Answer with the JSON object only. Do not run commands, read files or ask questions.\n\n"
+                      f"# Input\n{request['input']}\n")
+            _run(command, prompt, cwd, self.timeout, self.name)
+            try:
+                output = json.loads((folder / "answer.json").read_text())
+            except (OSError, ValueError):
+                raise WorkerError("incomplete", "codex wrote no JSON answer") from None
+        if not isinstance(output, dict):
+            raise WorkerError("incomplete", "codex's answer is not a JSON object")
+        return {"output": output, "model": self.model or "codex"}
+
+
+class Replay:
+    """Recorded answers for the public evaluation problems (no model): what the smoke test and CI answer with.
+
+    A record is one line of experiments/live_eval/fixtures/replay_public.jsonl: a problem's text and, per stage,
+    the outputs it was answered with, in order. A request is matched to the record whose text its input holds.
+    """
+
+    name = "replay"
+
+    def __init__(self, path: Path):
+        self.lock = threading.Lock()
+        self.records = []
+        for line in path.read_text().splitlines():
+            record = json.loads(line) if line.strip() else {}
+            if record.get("outputs") and not record.get("superseded"):
+                self.records.append({"text": record["text"], "outputs": {k: list(v) for k, v in record["outputs"].items()}})
+
+    @staticmethod
+    def _wire(stage: str, output: dict) -> dict:
+        """Recorded outputs hold native values where the schema wants JSON text."""
+        output = json.loads(json.dumps(output))
+        if stage == "extract":
+            for fact in output.get("facts", []):
+                fact["value"] = json.dumps(fact["value"], ensure_ascii=False)
+        elif stage == "explore":
+            for path in output.get("paths", []):
+                path["final_answer"] = json.dumps(path["final_answer"], ensure_ascii=False)
+                for step in path.get("steps", []):
+                    for check in step.get("checks", []):
+                        check["parameters"] = json.dumps(check["parameters"], ensure_ascii=False)
+        return output
+
+    def answer(self, request: dict, image: tuple[bytes, str] | None) -> dict:
+        text = json.loads(request["input"]) if request["input"].lstrip().startswith("{") else {}
+        haystack = json.dumps(text, ensure_ascii=False)
+        with self.lock:
+            for record in self.records:
+                if record["text"] in haystack and record["outputs"].get(request["stage"]):
+                    return {"output": self._wire(request["stage"], record["outputs"][request["stage"]].pop(0)),
+                            "model": "replay"}
+        raise WorkerError("unsupported", f"no recorded answer for this {request['stage']} request")
+
+
+def backend(name: str, model: str | None, timeout: float, replay: str | None):
+    if name == "auto":
+        name = "claude" if shutil.which("claude") else "codex" if shutil.which("codex") else ""
+        if not name:
+            raise SystemExit("claude 또는 codex 명령이 필요해요. 둘 중 하나를 설치하고 로그인해 주세요.\n"
+                             "다른 에이전트를 쓴다면 skills/forteachers/SKILL.md 의 방법으로 연결할 수 있어요.")
+    if name == "claude":
+        return Claude(model, timeout)
+    if name == "codex":
+        return Codex(model, timeout)
+    return Replay(Path(replay or ROOT / "experiments" / "live_eval" / "fixtures" / "replay_public.jsonl"))
+
+
+# --- commands -----------------------------------------------------------------------------------------------------
+
+def say(text: str) -> None:
+    print(time.strftime("%H:%M:%S"), text, flush=True)
+
+
+LOG: Path | None = None  # run --log FILE: one JSON line per request, for measuring what a worksheet costs
+_log_lock = threading.Lock()
+
+
+def record(request: dict, answer: dict, seconds: float, kept: bool, image: bool) -> None:
+    """Sizes and times only: never the problem's text or the answer."""
+    if LOG is None:
+        return
+    usage = answer.get("usage") or {}
+    line = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "stage": request["stage"], "key": request.get("request_key"),
+            "repair": '"repair_feedback"' in request["input"], "image": image, "seconds": round(seconds, 1),
+            "hint": (request.get("hint") or {}).get("model"), "effort": (request.get("hint") or {}).get("effort"),
+            "model": answer.get("model"), "error": answer.get("error"), "kept": kept,
+            "input_chars": len(request["instructions"]) + len(request["input"]),
+            "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
+            "cached_tokens": (usage.get("input_tokens_details") or {}).get("cached_tokens")}
+    with _log_lock, LOG.open("a") as handle:
+        handle.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
+def _loop(index: int, engine, stop: threading.Event) -> None:
+    worker = f"{socket.gethostname().split('.')[0]}-{os.getpid()}-{index}"
+    waiting = 1.0
+    while not stop.is_set():
+        try:
+            request = claim(worker, engine.name, POLL_SECONDS)
+            waiting = 1.0
+        except (OSError, WorkerError, ValueError) as error:
+            say(f"서버에 닿지 못했어요({error}). {waiting:.0f}초 뒤 다시 시도해요.")
+            stop.wait(waiting)
+            waiting = min(waiting * 2, 30.0)
+            continue
+        if request is None:
+            continue
+        started = time.monotonic()
+        image = None
+        try:
+            image = fetch_image(request)
+            answer = engine.answer(request, image)
+            note = "답함"
+        except WorkerError as error:
+            answer, note = {"error": error.code, "message": error.message}, f"실패({error.code}: {error.message})"
+        except (OSError, ValueError, KeyError) as error:
+            answer, note = {"error": "incomplete", "message": str(error)[:200]}, f"실패({error})"
+        try:
+            kept = send(request["id"], worker, answer)
+        except OSError as error:
+            kept, note = False, f"답을 보내지 못함({error})"
+        say(f"[{request['stage']}] {note} · {time.monotonic() - started:.0f}초" + ("" if kept else " · 서버가 받지 않음"))
+        record(request, answer, time.monotonic() - started, kept, image is not None)
+        if answer.get("error") == "quota":
+            say("구독 사용 한도에 닿은 것 같아요. 5분 쉬었다가 다시 받아요.")
+            stop.wait(300)
+
+
+def stay_awake() -> subprocess.Popen | None:
+    """On macOS, keep the machine from idle sleep while the worker runs: a worksheet takes minutes, and a machine
+    that slept in the middle held 22 problems for 16 minutes with nothing being asked (measured 2026-12-04).
+    A closed lid on battery still sleeps; that is the machine's rule, not ours."""
+    tool = shutil.which("caffeinate") if sys.platform == "darwin" else None
+    if tool is None:
+        return None
+    try:
+        return subprocess.Popen([tool, "-i", "-w", str(os.getpid())], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
+def run(args: argparse.Namespace) -> int:
+    global LOG
+    engine = backend(args.backend, args.model, args.timeout, args.replay)
+    LOG = Path(args.log).expanduser() if args.log else None
+    token()  # fail now, with the reason, when the server has not started yet
+    stop = threading.Event()
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    say(f"{engine.name}로 {server_url()} 의 요청을 받아요. 동시에 {args.parallel}개. 멈추려면 Ctrl-C.")
+    awake = stay_awake()
+    threads = [threading.Thread(target=_loop, args=(i + 1, engine, stop), daemon=True) for i in range(args.parallel)]
+    for thread in threads:
+        thread.start()
+    while not stop.is_set():
+        stop.wait(0.5)
+    say("지금 받은 요청까지만 답하고 멈춰요.")
+    for thread in threads:
+        thread.join(5)
+    if awake is not None:
+        awake.terminate()
+    return 0
+
+
+def _requests_folder() -> Path:
+    return ROOT / ".forteachers" / "requests"
+
+
+def next_request(args: argparse.Namespace) -> int:
+    """Takes one request and lays it out as files an agent can read."""
+    deadline = time.monotonic() + args.wait
+    request = None
+    while request is None:
+        left = deadline - time.monotonic()
+        request = claim(args.worker, "skill", max(0.0, min(POLL_SECONDS, left)))
+        if request is None and left <= 0:
+            print("기다리는 요청이 없어요. 대시보드에서 해설 만들기(또는 쪽 읽기)를 누른 뒤 다시 실행해 주세요.")
+            return 3
+    folder = _requests_folder() / request["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "instructions.md").write_text(request["instructions"])
+    (folder / "input.json").write_text(request["input"])
+    (folder / "schema.json").write_text(json.dumps(request["schema"], ensure_ascii=False, indent=1))
+    image = fetch_image(request)
+    image_path = None
+    if image:
+        image_path = folder / ("image" + {"image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}.get(image[1], ".png"))
+        image_path.write_bytes(image[0])
+    print(json.dumps({
+        "id": request["id"], "stage": request["stage"],
+        "repair": '"repair_feedback"' in request["input"],
+        "instructions": str(folder / "instructions.md"), "input": str(folder / "input.json"),
+        "schema": str(folder / "schema.json"), "image": str(image_path) if image_path else None,
+        "write_answer_to": str(folder / "answer.json"),
+        "then_run": f"./ft answer {request['id']} {folder / 'answer.json'}",
+    }, ensure_ascii=False, indent=1))
+    return 0
+
+
+def answer_request(args: argparse.Namespace) -> int:
+    if args.error:
+        answer = {"error": args.error, "message": args.file or ""}
+    else:
+        try:
+            output = json.loads(Path(args.file).read_text())
+        except (OSError, ValueError) as error:
+            print(f"답 파일을 JSON으로 읽지 못했어요: {error}")
+            return 2
+        if not isinstance(output, dict):
+            print("답은 JSON 객체 하나여야 해요.")
+            return 2
+        answer = {"output": output, "model": args.model or "agent"}
+    if not send(args.id, args.worker, answer):
+        print("서버가 이 답을 받지 않았어요. 요청이 이미 끝났거나 시간이 지나 다른 곳으로 넘어갔어요. ./ft next 로 다음 요청을 받아 주세요.")
+        return 4
+    shutil.rmtree(_requests_folder() / args.id, ignore_errors=True)
+    print("보냈어요. 서버가 검사하고, 고칠 것이 있으면 다음 요청(repair)으로 돌아와요. ./ft next 로 이어 가세요.")
+    return 0
+
+
+def status(_args: argparse.Namespace) -> int:
+    print("서버:", server_url())
+    try:
+        request = urllib.request.Request(server_url() + "/api/health")
+        with urllib.request.urlopen(request, timeout=5) as response:
+            health = json.loads(response.read())
+    except (OSError, ValueError) as error:
+        print("  닿지 못했어요:", error)
+        return 1
+    print("  켜져 있어요." + ("" if not health.get("degraded") else f" 확인할 것: {health['degraded']}"))
+    for name in ("claude", "codex"):
+        print(f"{name}:", shutil.which(name) or "없음")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="ForTeachers 에이전트 연결")
+    commands = parser.add_subparsers(dest="command", required=True)
+    runner = commands.add_parser("run", help="요청을 계속 받아 claude/codex로 답해요")
+    runner.add_argument("--backend", choices=("auto", "claude", "codex", "replay"), default="auto")
+    runner.add_argument("--model", help="모든 단계에 쓸 모델(기본: 단계마다 서버가 권하는 급)")
+    runner.add_argument("--parallel", type=int, default=2, help="동시에 답할 요청 수(기본 2)")
+    runner.add_argument("--timeout", type=float, default=600, help="요청 하나의 제한 시간(초)")
+    runner.add_argument("--replay", help="replay 백엔드의 녹화 파일")
+    runner.add_argument("--log", help="요청마다 단계·시간·토큰 수를 한 줄씩 적을 파일(문제 내용은 적지 않아요)")
+    runner.set_defaults(handler=run)
+    taker = commands.add_parser("next", help="요청 하나를 받아 파일로 내려놓아요")
+    taker.add_argument("--wait", type=float, default=600, help="요청을 기다릴 시간(초)")
+    taker.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"))
+    taker.set_defaults(handler=next_request)
+    giver = commands.add_parser("answer", help="받은 요청의 답을 보내요")
+    giver.add_argument("id")
+    giver.add_argument("file", nargs="?")
+    giver.add_argument("--error", choices=("quota", "incomplete", "unsupported", "timeout"),
+                       help="답 대신 실패를 알려요")
+    giver.add_argument("--model", help="답한 모델 이름(기록용)")
+    giver.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"))
+    giver.set_defaults(handler=answer_request)
+    commands.add_parser("status", help="서버와 CLI 상태").set_defaults(handler=status)
+    args = parser.parse_args(argv)
+    if args.command == "answer" and not args.error and not args.file:
+        parser.error("answer needs a file, or --error")
+    try:
+        return args.handler(args)
+    except WorkerError as error:
+        print(f"실패: {error.message}")
+        return 1
+    except OSError as error:
+        print(f"서버에 닿지 못했어요: {error}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
