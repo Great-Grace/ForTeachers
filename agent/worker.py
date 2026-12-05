@@ -147,10 +147,11 @@ class Claude:
 
     @staticmethod
     def _split(request: dict) -> tuple[str, str]:
-        """The system prompt and the user text. What every call of a stage sends unchanged (request["shared"]: the
-        contract, the method catalog, the audience guide) goes behind the instructions, where Claude Code caches
-        it: an extract call was 11k input tokens of which the problem itself was a few hundred, all at full price
-        on every problem (measured 2026-12-04). The model reads the same keys and values either way."""
+        """The system prompt and the user text. What many calls of a stage send unchanged (request["shared"]: the
+        contract, the method catalog, the audience guide, the semester's standards) goes behind the instructions,
+        where Claude Code caches it: an extract call was 11k input tokens of which the problem itself was a few
+        hundred, all at full price on every problem (measured 2026-12-04). A different semester is another cached
+        prompt. The model reads the same keys and values either way."""
         try:
             context = json.loads(request["input"])
         except ValueError:
@@ -158,7 +159,8 @@ class Claude:
         keys = [key for key in request.get("shared") or [] if isinstance(context, dict) and key in context]
         if not keys or len(keys) == len(context):
             return request["instructions"], request["input"]
-        common = json.dumps({key: context[key] for key in keys}, ensure_ascii=False, sort_keys=True)
+        # In the server's order, most stable first; the order is fixed per stage, so the prefix still repeats.
+        common = json.dumps({key: context[key] for key in keys}, ensure_ascii=False)
         rest = json.dumps({key: value for key, value in context.items() if key not in keys}, ensure_ascii=False,
                           sort_keys=True)
         return (f"{request['instructions']}\n\nThese keys of the input are the same for every problem and are given "

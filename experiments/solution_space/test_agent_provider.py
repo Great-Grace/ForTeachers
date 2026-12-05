@@ -45,7 +45,7 @@ class AgentProviderTests(unittest.TestCase):
         from dataclasses import replace
         thread, _ = ask(self.provider, replace(spec(), shared=(("open_contract", "method_catalog"), ("standards",))))
         request = self.broker.claim("w1", backend="claude", wait=2)
-        self.assertEqual(request["shared"], ["open_contract", "method_catalog"])
+        self.assertEqual(request["shared"], ["open_contract", "method_catalog", "standards"])
         self.broker.answer(request["id"], "w1", {"output": {}})
         thread.join(3)
         thread, _ = ask(self.provider, spec(key="run:narrate:repair"))
