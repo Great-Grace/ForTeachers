@@ -793,7 +793,7 @@ def render(summary: dict, per_set: int = 30, plan: dict | None = None) -> str:
         "",
         "단계" + " " * 7 + "".join(_cell(name, width) for name, width in (
             ("호출", 5), ("수리", 5), ("실패", 5), ("입력 평균", 11), ("캐시", 6), ("출력 평균", 11), ("초 평균", 9),
-            ("API가", 9), ("몫", 6))) + "  모델",
+            ("환산가", 9), ("몫", 6))) + "  모델",
     ]
     order = [stage for stage in STAGE_ORDER if stage in stages] + sorted(set(stages) - set(STAGE_ORDER))
     out += [_stage_row(stage, stages[stage], all_usd) for stage in order]
@@ -806,16 +806,16 @@ def render(summary: dict, per_set: int = 30, plan: dict | None = None) -> str:
         tokens = (f"입력 {fed / count:,.0f}토큰(캐시 {cached / fed:.0%}) · 출력 {written / count:,.0f}토큰"
                   if fed else "토큰 수 모름")
         usd = sum(row["usd"] for row in rows)
-        priced = f" · API가 ${usd / count:.3f}" if any(row["priced"] for row in rows) else ""
+        priced = f" · 환산가 ${usd / count:.3f}" if any(row["priced"] for row in rows) else ""
         out += ["", f"문항당 평균: 호출 {calls:.1f}회 · {tokens}{priced} · 응답 시간 합 {seconds:.0f}초"]
     if total["priced"]:
-        out += ["", (f"API가는 같은 토큰을 API 정가로 셈한 값이에요(합계 ${total['usd']:.2f}). 구독은 이 돈을 받지 않고, "
+        out += ["", (f"환산가는 같은 토큰을 API 정가로 셈한 값이에요(합계 ${total['usd']:.2f}). 실제로 나간 돈이 아니에요: 구독은 이 돈을 받지 않고, "
                      "한도를 모델별로 어떻게 세는지는 공개돼 있지 않아요. 모델끼리 무게를 비교하는 기준으로만 보세요.")]
     out += _plan_lines(plan, len(problems), per_set)
     out += _limit_lines(summary.get("limits") or {}, len(problems), per_set)
     unmeasured = total["calls"] - total["measured"]
     if unmeasured:
-        out.append(f"토큰 수를 모르는 요청 {unmeasured}개(스킬 방식·replay·codex·실패 등)는 토큰 평균과 API가에서 빠졌어요.")
+        out.append(f"토큰 수를 모르는 요청 {unmeasured}개(스킬 방식·replay·codex·실패 등)는 토큰 평균과 환산가에서 빠졌어요.")
     return "\n".join(out)
 
 

@@ -224,7 +224,7 @@ class UsageReportTests(unittest.TestCase):
         self.assertEqual(summary["total"]["calls"], 7)
         text = worker.render(summary)
         self.assertIn("문항 2개 (해설 단계까지 답한 문항 1개) · 쪽 읽기 1회", text)
-        self.assertIn("API가는 같은 토큰을 API 정가로 셈한 값", text)
+        self.assertIn("환산가는 같은 토큰을 API 정가로 셈한 값", text)
         self.assertIn("토큰 수를 모르는 요청 1개", text)
         self.assertLess(text.index("transcribe"), text.index("extract"))
 
