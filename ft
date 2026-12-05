@@ -6,6 +6,7 @@
 #   ./ft next            for an agent: take one request as files          (skills/forteachers/SKILL.md)
 #   ./ft answer ID FILE  for an agent: hand its answer back
 #   ./ft report          what the answered requests used, per stage and per problem (.forteachers/usage.jsonl)
+#   ./ft usage           how full the Claude subscription is now (claude -p /usage, no model call); report compares
 #   ./ft list | new | open | save | read | make | job | page | export | versions | restore | delete
 #                        the dashboard's work from a shell (agent/desk.py, skills/forteachers/SKILL.md)
 #   ./ft down            stop the server (your data stays in ./data)
@@ -81,6 +82,7 @@ case "$command" in
   next) python agent/worker.py next "$@" ;;
   answer) python agent/worker.py answer "$@" ;;
   report) python agent/worker.py report "$@" ;;
+  usage) python agent/worker.py usage "$@" ;;
   list|new|open|save|read|make|job|page|export|versions|restore|delete) python agent/desk.py "$command" "$@" ;;
   down) need_docker; docker compose down ;;
   logs) need_docker; docker compose logs -f --tail=100 ;;
