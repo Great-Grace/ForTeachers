@@ -184,6 +184,7 @@ class Claude:
         with tempfile.TemporaryDirectory(prefix="ft-agent-") as cwd:
             done = _run(command, stdin, cwd, self.timeout, self.name)
         final = None
+        limits: dict[str, dict] = {}
         for line in done.stdout.splitlines():
             if line.strip():
                 try:
@@ -192,6 +193,10 @@ class Claude:
                     continue
                 if isinstance(event, dict) and event.get("type") == "result":
                     final = event
+                elif isinstance(event, dict) and event.get("type") == "rate_limit_event":
+                    reading = _limit_reading(event.get("rate_limit_info"))
+                    if reading:
+                        limits[reading[0]] = reading[1]
         if final is None or final.get("is_error") or final.get("subtype") != "success":
             text = json.dumps(final or {}, ensure_ascii=False).lower()
             raise WorkerError("quota" if any(word in text for word in QUOTA_WORDS) else "incomplete",
@@ -206,7 +211,19 @@ class Claude:
                  "output_tokens": int(raw.get("output_tokens") or 0),
                  "input_tokens_details": {"cached_tokens": cached, "cache_write_tokens": written}}
         models = list((final.get("modelUsage") or {}).keys())
-        return {"output": output, "usage": usage, "model": models[0] if len(models) == 1 else self._model(hint)}
+        return {"output": output, "usage": usage, "model": models[0] if len(models) == 1 else self._model(hint),
+                "limits": limits or None}
+
+
+def _limit_reading(info) -> tuple[str, dict] | None:
+    """How full one subscription window is after a call, as Claude Code reports it in its stream (rate_limit_event:
+    rateLimitType five_hour or seven_day, utilization, resetsAt). Not every call carries a utilization."""
+    if not isinstance(info, dict):
+        return None
+    window, used = info.get("rateLimitType"), info.get("utilization")
+    if not isinstance(window, str) or isinstance(used, bool) or not isinstance(used, (int, float)):
+        return None
+    return window, {"utilization": float(used), "resets_at": info.get("resetsAt")}
 
 
 CODEX_EFFORTS = {"low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high"}
@@ -335,7 +352,8 @@ def usage_line(request: dict, answer: dict, seconds: float, kept: bool, image: b
             "input_chars": request.get("input_chars") or len(request["instructions"]) + len(request["input"]),
             "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
             "cached_tokens": (usage.get("input_tokens_details") or {}).get("cached_tokens"),
-            "write_tokens": (usage.get("input_tokens_details") or {}).get("cache_write_tokens")}
+            "write_tokens": (usage.get("input_tokens_details") or {}).get("cache_write_tokens"),
+            "limits": answer.get("limits")}
 
 
 def write_line(line: dict) -> None:
@@ -592,9 +610,50 @@ def summarize(lines: list[dict]) -> dict:
     total = {key: sum(row[key] for row in stages.values())
              for key in ("calls", "repairs", "failed", "refused", "measured", "input", "cached", "output", "seconds",
                          "priced", "usd")}
-    return {"stages": stages, "problems": problems, "total": total,
+    return {"stages": stages, "problems": problems, "total": total, "limits": limit_rise(lines),
             "from": min((str(line.get("at")) for line in lines if line.get("at")), default=None),
             "to": max((str(line.get("at")) for line in lines if line.get("at")), default=None)}
+
+
+def limit_rise(lines: list[dict]) -> dict:
+    """How much of each subscription window the logged calls filled: the sum of the rises between consecutive
+    readings of one window, a new resetsAt starting the count again from its first reading. Other use of the same
+    account in the meantime (an open Claude Code session) is counted too: measure with nothing else running."""
+    windows: dict[str, dict] = {}
+    for line in lines:
+        for window, reading in (line.get("limits") or {}).items() if isinstance(line.get("limits"), dict) else ():
+            used = reading.get("utilization") if isinstance(reading, dict) else None
+            if isinstance(used, bool) or not isinstance(used, (int, float)):
+                continue
+            entry = windows.setdefault(window, {"readings": 0, "rise": 0.0, "first": used, "last": None,
+                                                "resets_at": None})
+            if entry["last"] is not None and reading.get("resets_at") == entry["resets_at"]:
+                entry["rise"] += max(0.0, used - entry["last"])
+            entry["readings"] += 1
+            entry["last"], entry["resets_at"] = used, reading.get("resets_at")
+    return windows
+
+
+def _share(value: float, scale: float) -> str:
+    return f"{value * scale:.1f}%p"
+
+
+def _limit_lines(limits: dict, problems: int, per_set: int) -> list[str]:
+    if not limits:
+        return []
+    # Claude Code reports utilization as a fraction (0.42); a value over 1 means it already came as a percentage
+    scale = 1.0 if any(entry["first"] > 1 or (entry["last"] or 0) > 1 for entry in limits.values()) else 100.0
+    names = {"five_hour": "5시간 창", "seven_day": "주간", "seven_day_opus": "주간(Opus)", "seven_day_sonnet": "주간(Sonnet)"}
+    out = ["", "구독 한도(Claude Code가 호출마다 알려 준 사용률의 오름폭):"]
+    for window, entry in sorted(limits.items()):
+        row = f"  {names.get(window, window)}: +{_share(entry['rise'], scale)} (읽은 값 {entry['readings']}개)"
+        if problems and entry["readings"] > 1:
+            per = entry["rise"] / problems
+            row += f" · 문항당 +{_share(per, scale)} · {per_set}문항 1회분 환산 +{_share(per * per_set, scale)}"
+        out.append(row)
+    out.append("  같은 계정의 다른 사용(열린 Claude Code 세션 등)도 함께 오르니, 다른 것을 돌리지 않을 때 잰 값만 믿으세요. "
+               "요금제마다 한도가 달라요.")
+    return out
 
 
 def read_lines(path: Path) -> list[dict]:
@@ -628,7 +687,7 @@ def _stage_row(stage: str, row: dict, all_usd: float) -> str:
             f"{mean_out:>11}{row['seconds'] / row['calls']:>9.1f}{usd:>9}{share:>6}  {models}")
 
 
-def render(summary: dict) -> str:
+def render(summary: dict, per_set: int = 30) -> str:
     total, stages, problems = summary["total"], summary["stages"], summary["problems"]
     all_usd = total["usd"]
     narrated = sum(problem["narrated"] for problem in problems.values())
@@ -658,6 +717,7 @@ def render(summary: dict) -> str:
     if total["priced"]:
         out += ["", (f"API가는 같은 토큰을 API 정가로 셈한 값이에요(합계 ${total['usd']:.2f}). 구독은 이 돈을 받지 않고, "
                      "한도를 모델별로 어떻게 세는지는 공개돼 있지 않아요. 모델끼리 무게를 비교하는 기준으로만 보세요.")]
+    out += _limit_lines(summary.get("limits") or {}, len(problems), per_set)
     unmeasured = total["calls"] - total["measured"]
     if unmeasured:
         out.append(f"토큰 수를 모르는 요청 {unmeasured}개(스킬 방식·replay·codex·실패 등)는 토큰 평균과 API가에서 빠졌어요.")
@@ -674,7 +734,7 @@ def report(args: argparse.Namespace) -> int:
         print(f"{path} 에 읽을 기록이 없어요.")
         return 3
     summary = summarize(lines)
-    print(json.dumps(summary, ensure_ascii=False, indent=1) if args.json else render(summary))
+    print(json.dumps(summary, ensure_ascii=False, indent=1) if args.json else render(summary, args.per_set))
     return 0
 
 
@@ -705,6 +765,8 @@ def main(argv: list[str] | None = None) -> int:
     giver.set_defaults(handler=answer_request)
     reporter = commands.add_parser("report", help="지금까지 답한 요청의 단계별·문항별 사용량")
     reporter.add_argument("file", nargs="?", help="사용량 기록 파일(기본 .forteachers/usage.jsonl)")
+    reporter.add_argument("--per-set", type=int, default=30,
+                          help="구독 한도 환산에 쓸 1회분 문항 수(기본 30, 수능 수학)")
     reporter.add_argument("--json", action="store_true", help="표 대신 JSON으로")
     reporter.set_defaults(handler=report)
     commands.add_parser("status", help="서버와 CLI 상태").set_defaults(handler=status)

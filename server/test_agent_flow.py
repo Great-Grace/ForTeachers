@@ -226,6 +226,27 @@ class UsageReportTests(unittest.TestCase):
         for family, rates in worker.PRICES.items():
             self.assertEqual({key: float(value) for key, value in PRICES[f"claude-{family}-5-5"].items()}, rates)
 
+    def test_subscription_use_is_the_rise_of_each_window_and_restarts_when_the_window_resets(self):
+        def at(key, five, week, resets="r1"):
+            return {**self.line("explore", f"{key}:explore:initial"),
+                    "limits": {"five_hour": {"utilization": five, "resets_at": resets},
+                               "seven_day": {"utilization": week, "resets_at": "w1"}}}
+        lines = [at("p1", 0.10, 0.30), at("p1", 0.12, 0.31), at("p2", 0.15, 0.32),
+                 at("p2", 0.01, 0.33, resets="r2"), at("p3", 0.03, 0.34, resets="r2"), self.line("extract", "p3:extract:initial")]
+        limits = worker.summarize(lines)["limits"]
+        self.assertAlmostEqual(limits["five_hour"]["rise"], 0.07)  # 0.05 before the reset, 0.02 after
+        self.assertAlmostEqual(limits["seven_day"]["rise"], 0.04)
+        text = worker.render(worker.summarize(lines), per_set=30)
+        self.assertIn("5시간 창: +7.0%p (읽은 값 5개) · 문항당 +2.3%p · 30문항 1회분 환산 +70.0%p", text)
+        self.assertIn("주간: +4.0%p", text)
+        self.assertNotIn("구독 한도", worker.render(worker.summarize(lines[-1:])))
+
+    def test_the_claude_stream_reading_keeps_only_a_window_with_a_number(self):
+        self.assertEqual(worker._limit_reading({"rateLimitType": "five_hour", "utilization": 0.4, "resetsAt": 9}),
+                         ("five_hour", {"utilization": 0.4, "resets_at": 9}))
+        self.assertIsNone(worker._limit_reading({"rateLimitType": "five_hour", "status": "allowed"}))
+        self.assertIsNone(worker._limit_reading("allowed"))
+
     def test_report_reads_the_file_skips_broken_lines_and_says_when_there_is_none(self):
         import contextlib
         import io
