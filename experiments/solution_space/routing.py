@@ -25,7 +25,10 @@ CLAUDE_ROUTES = {
     # answered 4 of 6 wrong at low, medium and high, Haiku none of 8 (2026-10-22, the E0 crosscheck misses). The second
     # opinion on a lone disagreement is Sonnet at xhigh.
     "crosscheck": (("claude-haiku-5-5", "high"), ("claude-sonnet-5-5", "xhigh"), 12000, 8000),
-    "narrate": (("claude-sonnet-5-5", "low"), ("claude-sonnet-5-5", "medium"), 12000, 8000),
+    # Narration is written by Haiku 5.5 first and repaired by Sonnet 5.5 (user decision, 2026-12-05): on eight public
+    # problems Haiku's first narration passed on 7 of 8 (the other repaired by Sonnet), all answers right, at about a
+    # quarter of Sonnet's narration cost. Its thinking counts against the output limit: one narration used 7,963.
+    "narrate": (("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "medium"), 12000, 16000),
     "revise": (("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "low"), 8000, 3000),
     "classify": (("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "low"), 24000, 4000),
     # A page is read by Sonnet 5.5 (user decision, 2026-11-15). Haiku 5.5 at low read the formulas right but left
