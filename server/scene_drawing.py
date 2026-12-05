@@ -385,7 +385,11 @@ def _draw_scene(spec: SceneSpec, frame: int | None,
     figure = _measure(spec)
     points = figure.points
     view = _view(figure, spec.axes)
-    canvas = Canvas(view, _scale(view, graph=bool(figure.curves)), _centre(points, view), frame, bool(spec.stages),
+    # A graph of functions fills its box; a conic, a circle, a polygon or a marked angle keeps one scale for x and y,
+    # or a circle is drawn as an ellipse and a right angle as an oblique one (x^2+y^2=25, live run H, 2026-12-06).
+    shaped = bool(spec.conics or spec.circles or spec.polygons or spec.marks)
+    canvas = Canvas(view, _scale(view, graph=bool(figure.curves) and not shaped), _centre(points, view), frame,
+                    bool(spec.stages),
                     fixed)
     canvas.out += [f"box(width: {mm(canvas.width)}, height: {mm(canvas.height)}, {{",
                    'set text(size: 8pt, tracking: 0pt, font: ("STIX Two Math", "Pretendard", "Noto Sans KR"))']

@@ -113,5 +113,29 @@ class LiveRunGTests(unittest.TestCase):
                            steps=["중심 C, 반지름 CP = sqrt(13), 원점 O"], given="구의 중심 C와 점 P")
         self.assertIn("O", [p["name"] for p in kept["points"]])
 
+class LiveRunHTests(unittest.TestCase):
+    """What live run H (2026-12-06) sent back."""
+
+    def test_directrix_points_built_only_to_drop_a_foot_are_left_out(self):
+        curves = [{"expr": "y^2=8*x", "from": "0", "to": "5", "label": "", "aux": False}]
+        output = scene([point("P", "on(0, 3)"), {**point("D1", "-2", "-5"), "aux": True},
+                        {**point("D2", "-2", "5"), "aux": True}, point("F", "focus(0, 1)"),
+                        {**point("H", "foot(P, D1, D2)"), "aux": True}], curves=curves, axes=True,
+                       segments=[{"from": "D1", "to": "D2", "aux": True, "length": ""},
+                                 {"from": "P", "to": "H", "aux": True, "length": "5"},
+                                 {"from": "P", "to": "F", "aux": False, "length": ""}])
+        given = "포물선 y² = 8x 위의 점 P에서 준선에 내린 수선의 발을 H라 하자. 점 P의 x좌표가 3일 때, 선분 PH의 길이를 구하시오."
+        checked = check_scene(output, steps=["초점 F(2, 0), 준선 x=-2", "PH = PF = 3+2 = 5"], given=given)
+        self.assertEqual([p["name"] for p in checked["points"]], ["P", "F", "H"])
+        self.assertEqual(next(p for p in checked["points"] if p["name"] == "H")["x"], "-2")
+        self.assertEqual([(s["from"], s["to"]) for s in checked["segments"]], [("P", "H"), ("P", "F")])
+
+    def test_a_length_written_as_an_equation_prints_its_value(self):
+        output = scene([point("A", "0", "0"), point("B", "6", "0"), point("C", "0", "8")],
+                       polygons=[{"vertices": ["A", "B", "C"], "shade": False}],
+                       segments=[{"from": "B", "to": "C", "aux": False, "length": "x=10"}])
+        checked = check_scene(output, steps=["BC = 10"], given="직각삼각형 ABC에서 AB = 6, AC = 8")
+        self.assertEqual(checked["segments"][0]["length"], "10")
+
 if __name__ == "__main__":
     unittest.main()
