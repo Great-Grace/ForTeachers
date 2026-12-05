@@ -102,5 +102,43 @@ class NoModelCallTests(unittest.TestCase):
         self.assertEqual(runtime["calls"], 0)
 
 
+class ListedFunctionTests(unittest.TestCase):
+    """The illustrate call picks a stated function by its place in a list instead of retyping it."""
+
+    def problem(self):
+        source = SourceRef("text", 1, AREA, [0, len(AREA)])
+        facts = ExtractedFacts("open", "area", [Fact("f1", "function", "y=x^2-2*x", "explicit_text", "y=x^2-2x", source),
+                                                Fact("f2", "line", "y=x", "explicit_text", "y=x", source)])
+        steps = [GeneratedStep("s1", "routine_calculation", "두 그래프의 교점 A, B", "x^2-2*x=x, x=0, x=3", [], [])]
+        return GeneratedPath("p1", "정적분", ["definite_integral"], steps, "9/2"), facts
+
+    def test_the_context_lists_the_functions_and_the_point_names(self):
+        from pipeline import _scene_context
+        selected, facts = self.problem()
+        context = _scene_context(selected, facts, "삼각형 ABC와 \\overline{PQ}, 점 P1과 B'", ["s1"], with_figure=False)
+        self.assertEqual(context["functions"][:2], ["x^2 - 2*x", "x"])
+        self.assertEqual(context["point_names"], ["A", "B", "C", "P", "Q", "P1", "B'"])
+
+    def test_a_reference_is_read_as_the_listed_function_and_a_bad_one_is_reported(self):
+        from pipeline import _scene_checks
+        selected, facts = self.problem()
+        check, _ = _scene_checks(selected, facts, AREA, ["두 그래프의 교점 A, B x^2-2*x=x"], frame="standard",
+                                 max_frames=3)
+        point = lambda name, x, y: {"name": name, "x": x, "y": y, "aux": False, "show_coordinates": True}
+        output = {"draw": True, "caption": "둘러싸인 부분", "axes": True, "stages": [],
+                  "points": [point("A", "0", "0"), point("B", "3", "3")], "segments": [], "polygons": [],
+                  "circles": [], "marks": [], "aux": [],
+                  "curves": [{"expr": "@0", "from": "-1", "to": "4", "label": "", "aux": False},
+                             {"expr": "@1", "from": "-1", "to": "4", "label": "", "aux": False}],
+                  "regions": [{"upper": "@1", "lower": "@0", "from": "0", "to": "3"}],
+                  "on_curves": [{"point": "A", "curve": 0}, {"point": "B", "curve": 1}]}
+        scene = check(output)
+        self.assertEqual([c["expr"] for c in scene["curves"]], ["x^2 - 2*x", "x"])
+        self.assertEqual(scene["regions"][0]["upper"], "x")
+        from contracts import ContractError
+        with self.assertRaises(ContractError):
+            check({**output, "curves": [{**output["curves"][0], "expr": "@7"}, output["curves"][1]]})
+
+
 if __name__ == "__main__":
     unittest.main()

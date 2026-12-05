@@ -82,7 +82,9 @@ ILLUSTRATE_TASK = (
     "allowed only for a point on a listed curve. segments: from and to point names; aux=true for an auxiliary line the "
     "solution draws (printed dashed); length is the value to print beside it, \"\" for none. polygons: vertex names in "
     "order, shade=true to shade it. circles: center name and radius. curves: functions of x with the plotted range "
-    "(from, to) and an optional label (y=f(x)); only functions the problem or the solution states. A parabola, ellipse "
+    "(from, to) and an optional label (y=f(x)); only functions the problem or the solution states. functions lists "
+    "them: write a curve's expr, and a region's upper or lower, as @k for the k-th listed function (@0 the first) "
+    "instead of retyping it, and a formula only for a function the list does not have. A parabola, ellipse "
     "or hyperbola the problem states is one curve written as its equation in x and y (x^2/9-y^2/16=1, y^2=8*x), never "
     "as square-root halves; its foci, vertices and the points you list on it (on_curves) are placed exactly for you. "
     "regions: the area "
@@ -109,7 +111,8 @@ ILLUSTRATE_TASK = (
     "radius ends at the circle's centre. A series problem draws R1 (stage 0), R2 and, only when the ratio is the point "
     "of the step, a third stage; do not draw every term. \n"
     "Leave stages [] for a figure that does not change from step to step. "
-    "Name added elements exactly as the explanation does (steps_text has the steps' text and math). A point, segment "
+    "Name added elements exactly as the explanation does (steps_text has the steps' text and math; point_names "
+    "lists the point names the problem and the steps use). A point, segment "
     "or circle marked aux=true must be tied to the steps in one of these ways: its name appears in a step's text or "
     "math; its printed length or value appears there (6 when a step writes 6^2); or it is the standard construction "
     "for a relation a step names — the foot of the perpendicular for a height or distance step, the radius to a "
@@ -139,3 +142,37 @@ def wants_drawing(problem_text: str, direction: dict | None) -> bool:
 
 # Every drawable carries the stage it first appears in; a scene without stages is one drawing (stage 0).
 DRAWABLES = ("points", "segments", "polygons", "circles", "curves", "regions", "marks", "aux")
+
+
+# A curve or a region boundary written as a reference to the illustrate context's functions list: @0, @1, ...
+LISTED = re.compile(r"^\s*@(\d+)\s*$")
+# A run of point names in a text: A, P1, B', AB in \overline{AB}, ABC in 삼각형 ABC (each letter one point)
+NAME_RUN = re.compile(r"(?<![A-Za-z\\])((?:[A-Z]'?[0-9]?){1,4})(?![A-Za-z])")
+MAX_LISTED_FUNCTIONS, MAX_POINT_NAMES = 12, 20
+
+
+def point_names(texts: list[str]) -> list[str]:
+    """The point names the problem and the steps use, in order of first use."""
+    names: list[str] = []
+    for text in texts:
+        for run in NAME_RUN.findall(text or ""):
+            for name in re.findall(r"[A-Z]'?[0-9]?", run):
+                if name not in names:
+                    names.append(name)
+    return names[:MAX_POINT_NAMES]
+
+
+def with_listed_functions(output, functions: list[str]):
+    """The scene with every @k in a curve's expr or a region's upper or lower replaced by the k-th listed function.
+    A reference past the list is left as written, so the checks report it like any unreadable formula."""
+    if not isinstance(output, dict):
+        return output
+
+    def pick(text):
+        found = LISTED.match(text) if isinstance(text, str) else None
+        return functions[int(found.group(1))] if found and int(found.group(1)) < len(functions) else text
+
+    curves = [{**c, "expr": pick(c.get("expr"))} if isinstance(c, dict) else c for c in output.get("curves") or []]
+    regions = [{**r, "upper": pick(r.get("upper")), "lower": pick(r.get("lower"))} if isinstance(r, dict) else r
+               for r in output.get("regions") or []]
+    return {**output, "curves": curves, "regions": regions}

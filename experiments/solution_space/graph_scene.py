@@ -106,7 +106,7 @@ def _real_roots(expr) -> list:
     return sorted(set(roots), key=lambda r: float(r))[:6]
 
 
-def _text(value) -> str:
+def function_text(value) -> str:
     """A value or a function of x in the open grammar: ^ for powers, ln for the natural logarithm and e for Euler's
     number. A polynomial is written expanded, the way a problem writes it (x^2 - 2*x, not x*(x - 2))."""
     value = sp.expand(value) if value.is_polynomial(X) else sp.radsimp(sp.simplify(value))
@@ -116,7 +116,7 @@ def _text(value) -> str:
 
 def _label(curve) -> str:
     """The curve's printed name: y= its function, without the grammar's * and spaces."""
-    return "y=" + _text(curve).replace("*", "").replace(" ", "")
+    return "y=" + function_text(curve).replace("*", "").replace(" ", "")
 
 
 def _vertical_bounds(facts: list[str]) -> list:
@@ -148,7 +148,8 @@ def _regions(curves: list, bounds: list) -> list[dict]:
         if a is None or b is None or abs(a - b) < 1e-9:
             return []
         upper, lower = (first, second) if a > b else (second, first)
-        regions.append({"upper": _text(upper), "lower": _text(lower), "from": _text(low), "to": _text(high)})
+        regions.append({"upper": function_text(upper), "lower": function_text(lower), "from": function_text(low),
+                        "to": function_text(high)})
     return regions
 
 
@@ -182,7 +183,8 @@ def graph_scene(facts: list[str], step_math: list[str], problem_text: str, *, ha
         if _defined(curves[i], float(x)) is None:
             continue
         name = LETTERS[len(points)]
-        points.append({"name": name, "x": _text(x), "y": _text(y), "aux": False, "show_coordinates": True})
+        points.append({"name": name, "x": function_text(x), "y": function_text(y), "aux": False,
+                       "show_coordinates": True})
         on_curves.append({"point": name, "curve": i})
         if j is not None:
             on_curves.append({"point": name, "curve": j})
@@ -199,7 +201,8 @@ def graph_scene(facts: list[str], step_math: list[str], problem_text: str, *, ha
             left += 0.5
         if left >= end:
             return None
-        drawn.append({"expr": _text(curve), "from": _text(sp.nsimplify(left)), "to": _text(sp.Integer(end)),
+        drawn.append({"expr": function_text(curve), "from": function_text(sp.nsimplify(left)),
+                      "to": function_text(sp.Integer(end)),
                       "label": _label(curve), "aux": False})
     caption = CAPTIONS["area"] if regions else CAPTIONS["meet"] if len(curves) >= 2 else CAPTIONS["one"]
     return {"draw": True, "caption": caption, "axes": True, "stages": [], "points": points, "segments": [],
