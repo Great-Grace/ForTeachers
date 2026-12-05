@@ -454,6 +454,19 @@ class _Placer:
         near = (centre[0] + (dot[0] - centre[0]) * t, centre[1] + (dot[1] - centre[1]) * t)
         return not any(_crosses(centre, near, a, b) for stroke in self.strokes for a, b in pairwise(stroke.points))
 
+    def _crowding(self, box: tuple[float, float, float, float], name: str) -> float:
+        """How badly a name's box sits where every spot is taken: off the sheet worst, then the area it covers of
+        other labels and dots, then the ink under it. Before, a crowded name went to the first spot and covered the
+        chord length 10 (live run H, 2026-12-06)."""
+        def overlap(a, b) -> float:
+            return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+        outside = 0.0 if _inside(box, self.width, self.height) else 1e6
+        covered = sum(overlap(box, label.box) for label in self.labels)
+        covered += sum(overlap(box, dot) for owner, dot in self.dots.items() if owner != name)
+        ink = sum(1 for stroke in self.strokes for x, y in stroke.points if _point_box_gap(x, y, box) < 0.3)
+        return outside + covered * 100 + ink
+
     def point(self, name: str, at: tuple[float, float], text: str, colour: str,
               direction: tuple[float, float], size: tuple[float, float]) -> None:
         """A point name around its dot, kept off every other label (the dot stays the point's anchor)."""
@@ -473,9 +486,9 @@ class _Placer:
                 best = ink, box
             if ink == 0:
                 break
-        if best is None:  # every spot touches another label: keep the name, record why it is crowded
-            centre = spots[0][2] if spots else at
-            box = _box(centre, size)
+        if best is None:  # every spot touches another label: keep the name where it covers the least, record why
+            box = min((_box(centre, size) for _, _, centre in spots), default=_box(at, size),
+                      key=lambda candidate: self._crowding(candidate, name))
             self.notes.append((text, f"point {name}: no spot clear of the other labels"))
             self._add("point", name, content, box, key=key)
             return

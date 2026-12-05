@@ -21,6 +21,7 @@ from scene_checks import (
     _value_display_issues,
 )
 from scene_construct import with_constructions
+from scene_geometry import _coords
 from scene_geometry import _function as _function  # noqa: PLC0414 - explicit re-export
 from scene_geometry import _number as _number  # noqa: PLC0414 - explicit re-export
 from scene_geometry import known_functions as known_functions  # noqa: PLC0414 - explicit re-export
@@ -61,6 +62,46 @@ def _without_bare_origin(output: dict, told: list[str]) -> tuple[dict, list[str]
         return output, []
     return ({**output, "points": [point for point in output["points"] if not bare(point)]},
             ["left out the origin O the renderer already names"])
+
+
+def _without_directrix_ends(output: dict, told: list[str]) -> tuple[dict, list[str]]:
+    """Auxiliary points a scene put on a parabola's directrix only to draw it (D1, D2 and the segment between them),
+    when the problem or the steps speak of the directrix: the renderer draws the directrix itself, and the untied
+    D1, D2 cost a repair in live runs G and H (2026-12-05..06). Run after the constructions, so a foot built from
+    them already has its coordinates."""
+    from conics import read_conic
+    if not any("준선" in str(text or "") or "directrix" in str(text or "") for text in told):
+        return output, []
+    lines = []
+    for curve in output.get("curves") or []:
+        conic = read_conic(curve.get("expr", "")) if isinstance(curve, dict) else None
+        if conic is not None and conic.kind == "parabola":
+            lines.append((0 if conic.axis == "x" else 1, float(conic.h - conic.p if conic.axis == "x" else conic.k - conic.p)))
+    if not lines:
+        return output, []
+    coords = _coords(output)
+    on_line = {p.get("name") for p in output.get("points") or [] if isinstance(p, dict) and p.get("aux")
+               and p.get("name") in coords and any(abs(coords[p["name"]][i] - at) < 1e-9 for i, at in lines)}
+    if not on_line:
+        return output, []
+    # a point that anything but a segment between two such points uses stays
+    for s in output.get("segments") or []:
+        ends = {s.get("from"), s.get("to")} if isinstance(s, dict) else set()
+        if not ends <= on_line:
+            on_line -= ends
+    for kind, keys in (("polygons", ("vertices",)), ("marks", ("vertex", "from", "to")), ("circles", ("center",)),
+                       ("aux", ("args",))):
+        for item in output.get(kind) or []:
+            for key in keys:
+                value = item.get(key) if isinstance(item, dict) else None
+                on_line -= set(value) if isinstance(value, list) else {value}
+    if not on_line:
+        return output, []
+    return ({**output,
+             "points": [p for p in output["points"] if not (isinstance(p, dict) and p.get("name") in on_line)],
+             "segments": [s for s in output.get("segments") or []
+                          if not (isinstance(s, dict) and {s.get("from"), s.get("to")} <= on_line)]},
+            ["left out the points drawn only to show the directrix, which is drawn for you"])
 
 
 def _noted(scene: dict, *notes: str) -> dict:
@@ -239,6 +280,7 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
     max_frames = stage_cap(frame, max_frames)
     output, construction_issues = with_constructions(output)
     output, origin_fixes = _without_bare_origin(output, [*(steps or []), given])
+    output, directrix_fixes = _without_directrix_ends(output, [*(steps or []), given])
     output, conic_indexes, conic_issues, conic_fixes = _placed_on_conics(output, conics, given, steps)
     output, fixes = _auto_fix(output, max_frames)
     notes: list[str] = []
@@ -257,4 +299,4 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
         issues.append("a drawing needs points or a curve")
     if issues:
         raise _rejected("Scene does not match its own coordinates", issues)
-    return _with_notes(output, notes, [*origin_fixes, *conic_fixes, *fixes])
+    return _with_notes(output, notes, [*origin_fixes, *directrix_fixes, *conic_fixes, *fixes])

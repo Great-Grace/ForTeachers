@@ -145,12 +145,31 @@ def _auto_fix(output: dict, max_frames: int) -> tuple[dict, list[str]]:
     stage. Fix them here and record a note, so no generation attempt is spent on them."""
     notes: list[str] = []
     fixed = _fix_captions(output, notes)
+    fixed = _fix_equation_lengths(fixed, notes)
     fixed = _fix_named_radii(fixed, notes)
     fixed = _move_given_aux(fixed, notes)
     fixed = _fold_decorative_stages(fixed, notes)
     fixed = _fold_recoloured_frames(fixed, notes)
     fixed = _fold_to_cap(fixed, max_frames, notes)
     return fixed, notes
+
+
+# A printed length or angle written as an equation (x=10, b=12): the value is its right side (live run H, 2026-12-06)
+EQUATION_VALUE = re.compile(r"^\s*[A-Za-z][A-Za-z0-9']*\s*=\s*(\S.*)$")
+
+
+def _fix_equation_lengths(output: dict, notes: list[str]) -> dict:
+    def value(text):
+        found = EQUATION_VALUE.match(text) if isinstance(text, str) else None
+        return found.group(1).strip() if found else text
+
+    segments = [{**s, "length": value(s.get("length"))} if isinstance(s, dict) else s
+                for s in output.get("segments") or []]
+    marks = [{**m, "value": value(m.get("value"))} if isinstance(m, dict) else m for m in output.get("marks") or []]
+    if segments == (output.get("segments") or []) and marks == (output.get("marks") or []):
+        return output
+    notes.append("kept only the value of a printed length written as an equation")
+    return {**output, "segments": segments, "marks": marks}
 
 
 GUIDE_WORDS = ("점근선", "준선")
