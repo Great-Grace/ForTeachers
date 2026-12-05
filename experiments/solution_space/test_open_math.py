@@ -283,7 +283,10 @@ class OpenPathTests(unittest.TestCase):
             reports, level = verify_open_path(facts("r=3"), path([(math, "identity")], "8"), "8")
             self.assertEqual([(r.kind, r.status) for r in reports if r.target == "s0"], [("identity", "unsupported")], math)
         # the numbers are still compared, and letters other than point names are still algebra
-        for math in ("AB=2*AM=2*4=9", "x=2*y=2*3=6"):
+        for math in ("PQ^2=OQ^2-OP^2", "AB/2=24/2=12, CD/2=10/2=5", "CH^2=AC^2-AH^2"):
+            reports, _ = verify_open_path(facts("r=3"), path([(math, "identity")], "8"), "8")
+            self.assertEqual([(r.kind, r.status) for r in reports if r.target == "s0"], [("identity", "unsupported")], math)
+        for math in ("AB=2*AM=2*4=9", "x=2*y=2*3=6", "AB/2=24/2=13", "3*x+4*y=25"):
             _, level = verify_open_path(facts("r=3"), path([(math, "identity")], "9"), "9")
             self.assertEqual(level, "contradiction", math)
 

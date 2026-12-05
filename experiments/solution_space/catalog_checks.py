@@ -21,6 +21,20 @@ from catalog_problem import (
 )
 from contracts import CheckReport, ExtractedFacts, GeneratedPath
 
+PREMISES = frozenset({"right_angle", "similar"})
+
+
+def _checked_subject(check, math: str) -> str:
+    """What a check is judged on: the step's math, or the premise or answer its parameters name."""
+    parameters = check.parameters if isinstance(check.parameters, dict) else {}
+    if check.kind == "premise" and math not in PREMISES:
+        named = parameters.get("math") if parameters.get("math") in PREMISES else next(
+            (key for key, value in parameters.items() if key in PREMISES and value in (True, "true")), None)
+        return named or math
+    if check.kind == "answer" and isinstance(parameters.get("answer"), str):
+        return parameters["answer"]
+    return math
+
 
 def _check_math(kind: str, math: str, problem: _Problem):
     sp = _sympy()
@@ -129,10 +143,12 @@ def verify_path(facts: ExtractedFacts, path: GeneratedPath) -> list[CheckReport]
                         or not required_ids <= set(check.source_fact_ids)):
                     raise InvalidMath("Check source facts are missing, invented, or unrelated; "
                                       f"each check must cite all of {sorted(required_ids)}")
-                # Only an answer check's "answer" is read; anything else a model puts in parameters ({"math":
-                # "right_angle"}) restates the step and is ignored. It was refused, and a correct path with it cost
-                # an explore repair (live run I, 2026-12-06); nothing else reads parameters, so it overrides nothing.
-                _check_math(check.kind, step.math, problem)
+                # Parameters may only name what a check is about, never decide it: the premise a premise check
+                # names ({"math": "right_angle"}, {"similar": true}) while the step's math is the equation it sets
+                # up, and the value an answer check states. Either is then checked against the facts as if written
+                # in the math. Anything else is ignored. Refusing them cost three explore repairs on correct paths
+                # (live runs I and J, 2026-12-06).
+                _check_math(check.kind, _checked_subject(check, step.math), problem)
                 if check.kind == "answer" and "answer" in check.parameters and not _same_answer(
                     _read_answer(check.parameters["answer"], problem), problem.answer
                 ):

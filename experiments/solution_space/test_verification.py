@@ -165,6 +165,14 @@ class MathVerificationTests(unittest.TestCase):
         self.assert_verified(source, path(source, "5", "pythagorean", ("premise", "right_angle", {"math": "right_angle"}),
                                           ("value", "sqrt(3^2+4^2)=5", {"math": "3^2+4^2=25"})))
         self.assert_rejected(source, path(source, "5", "pythagorean", ("answer", "5", {"answer": "6"})))
+        # the premise a check names in its parameters is checked against the facts like one written in the math
+        self.assert_verified(source, path(source, "5", "pythagorean", ("premise", "c^2=3^2+4^2", {"right_angle": True}),
+                                          ("value", "sqrt(3^2+4^2)=5", {})))
+        false_premise = facts("pythagorean", a=3, b=4, right_angle=False)
+        self.assert_rejected(false_premise, path(false_premise, "5", "pythagorean",
+                                                 ("premise", "c^2=3^2+4^2", {"math": "right_angle"})))
+        similar = facts("similarity", known_length=4, scale_factor="3/2", similar=True)
+        self.assert_rejected(similar, path(similar, "6", "similarity", ("premise", "x:4=3:2", {"right_angle": True})))
 
     def test_unrelated_or_invented_check_sources_fail(self):
         source = facts("linear_equation", expression="2*x-8", relation="=", unrelated="42")
