@@ -85,5 +85,33 @@ class CheckedTests(unittest.TestCase):
                         raised.exception.details)
 
 
+class LiveRunGTests(unittest.TestCase):
+    """What live run G (2026-12-05) sent back or let through."""
+
+    ELLIPSE = "타원 x²/25 + y²/9 = 1의 두 초점을 F, F'이라 하자. 타원 위의 점 P에 대하여 PF = 3일 때, PF'의 길이를 구하시오."
+
+    def ellipse(self, near, far):
+        curves = [{"expr": "x^2/25+y^2/9=1", "from": "-5", "to": "5", "label": "", "aux": False}]
+        return scene([point(near, "focus(0, 1)"), point(far, "focus(0, 2)"), point("P", "on(0, 5/2)")],
+                     curves=curves, axes=True)
+
+    def test_a_length_the_problem_states_must_hold_even_when_the_drawing_does_not_print_it(self):
+        steps = ["PF + PF' = 10", "PF' = 7"]
+        self.assertIsNotNone(check_scene(self.ellipse("F", "F'"), steps=steps, given=self.ELLIPSE))
+        with self.assertRaises(ContractError) as raised:
+            check_scene(self.ellipse("F'", "F"), steps=steps, given=self.ELLIPSE)
+        self.assertTrue(any("states PF=3" in detail for detail in raised.exception.details), raised.exception.details)
+
+    def test_an_untied_origin_on_a_graph_is_left_out_instead_of_sent_back(self):
+        output = scene([point("O", "0", "0"), point("C", "2", "2"), point("P", "polar(C, sqrt(13), 0)")], axes=True,
+                       circles=[{"center": "C", "radius": "sqrt(13)", "aux": False}],
+                       segments=[{"from": "C", "to": "P", "aux": False, "length": "sqrt(13)"}])
+        checked = check_scene(output, steps=["중심 C, 반지름 CP = sqrt(13)"], given="구의 중심 C와 점 P")
+        self.assertEqual([p["name"] for p in checked["points"]], ["C", "P"])
+        kept = check_scene({**output, "segments": [*output["segments"], {"from": "O", "to": "C", "aux": False,
+                                                                          "length": ""}]},
+                           steps=["중심 C, 반지름 CP = sqrt(13), 원점 O"], given="구의 중심 C와 점 P")
+        self.assertIn("O", [p["name"] for p in kept["points"]])
+
 if __name__ == "__main__":
     unittest.main()

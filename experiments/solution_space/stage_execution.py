@@ -81,6 +81,12 @@ READING_PRINCIPLES = (
 )
 
 
+# Appended to a stage's task on a repair. agent/worker.py moves it out of the cached system prompt (its copy is kept
+# equal by server/test_agent_flow.py), so a repair call reuses the first call's cache.
+REPAIR_TASK = (" Your previous output was rejected; repair_feedback lists the verifier's reasons. Fix every listed "
+               "problem and return the complete output again.")
+
+
 class StageRuntime(TypedDict):
     calls: int
     repair_used: bool
@@ -198,7 +204,7 @@ class StageExecution:
                      "it, and the last computing step's math ends in the final answer; a root or case that is "
                      "discarded is listed in traps at its step, with the reason.")
         if repair and "repair_feedback" in context:
-            task += " Your previous output was rejected; repair_feedback lists the verifier's reasons. Fix every listed problem and return the complete output again."
+            task += REPAIR_TASK
         instructions = task + " Flexible JSON values (fact.value, check.parameters, final_answer) must be JSON-encoded strings under the supplied strict schema."
         payload = {"input": [
             {"role": "developer", "content": [{"type": "input_text", "text": instructions}]},

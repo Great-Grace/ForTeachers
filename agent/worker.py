@@ -145,6 +145,11 @@ class Claude:
         wanted = str(hint.get("model") or "")
         return next((ours for word, ours in self.MODELS if word in wanted), "sonnet")
 
+    # The sentence the engine adds to a stage's task on a repair (stage_execution.REPAIR_TASK). Left in the system
+    # prompt it made every repair call miss the cache the first call wrote; it goes before the user text instead.
+    REPAIR_TASK = (" Your previous output was rejected; repair_feedback lists the verifier's reasons. Fix every listed "
+                   "problem and return the complete output again.")
+
     @staticmethod
     def _split(request: dict) -> tuple[str, str]:
         """The system prompt and the user text. What many calls of a stage send unchanged (request["shared"]: the
@@ -152,19 +157,22 @@ class Claude:
         where Claude Code caches it: an extract call was 11k input tokens of which the problem itself was a few
         hundred, all at full price on every problem (measured 2026-12-04). A different semester is another cached
         prompt. The model reads the same keys and values either way."""
+        instructions, note = request["instructions"], ""
+        if Claude.REPAIR_TASK in instructions:
+            instructions, note = instructions.replace(Claude.REPAIR_TASK, "", 1), Claude.REPAIR_TASK.strip() + "\n\n"
         try:
             context = json.loads(request["input"])
         except ValueError:
             context = None
         keys = [key for key in request.get("shared") or [] if isinstance(context, dict) and key in context]
         if not keys or len(keys) == len(context):
-            return request["instructions"], request["input"]
+            return instructions, note + request["input"]
         # In the server's order, most stable first; the order is fixed per stage, so the prefix still repeats.
         common = json.dumps({key: context[key] for key in keys}, ensure_ascii=False)
         rest = json.dumps({key: value for key, value in context.items() if key not in keys}, ensure_ascii=False,
                           sort_keys=True)
-        return (f"{request['instructions']}\n\nThese keys of the input are the same for every problem and are given "
-                f"here; read them as part of the input JSON:\n{common}"), rest
+        return (f"{instructions}\n\nThese keys of the input are the same for every problem and are given "
+                f"here; read them as part of the input JSON:\n{common}"), note + rest
 
     def answer(self, request: dict, image: tuple[bytes, str] | None) -> dict:
         hint = request.get("hint") or {}
