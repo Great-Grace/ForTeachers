@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import inspect
 import json
@@ -67,6 +68,23 @@ PREPARED_PER_TEACHER = 120  # drafts made ahead and not yet taken by a job
 FATAL = ("revision_conflict", "shutdown", "budget_blocked", "agent_missing", "agent_quota")
 # Of those, the ones that keep every problem not yet made from being made: each is left with the reason on it.
 BUDGET_STOPS = ("budget_blocked", "agent_missing", "agent_quota")
+# A job that cannot store its progress because the disk is full (SQLite: "database or disk is full"). It ended a
+# route-comparison job that then stayed "running" with the server idle, which looked like a deadlock (2026-12-05).
+STORAGE_FULL = "컴퓨터 저장 공간이 부족해 작업 결과를 저장하지 못했어요. 공간을 비운 뒤 다시 만들어 주세요."
+
+
+def storage_full(error: BaseException | None) -> bool:
+    """Whether `error`, or an error it was raised from, is a full disk."""
+    seen: set[int] = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        if isinstance(error, sqlite3.OperationalError) and "full" in str(error).lower():
+            return True
+        if isinstance(error, OSError) and error.errno == errno.ENOSPC:
+            return True
+        error = error.__cause__ or error.__context__
+    return False
+
 # Kinds of failure a job tries once more by itself after its first pass: a late or dropped answer, an answer that
 # ran out of room, and an explanation whose sentences were rejected (the engine kept the verified solution, so the
 # second try pays only for the sentences). The other kinds would fail the same way or need the teacher.
@@ -237,6 +255,9 @@ class Jobs:
         self.figure_pending: dict[str, threading.Event] = {}
         self.figure_lock = threading.Lock()
         self.cancelled: set[str] = set()  # jobs the teacher stopped; their workers end between problems
+        # Jobs that ended while their end could not be stored (a full disk): read from here instead of the stored
+        # "running", and stored with the next job write that succeeds (_writing). A restart marks them failed.
+        self.unsaved: dict[str, Job] = {}
         self.closing = False
         with db.transaction() as connection:
             for row in connection.execute("SELECT id,document FROM jobs"):
@@ -326,12 +347,13 @@ class Jobs:
                                               (identifier, user.id)).fetchone()
             if row is None:
                 raise APIError(404, "not_found", "작업을 찾을 수 없어요.")
-            return Job.model_validate_json(row["document"])
+            job = Job.model_validate_json(row["document"])
+        return self.unsaved.get(job.id, job)
 
     def cancel(self, user: User, identifier: str) -> Job:
         """The teacher stops a job: problems (or pages) not yet started are skipped, those under way finish and are
         kept, and the job ends failed with a message saying so. A finished job cannot be stopped (409)."""
-        with self.lock, self.db.transaction() as db:
+        with self._writing() as db:
             row = db.execute("SELECT document FROM jobs WHERE id=? AND owner=?", (identifier, user.id)).fetchone()
             if row is None:
                 raise APIError(404, "not_found", "작업을 찾을 수 없어요.")
@@ -380,7 +402,7 @@ class Jobs:
         (else `conflict`), `plan` says what there is to do (how many problems or pages, the stored inputs, the
         worker's further arguments) or refuses, the shared limits admit the job, the version it starts from is
         pinned, and the worksheet carries the job at its next revision. The worker starts after the commit."""
-        with self.lock, self.db.transaction() as db:
+        with self._writing() as db:
             worksheet = owned(db, user, identifier)
             if worksheet.revision != revision:
                 raise APIError(409, "revision_conflict", conflict)
@@ -471,7 +493,8 @@ class Jobs:
                 last: Callable[[Job], None] | None = None) -> Iterator[None]:
         """A worker's boundary: whatever happens inside, the job ends in a stored terminal state that its
         listeners hear. An APIError ends it failed with the error's own sentence (or as `stopped` decides); anything
-        else is logged under `log` and ends it failed with `failed`, never echoing a provider's payload."""
+        else is logged under `log` and ends it failed with `failed` (or as a full disk), never echoing a provider's
+        payload. When the end itself cannot be stored, it is still heard and read (_end_unsaved)."""
         try:
             yield
         except APIError as error:
@@ -479,12 +502,15 @@ class Jobs:
                 stopped(error)
             else:
                 run.change(state="failed", message=error.message)
-        except Exception:
+        except Exception as error:
             logging.getLogger(__name__).exception(log)
-            run.change(state="failed", message=failed)
-        if last is not None:
-            last(run.job)
-        self._update(run.user, run.job)
+            run.change(state="failed", message=STORAGE_FULL if storage_full(error) else failed)
+        try:
+            if last is not None:
+                last(run.job)
+            self._update(run.user, run.job)
+        except (sqlite3.Error, OSError) as error:
+            self._end_unsaved(run, error, failed)
 
     def _each[T, R](self, run: _Running, items: list[T], work: Callable[[T], R], done: Callable[[T, R], None], *,
                     workers: int, prefix: str) -> None:
@@ -661,8 +687,35 @@ class Jobs:
             # problems tried again, the end); queues hold the complete bounded flow.
             listener.put_nowait(job)
 
+    @contextmanager
+    def _writing(self) -> Iterator[sqlite3.Connection]:
+        """A job write under the jobs lock. It first stores the ends that could not be stored before (`unsaved`),
+        so the limits of a new job and the stored history count them as ended; they leave `unsaved` once it
+        commits."""
+        with self.lock:
+            with self.db.transaction() as db:
+                pending = dict(self.unsaved)
+                for job in pending.values():
+                    db.execute("UPDATE jobs SET document=? WHERE id=?", (job.model_dump_json(), job.id))
+                yield db
+            for identifier, job in pending.items():
+                if self.unsaved.get(identifier) is job:
+                    del self.unsaved[identifier]
+
+    def _end_unsaved(self, run: _Running, error: Exception, failed: str) -> None:
+        """A job whose end could not be stored still ends: its listeners hear it and `get` reads it, so the screen
+        does not wait on a job nothing is working on, and a full disk is named as the reason."""
+        logging.getLogger(__name__).error("job.end_not_saved", exc_info=error)
+        job = run.job.model_copy(update={"state": "failed",
+                                         "message": STORAGE_FULL if storage_full(error) else failed})
+        run.job = job
+        with self.lock:
+            self.unsaved[job.id] = job
+            self.cancelled.discard(job.id)
+            self._publish(job)
+
     def _update(self, user: User, job: Job) -> None:
-        with self.lock, self.db.transaction() as db:
+        with self._writing() as db:
             if job.state in ("queued", "running"):
                 if job.id in self.cancelled:  # progress of problems already under way keeps the stopping notice
                     job = job.model_copy(update={"message": CANCELLING})
