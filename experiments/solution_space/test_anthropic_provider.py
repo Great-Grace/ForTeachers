@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from anthropic_provider import AnthropicMessagesProvider
-from contracts import FACTS_SCHEMA, NARRATE_SCHEMA, CallSpec
+from contracts import FACTS_SCHEMA, NARRATE_SCHEMA, CallSpec, RouteSpec
 from ledger import ANTHROPIC_PRICE_VERSION, BudgetLedger, price_usage
 from routing import ModelRouter
 from test_providers import MockHTTP
@@ -19,12 +19,18 @@ from test_providers import MockHTTP
 COUNT = {"input_tokens": 1200}
 
 
+# A Sonnet narration call, fixed here so the adapter tests do not follow the route table (narration starts on Haiku
+# since 2026-12-05; test_claude_routes_and_repair_escalation checks the table itself).
+SONNET_NARRATE = RouteSpec("narrate", "claude-sonnet-5-5", "low", 12000, 8000, price_version=ANTHROPIC_PRICE_VERSION,
+                           provider="anthropic")
+
+
 def call_spec(stage="narrate", *, payload=None, request_key="request-1", repair=False):
     schema = FACTS_SCHEMA if stage == "extract" else NARRATE_SCHEMA
     default = {"input": [{"role": "developer", "content": [{"type": "input_text", "text": "Return the schema."}]},
                          {"role": "user", "content": [{"type": "input_text", "text": "Solve."}]}]}
-    return CallSpec(stage, ModelRouter("claude").resolve(stage, repair=repair),
-                    payload if payload is not None else default, schema, request_key)
+    route = SONNET_NARRATE if stage == "narrate" and not repair else ModelRouter("claude").resolve(stage, repair=repair)
+    return CallSpec(stage, route, payload if payload is not None else default, schema, request_key)
 
 
 def usage():
@@ -219,6 +225,8 @@ class AnthropicProviderTests(unittest.TestCase):
         self.assertEqual((router.resolve("extract").model, router.resolve("extract", True).model),
                          ("claude-haiku-5-5", "claude-sonnet-5-5"))
         self.assertEqual(router.resolve("narrate").reasoning_effort, "low")
+        self.assertEqual((router.resolve("narrate").model, router.resolve("narrate", True).model),
+                         ("claude-haiku-5-5", "claude-sonnet-5-5"))
         route = router.resolve("classify")
         self.assertEqual((route.provider, route.price_version), ("anthropic", ANTHROPIC_PRICE_VERSION))
         with self.assertRaises(ValueError):

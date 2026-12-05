@@ -118,12 +118,12 @@ class CutOffRule(unittest.TestCase):
     def test_the_retry_is_never_harder_than_the_first_call_on_the_same_model(self):
         expected = {
             # same model on the repair route: the first call's effort
-            "narrate": [("claude-sonnet-5-5", "low"), ("claude-sonnet-5-5", "low")],
             "illustrate": [("claude-sonnet-5-5", "medium"), ("claude-sonnet-5-5", "medium")],
             "transcribe": [("claude-sonnet-5-5", "medium"), ("claude-sonnet-5-5", "medium")],
             "explore": [("claude-sonnet-5-5", "high"), ("claude-sonnet-5-5", "high")],
             # another model on the repair route: its own effort
             "extract": [("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "medium")],
+            "narrate": [("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "medium")],
             "classify": [("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "low")],
             "revise": [("claude-haiku-5-5", "low"), ("claude-sonnet-5-5", "low")],
             # the claude independent answer's repair route is another model too
