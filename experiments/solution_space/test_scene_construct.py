@@ -55,6 +55,29 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual((found["P"], found["Q"]), (("2", "4"), ("2", "-4")))
         self.assertEqual((found["H"], found["K"], found["S"]), (("-2", "4"), ("2", "0"), ("3", "3")))
 
+    def test_circles_tangents_and_the_centres_of_a_triangle(self):
+        found = coordinates(scene([point("O", "0", "0"), point("P", "on_circle(O, 5, 90)"), point("T", "5", "0"),
+                                   point("Q", "circle_circle(O, 5, T, 5, 2)"), point("E", "0", "-10"),
+                                   point("K", "tangent_point(E, O, 5, 2)")]))
+        self.assertEqual((found["P"], found["Q"]), (("0", "5"), ("5/2", "5*sqrt(3)/2")))
+        self.assertEqual(found["K"], ("5*sqrt(3)/2", "-5/2"))  # OK is perpendicular to EK
+        found = coordinates(scene([point("A", "0", "0"), point("B", "6", "0"), point("C", "0", "8"),
+                                   point("G", "centroid(A, B, C)"), point("I", "incenter(A, B, C)"),
+                                   point("R", "circumcenter(A, B, C)"), point("H", "orthocenter(A, B, C)"),
+                                   point("D", "shift(C, A, B)"), point("S", "scale(B, A, 3/2)"),
+                                   point("X", "divide_out(A, B, 3, 1)")]))
+        self.assertEqual([found[n] for n in "GIRHDSX"],
+                         [("2", "8/3"), ("2", "2"), ("3", "4"), ("0", "0"), ("6", "8"), ("9", "0"), ("9", "0")])
+
+    def test_where_two_curves_meet(self):
+        curves = [{"expr": "x^2/25+y^2/9=1", "from": "-5", "to": "5", "label": "", "aux": False},
+                  {"expr": "x^2-2*x", "from": "-1", "to": "3", "label": "", "aux": False},
+                  {"expr": "x", "from": "-1", "to": "4", "label": "", "aux": False}]
+        found = coordinates(scene([point("A", "curve_meet(1, 2, 1)"), point("B", "curve_meet(1, 2, 2)"),
+                                   point("C", "curve_meet(0, 2, 2)")], curves=curves, axes=True))
+        self.assertEqual((found["A"], found["B"]), (("0", "0"), ("3", "3")))
+        self.assertEqual(found["C"], ("15*sqrt(34)/34", "15*sqrt(34)/34"))
+
     def test_what_cannot_be_built_is_reported_and_left_as_written(self):
         output = scene([point("A", "0", "0"), point("B", "1", "0"), point("C", "2", "0"), point("D", "3", "0"),
                         point("P", "meet(A, B, C, D)"), point("Q", "midpoint(A, Z)"), point("R", "midpoint(S, A)"),
