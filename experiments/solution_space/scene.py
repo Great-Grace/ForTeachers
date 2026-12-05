@@ -17,6 +17,7 @@ from scene_checks import (
     _radius_issues,
     _value_display_issues,
 )
+from scene_construct import with_constructions
 from scene_geometry import _function as _function  # noqa: PLC0414 - explicit re-export
 from scene_geometry import _number as _number  # noqa: PLC0414 - explicit re-export
 from scene_geometry import known_functions as known_functions  # noqa: PLC0414 - explicit re-export
@@ -211,13 +212,14 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
     if not output.get("draw"):
         return None
     max_frames = stage_cap(frame, max_frames)
+    output, construction_issues = with_constructions(output)
     output, conic_indexes, conic_issues, conic_fixes = _placed_on_conics(output, conics, given, steps)
     output, fixes = _auto_fix(output, max_frames)
     notes: list[str] = []
     steps = _text_steps(steps)
     if steps is not None and drop_untied:
         output, notes = _prune_untied(output, steps, given, step_ids)
-    issues: list[str] = list(conic_issues)
+    issues: list[str] = [*construction_issues, *conic_issues]
     points, curves, aux = _element_issues(output, functions, conic_indexes, issues)
     issues.extend(_stage_issues(output, steps, step_ids, max_frames))
     issues.extend(_radius_issues(output))

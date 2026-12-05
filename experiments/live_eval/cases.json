@@ -1193,5 +1193,57 @@
   "audience": "calculus2",
   "audience_basis": "[12미적Ⅱ-03-05] 정적분과 넓이",
   "audience_confidence": "high"
+ },
+ {
+  "id": "fig-parabola",
+  "level": "M",
+  "subject": "기하",
+  "kind": "value",
+  "type": "기하",
+  "audience": "geometry",
+  "audience_confidence": "high",
+  "unit": "포물선",
+  "text": "포물선 y² = 8x 위의 점 P에서 준선에 내린 수선의 발을 H라 하자. 점 P의 x좌표가 3일 때, 선분 PH의 길이를 구하시오.",
+  "oracle": "5",
+  "audience_basis": "[12기하01-01] 포물선"
+ },
+ {
+  "id": "fig-hyperbola",
+  "level": "M",
+  "subject": "기하",
+  "kind": "value",
+  "type": "기하",
+  "audience": "geometry",
+  "audience_confidence": "high",
+  "unit": "쌍곡선",
+  "text": "쌍곡선 x²/9 - y²/16 = 1의 두 초점을 F, F'이라 하자. 쌍곡선 위의 점 P에 대하여 PF = 10이고 PF' > PF일 때, PF'의 길이를 구하시오.",
+  "oracle": "16",
+  "audience_basis": "[12기하01-03] 쌍곡선"
+ },
+ {
+  "id": "fig-ellipse",
+  "level": "M",
+  "subject": "기하",
+  "kind": "value",
+  "type": "기하",
+  "audience": "geometry",
+  "audience_confidence": "high",
+  "unit": "타원",
+  "text": "타원 x²/25 + y²/9 = 1의 두 초점을 F, F'이라 하자. 타원 위의 점 P에 대하여 PF = 3일 때, PF'의 길이를 구하시오.",
+  "oracle": "7",
+  "audience_basis": "[12기하01-02] 타원"
+ },
+ {
+  "id": "fig-foot",
+  "level": "M",
+  "subject": "중학",
+  "kind": "value",
+  "type": "중학",
+  "audience": "m3s2",
+  "audience_confidence": "high",
+  "unit": "삼각비",
+  "text": "삼각형 ABC에서 AB = 4, AC = 2, ∠BAC = 60°이다. 점 C에서 선분 AB에 내린 수선의 발을 H라 할 때, 선분 CH의 길이를 구하시오.",
+  "oracle": "sqrt(3)",
+  "audience_basis": "[9수03-16] 삼각비"
  }
 ]

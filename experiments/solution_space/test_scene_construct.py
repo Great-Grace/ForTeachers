@@ -1,0 +1,89 @@
+"""A point written as a construction gets exact coordinates before the scene is checked."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from contracts import ContractError
+from scene import check_scene
+from scene_construct import construction, with_constructions
+
+
+def point(name, x, y="", **extra):
+    return {"name": name, "x": x, "y": y, "aux": False, "show_coordinates": False, **extra}
+
+
+def scene(points, **parts):
+    return {"draw": True, "caption": "그림", "axes": False, "stages": [], "points": points, "segments": [],
+            "polygons": [], "circles": [], "curves": [], "regions": [], "marks": [], "aux": [], **parts}
+
+
+def coordinates(output):
+    built, issues = with_constructions(output)
+    assert not issues, issues
+    return {p["name"]: (p["x"], p["y"]) for p in built["points"]}
+
+
+class VocabularyTests(unittest.TestCase):
+    def test_a_triangle_from_two_sides_and_their_angle_with_its_foot_and_midpoint(self):
+        found = coordinates(scene([point("A", "0", "0"), point("B", "polar(A, 4, 0)"), point("C", "polar(A, 2, 60)"),
+                                   point("H", "foot(C, A, B)"), point("M", "midpoint(B, C)")]))
+        self.assertEqual(found["C"], ("1", "sqrt(3)"))
+        self.assertEqual(found["H"], ("1", "0"))
+        self.assertEqual(found["M"], ("5/2", "sqrt(3)/2"))
+
+    def test_division_meeting_rotation_and_reflection(self):
+        found = coordinates(scene([point("A", "0", "0"), point("B", "6", "0"), point("C", "0", "6"),
+                                   point("P", "divide(A, B, 1, 2)"), point("G", "meet(A, M, B, N)"),
+                                   point("M", "midpoint(B, C)"), point("N", "midpoint(A, C)"),
+                                   point("R", "rotate(B, A, 90)"), point("S", "reflect(A, B, C)")]))
+        self.assertEqual(found["P"], ("2", "0"))
+        self.assertEqual(found["G"], ("2", "2"))  # a point may use points listed after it
+        self.assertEqual(found["R"], ("0", "6"))
+        self.assertEqual(found["S"], ("6", "6"))
+
+    def test_points_on_curves_and_the_special_points_of_conics(self):
+        curves = [{"expr": "x^2/9-y^2/16=1", "from": "-6", "to": "6", "label": "", "aux": False},
+                  {"expr": "y^2=8*x", "from": "0", "to": "4", "label": "", "aux": False},
+                  {"expr": "x^2-2*x", "from": "-1", "to": "3", "label": "", "aux": False}]
+        found = coordinates(scene([point("F", "focus(0, 1)"), point("G", "focus(0, 2)"), point("V", "vertex(0)"),
+                                   point("P", "on(1, 2)"), point("Q", "on(1, 2, -1)"), point("H", "directrix_foot(1, P)"),
+                                   point("K", "focus(1)"), point("S", "on(2, 3)")], curves=curves, axes=True))
+        self.assertEqual((found["F"], found["G"], found["V"]), (("5", "0"), ("-5", "0"), ("3", "0")))
+        self.assertEqual((found["P"], found["Q"]), (("2", "4"), ("2", "-4")))
+        self.assertEqual((found["H"], found["K"], found["S"]), (("-2", "4"), ("2", "0"), ("3", "3")))
+
+    def test_what_cannot_be_built_is_reported_and_left_as_written(self):
+        output = scene([point("A", "0", "0"), point("B", "1", "0"), point("C", "2", "0"), point("D", "3", "0"),
+                        point("P", "meet(A, B, C, D)"), point("Q", "midpoint(A, Z)"), point("R", "midpoint(S, A)"),
+                        point("S", "midpoint(R, A)"), point("T", "focus(0)")])
+        built, issues = with_constructions(output)
+        self.assertEqual(len(issues), 5, issues)
+        self.assertIn("do not meet", issues[0])
+        self.assertEqual(built["points"][4]["x"], "meet(A, B, C, D)")
+        self.assertIsNone(construction("sqrt(2)"))  # a formula is not a construction
+
+
+class CheckedTests(unittest.TestCase):
+    def test_a_foot_built_by_construction_passes_its_right_angle_and_printed_length(self):
+        output = scene([point("A", "0", "0"), point("B", "polar(A, 4, 0)"), point("C", "polar(A, 2, 60)"),
+                        {**point("H", "foot(C, A, B)"), "aux": True}],
+                       polygons=[{"vertices": ["A", "B", "C"], "shade": False}],
+                       segments=[{"from": "C", "to": "H", "aux": True, "length": "sqrt(3)"}],
+                       marks=[{"kind": "right_angle", "vertex": "H", "from": "C", "to": "B", "value": ""}])
+        checked = check_scene(output, steps=["수선의 발 H, CH=sqrt(3)"], given="삼각형 ABC에서 AB=4, AC=2")
+        self.assertEqual([(p["x"], p["y"]) for p in checked["points"]][3], ("1", "0"))
+
+    def test_a_construction_that_fails_is_sent_back_with_its_reason(self):
+        output = scene([point("A", "0", "0"), point("B", "1", "0"), point("H", "foot(C, A, B)")],
+                       segments=[{"from": "A", "to": "B", "aux": False, "length": ""}])
+        with self.assertRaises(ContractError) as raised:
+            check_scene(output, given="선분 AB")
+        self.assertTrue(any("there is no point C" in detail for detail in raised.exception.details),
+                        raised.exception.details)
+
+
+if __name__ == "__main__":
+    unittest.main()
