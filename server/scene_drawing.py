@@ -361,16 +361,18 @@ def _draw_points(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> li
 
 def _place_labels(canvas: Canvas, lengths: list[_LengthJob], curves: list[_CurveJob], angles: list[_AngleJob],
                   points: list[_PointJob]) -> None:
-    """Every label placed once all strokes and dots are known: lengths first, point names last."""
+    """Every label placed once all strokes and dots are known: lengths, angles and point names, which must sit at
+    their own stroke, vertex or dot, before the curve names, which may go anywhere along their curve. Placed first,
+    a curve name took the one free spot beside a point and sent A(-2, 0) across the figure (2026-12-05)."""
     placer = canvas.placer
     for name, a, b, text in lengths:
         placer.length(name, a, b, text)
-    for index, visible, text in curves:
-        placer.curve(index, visible, text)
     for vertex, at, mid, value, owner in angles:
         placer.angle(vertex, at, mid, value, owner)
     for name, at, text, colour, direction, size in points:
         placer.point(name, at, text, colour, direction, size)
+    for index, visible, text in curves:
+        placer.curve(index, visible, text)
     canvas.out.extend(placer.leaders)
     for label in placer.labels:
         canvas.out.append(_centred((label.box[0] + label.box[2]) / 2, (label.box[1] + label.box[3]) / 2,
