@@ -22,6 +22,7 @@ DOT_GAP_MM = 0.6      # from a label to a point dot
 SEGMENT_MARGIN_MM = 0.05  # another segment must be this much nearer to take the label's own stroke from it
 CURVE_POINT_GAP_MM = 4.0  # a curve label keeps this far from a named point
 LEADER_GAP_MM = 1.6   # a leader label sits this far outside the figure
+NAME_SIGHT_STOP_MM = 0.8  # a name's sight line to its dot stops this short of it (its own curves pass there)
 
 
 def _estimate(text: str) -> tuple[float, float]:
@@ -105,6 +106,14 @@ def _segment_hits_box(a: tuple[float, float], b: tuple[float, float],
                 return False
             end = min(end, t)
     return start <= end
+
+
+def _crosses(p: tuple[float, float], q: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> bool:
+    """Whether segment p-q crosses segment a-b, counting an end of a-b that lies on p-q: strokes are sampled on a
+    grid, and a label centred on a grid line passed straight through a sample of the x-axis (2026-12-05)."""
+    def side(u, v, w):
+        return (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0])
+    return side(p, q, a) * side(p, q, b) <= 0 and side(a, b, p) * side(a, b, q) < 0
 
 
 def _point_segment_gap(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -371,7 +380,20 @@ class _Placer:
         def gap(stroke) -> float:
             return min((_point_box_gap(x, y, box) for x, y in stroke.points), default=math.inf)
         mine = min((gap(stroke) for stroke in self.strokes if stroke.owner == own), default=math.inf)
-        return all(gap(stroke) > mine for stroke in self.strokes if stroke.owner != own)
+        # the axes are left out of the distances: no one reads y=2x-2 as the x-axis's name, and on a graph whose
+        # y-axis is squeezed every curve runs beside the x-axis, so the tangent line's name found no spot at all
+        if not all(gap(stroke) > mine for stroke in self.strokes
+                   if stroke.owner != own and not stroke.owner.startswith("axis:")):
+            return False
+        # but nothing, an axis included, may lie between the name and its curve: y=e^x sat under the x-axis,
+        # nearest to the curve's tail on the other side of it (2026-12-05)
+        centre = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+        nearest = min((point for stroke in self.strokes if stroke.owner == own for point in stroke.points),
+                      key=lambda point: math.dist(point, centre), default=None)
+        if nearest is None:
+            return True
+        return not any(_crosses(centre, nearest, a, b) for stroke in self.strokes if stroke.owner != own
+                       for a, b in pairwise(stroke.points))
 
     def curve(self, index: int, visible: list[tuple[float, float]], text: str):
         """A curve label along the curve, away from named points and other labels (never at its last sample)."""
@@ -412,7 +434,25 @@ class _Placer:
             return False
         if any(_box_gap(box, label.box) < LABEL_GAP_MM for label in self.labels):
             return False
-        return not any(_box_gap(box, dot) < DOT_GAP_MM for owner, dot in self.dots.items() if owner != name)
+        if any(_box_gap(box, dot) < DOT_GAP_MM for owner, dot in self.dots.items() if owner != name):
+            return False
+        # nearer its own dot than any other: B(7, 0) and D(8, 0) had their names between them, each beside the
+        # other's dot, and read swapped (2026-12-05)
+        own = self.dots.get(name)
+        if own is None:
+            return True
+        if not all(_box_gap(box, dot) > _box_gap(box, own) for owner, dot in self.dots.items() if owner != name):
+            return False
+        # and no line between the name and its dot: A(-2, -6) sat above the x-axis, its dot below (2026-12-05).
+        # The sight line stops short of the dot, where the point's own curves pass.
+        centre = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+        dot = ((own[0] + own[2]) / 2, (own[1] + own[3]) / 2)
+        length = math.dist(centre, dot)
+        if length <= NAME_SIGHT_STOP_MM:
+            return True
+        t = 1 - NAME_SIGHT_STOP_MM / length
+        near = (centre[0] + (dot[0] - centre[0]) * t, centre[1] + (dot[1] - centre[1]) * t)
+        return not any(_crosses(centre, near, a, b) for stroke in self.strokes for a, b in pairwise(stroke.points))
 
     def point(self, name: str, at: tuple[float, float], text: str, colour: str,
               direction: tuple[float, float], size: tuple[float, float]) -> None:

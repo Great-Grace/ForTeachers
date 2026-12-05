@@ -19,6 +19,7 @@ from itertools import pairwise
 
 import sympy as sp
 from open_math import MathSyntaxError, parse_statement
+from scene_geometry import solved_for_y
 
 X = sp.Symbol("x")
 # A figure the explanation draws from points and lines, not from functions: the illustrate call places it.
@@ -40,7 +41,7 @@ def _clauses(text: str):
         except (MathSyntaxError, IndexError):
             continue
         if clause.ops == ("=",):
-            yield clause.operands
+            yield solved_for_y(*clause.operands)
 
 
 def _is_y(left) -> bool:

@@ -42,6 +42,13 @@ class GraphSceneTests(unittest.TestCase):
         self.assertEqual(scene["regions"], [{"upper": "x", "lower": "x^2 - 2*x", "from": "0", "to": "3"}])
         self.assertEqual(scene["caption"], "둘러싸인 부분의 넓이")
 
+    def test_functions_in_the_extract_normal_form_are_read_as_y(self):
+        # extraction writes left minus right: y = x^2 - 2x arrived as y-(x^2-2x)=0 (live run, 2026-12-05)
+        facts = ["y-(x^2-2x)=0", "y-x=0", "the region enclosed by the curve and the line"]
+        scene = checked(facts, ["x^2-3*x=0, x*(x-3)=0, x=0 or x=3"], AREA)
+        self.assertEqual(scene["regions"], [{"upper": "x", "lower": "x^2 - 2*x", "from": "0", "to": "3"}])
+        self.assertEqual(known_functions(["x^2/9-y^2/16-1=0"]), [])  # a conic stays a conic
+
     def test_an_area_with_the_x_axis_and_a_stated_line(self):
         scene = checked(["y=x^2-4"], ["x^2-4=0"], AXIS_AREA)
         self.assertEqual(scene["regions"], [{"upper": "0", "lower": "x^2 - 4", "from": "-2", "to": "2"}])
