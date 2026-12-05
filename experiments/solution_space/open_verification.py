@@ -273,6 +273,9 @@ def verify_open_path(facts: ExtractedFacts, path: GeneratedPath, independent_ans
                 # checked independently (models label such steps identity, 2026-10-21)
                 report(target, kind, "unsupported", "A value assignment is not auto-checked")
                 continue
+            if kind == "identity" and result[0] == "fail" and _point_names_only(extra[0]):
+                report(target, kind, "unsupported", "A relation between lengths in the figure is not auto-checked")
+                continue
             if kind == "identity_as_transform":
                 last = reports[-1] if reports else None
                 if result is True and last is not None and (last.target, last.kind, last.status) == (target, "identity", "fail"):
@@ -361,6 +364,27 @@ def _assigns_value(math: str) -> bool:
             for factor in sympy.Mul.make_args(rest))
     try:
         return all(sympy.simplify(a - b) == 0 for a, b in itertools.pairwise(numbers))
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+
+def _point_names_only(math: str) -> bool:
+    """A relation whose every letter is a point name: PQ^2 = OQ^2 - OP^2, AB/2 = 12, CN = 5. Segment names parse
+    as products of their capitals, so the CAS can only call such a relation a false identity; what it states is a
+    fact of the figure (Pythagoras, a midpoint), checked as reasoning is. Six of eight explore rejections in live
+    run J (2026-12-06) were these. Any lowercase letter (x, a, r) keeps the formula algebra."""
+    try:
+        statement = parse_statement(math)
+    except MathSyntaxError:
+        return False
+    names = {str(symbol) for clause in statement.clauses for operand in clause.operands
+             for symbol in getattr(operand, "free_symbols", set())} - {"pi"}
+    if not names or not all(re.fullmatch(r"(?:[A-Z]'*){1,2}", name) for name in names):
+        return False
+    try:  # the arithmetic between two numbers is still checked: AB/2 = 24/2 = 13 is a slip, not a figure fact
+        return all(sympy.simplify(a - b) == 0 for clause in statement.clauses
+                   for a, b in itertools.pairwise(clause.operands)
+                   if set(clause.ops) == {"="} and not getattr(a, "free_symbols", 1) and not getattr(b, "free_symbols", 1))
     except (TypeError, ValueError, AttributeError):
         return False
 
