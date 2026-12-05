@@ -256,6 +256,26 @@ class UsageReportTests(unittest.TestCase):
         self.assertIn("주간: +4.0%p", text)
         self.assertNotIn("구독 한도", worker.render(worker.summarize(lines[-1:])))
 
+    def test_plan_snapshots_around_the_logged_calls_give_each_windows_rise(self):
+        text = ("You are currently using your subscription\n\nCurrent session: 15% used · resets Dec 6 at 3am (Asia/Seoul)\n"
+                "Current week (all models): 54% used · resets Dec 10 at 12am (Asia/Seoul)\n"
+                "Current week (Fable): 67% used · resets Dec 10 at 12am (Asia/Seoul)\n\nLast 24h · 997 requests")
+        windows = worker.read_plan(text)
+        self.assertEqual(windows["session"], {"used": 15.0, "resets": "Dec 6 at 3am (Asia/Seoul)"})
+        self.assertEqual(set(windows), {"session", "week", "week:Fable"})
+        snapshots = [{"at": "2026-12-05T09:00:00", "windows": {"session": {"used": 90, "resets": "a"}}},
+                     {"at": "2026-12-05T09:59:00", "windows": {"session": {"used": 15, "resets": "3am"},
+                                                                 "week": {"used": 54, "resets": "w"}}},
+                     {"at": "2026-12-05T10:30:00", "windows": {"session": {"used": 24, "resets": "2:59am"},
+                                                                 "week": {"used": 51, "resets": "w"}}}]
+        lines = [self.line("explore", f"p{i}:explore:initial") for i in range(3)]
+        plan = worker.plan_rise(snapshots, "2026-12-05T10:00:00", "2026-12-05T10:00:00")
+        self.assertEqual(plan["windows"]["session"], {"from": 15, "to": 24, "rise": 9})
+        self.assertIsNone(plan["windows"]["week"]["rise"])  # went down: a new window
+        text = worker.render(worker.summarize(lines), per_set=30, plan=plan)
+        self.assertIn("5시간 창: 15% → 24% (+9%p) · 문항당 +3.00%p · 30문항 1회분 환산 +90%p", text)
+        self.assertIsNone(worker.plan_rise(snapshots, "2026-12-05T08:00:00", "2026-12-05T10:00:00"))
+
     def test_the_claude_stream_reading_keeps_only_a_window_with_a_number(self):
         self.assertEqual(worker._limit_reading({"rateLimitType": "five_hour", "utilization": 0.4, "resetsAt": 9}),
                          ("five_hour", {"utilization": 0.4, "resets_at": 9}))

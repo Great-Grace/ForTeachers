@@ -7,6 +7,7 @@ the teacher already pays for.
     python3 agent/worker.py answer <id> <answer.json>                     # for an agent: hand its answer back
     python3 agent/worker.py status
     python3 agent/worker.py report [usage.jsonl]                          # what the requests so far used
+    python3 agent/worker.py usage                                         # how full the subscription is now
 
 Every answered request adds one line of sizes, times and token counts (never the problem or the answer) to
 `.forteachers/usage.jsonl`; `report` adds them up per stage and per problem, which is how a worksheet's use of the
@@ -664,6 +665,91 @@ def _limit_lines(limits: dict, problems: int, per_set: int) -> list[str]:
     return out
 
 
+# Claude Code's /usage, answered locally in print mode (no model call, no tokens):
+#   Current session: 15% used · resets Dec 6 at 3am (Asia/Seoul)
+#   Current week (all models): 54% used · resets Dec 10 at 12am (Asia/Seoul)
+PLAN_LINE = re.compile(r"^Current (session|week(?: \(([^)]+)\))?): (\d+(?:\.\d+)?)% used(?: · resets (.+))?$")
+
+
+def read_plan(text: str) -> dict[str, dict]:
+    """The windows /usage reports: session, week (all models), week:<model>, each with its percent and reset."""
+    windows = {}
+    for line in (text or "").splitlines():
+        found = PLAN_LINE.match(line.strip())
+        if found:
+            kind, model, used, resets = found.groups()
+            name = "session" if kind == "session" else "week" if model in (None, "all models") else f"week:{model}"
+            windows[name] = {"used": float(used), "resets": resets}
+    return windows
+
+
+def plan_snapshot(executable: str = "claude") -> dict | None:
+    """How full the subscription is right now, from `claude -p /usage` (answered by Claude Code itself)."""
+    try:
+        done = subprocess.run([executable, "-p", "/usage", "--output-format", "json"], capture_output=True, text=True,
+                              timeout=60, check=False, cwd=tempfile.gettempdir())
+        windows = read_plan(json.loads(done.stdout).get("result", ""))
+    except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+        return None
+    return {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "windows": windows} if windows else None
+
+
+def plan_path(log: Path) -> Path:
+    return log.parent / "plan-usage.jsonl"
+
+
+def read_snapshots(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    found = []
+    for text in path.read_text().splitlines():
+        try:
+            line = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(line, dict) and isinstance(line.get("windows"), dict) and line.get("at"):
+            found.append(line)
+    return sorted(found, key=lambda line: line["at"])
+
+
+def plan_rise(snapshots: list[dict], start: str | None, end: str | None) -> dict | None:
+    """The last snapshot taken before the logged calls began and the first taken after they ended, window by window.
+    A window that went down started over in between, so its rise is unknown (the reset time /usage prints wobbles
+    by a minute from call to call, 3am then 2:59am, so it cannot tell a new window)."""
+    before = [s for s in snapshots if start and s["at"] <= start]
+    after = [s for s in snapshots if end and s["at"] >= end]
+    if not before or not after:
+        return None
+    first, last = before[-1], after[0]
+    rise = {}
+    for name, window in first["windows"].items():
+        later = last["windows"].get(name)
+        if later is None:
+            continue
+        grew = later["used"] >= window["used"]
+        rise[name] = {"from": window["used"], "to": later["used"], "rise": later["used"] - window["used"] if grew else None}
+    return {"from": first["at"], "to": last["at"], "windows": rise}
+
+
+def _plan_lines(plan: dict | None, problems: int, per_set: int) -> list[str]:
+    if not plan:
+        return []
+    names = {"session": "5시간 창", "week": "주간(모든 모델)"}
+    out = ["", f"구독 사용량(./ft usage, {plan['from']} → {plan['to']}):"]
+    for name, window in plan["windows"].items():
+        label = names.get(name, f"주간({name.split(':', 1)[-1]})")
+        if window["rise"] is None:
+            out.append(f"  {label}: {window['from']:.0f}% → {window['to']:.0f}% (그사이 창이 새로 시작돼 오름폭을 모름)")
+            continue
+        row = f"  {label}: {window['from']:.0f}% → {window['to']:.0f}% (+{window['rise']:.0f}%p)"
+        if problems:
+            per = window["rise"] / problems
+            row += f" · 문항당 +{per:.2f}%p · {per_set}문항 1회분 환산 +{per * per_set:.0f}%p"
+        out.append(row)
+    out.append("  /usage는 1% 단위라 짧은 실행은 오차가 커요. 같은 계정의 다른 사용도 함께 오르니 다른 것을 돌리지 않을 때 재세요.")
+    return out
+
+
 def read_lines(path: Path) -> list[dict]:
     lines = []
     for text in path.read_text().splitlines():
@@ -695,7 +781,7 @@ def _stage_row(stage: str, row: dict, all_usd: float) -> str:
             f"{mean_out:>11}{row['seconds'] / row['calls']:>9.1f}{usd:>9}{share:>6}  {models}")
 
 
-def render(summary: dict, per_set: int = 30) -> str:
+def render(summary: dict, per_set: int = 30, plan: dict | None = None) -> str:
     total, stages, problems = summary["total"], summary["stages"], summary["problems"]
     all_usd = total["usd"]
     narrated = sum(problem["narrated"] for problem in problems.values())
@@ -725,6 +811,7 @@ def render(summary: dict, per_set: int = 30) -> str:
     if total["priced"]:
         out += ["", (f"API가는 같은 토큰을 API 정가로 셈한 값이에요(합계 ${total['usd']:.2f}). 구독은 이 돈을 받지 않고, "
                      "한도를 모델별로 어떻게 세는지는 공개돼 있지 않아요. 모델끼리 무게를 비교하는 기준으로만 보세요.")]
+    out += _plan_lines(plan, len(problems), per_set)
     out += _limit_lines(summary.get("limits") or {}, len(problems), per_set)
     unmeasured = total["calls"] - total["measured"]
     if unmeasured:
@@ -742,7 +829,28 @@ def report(args: argparse.Namespace) -> int:
         print(f"{path} 에 읽을 기록이 없어요.")
         return 3
     summary = summarize(lines)
-    print(json.dumps(summary, ensure_ascii=False, indent=1) if args.json else render(summary, args.per_set))
+    summary["plan"] = plan_rise(read_snapshots(plan_path(path)), summary["from"], summary["to"])
+    print(json.dumps(summary, ensure_ascii=False, indent=1) if args.json
+          else render(summary, args.per_set, summary["plan"]))
+    return 0
+
+
+def usage(args: argparse.Namespace) -> int:
+    """Take and keep one snapshot of how full the subscription is; ./ft report compares the ones around a run."""
+    snapshot = plan_snapshot(args.executable)
+    if snapshot is None:
+        print("구독 사용량을 읽지 못했어요(claude 로그인·구독 확인). API 키로 쓰는 중이면 /usage가 없어요.")
+        return 3
+    path = log_path(args.log)
+    if path is not None:
+        target = plan_path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a") as handle:
+            handle.write(json.dumps(snapshot, ensure_ascii=False) + "\n")
+    names = {"session": "5시간 창", "week": "주간(모든 모델)"}
+    for name, window in snapshot["windows"].items():
+        label = names.get(name, f"주간({name.split(':', 1)[-1]})")
+        print(f"{label}: {window['used']:.0f}% · {window.get('resets') or ''} 초기화")
     return 0
 
 
@@ -776,6 +884,10 @@ def main(argv: list[str] | None = None) -> int:
     reporter.add_argument("--per-set", type=int, default=30,
                           help="구독 한도 환산에 쓸 1회분 문항 수(기본 30, 수능 수학)")
     reporter.add_argument("--json", action="store_true", help="표 대신 JSON으로")
+    planner = commands.add_parser("usage", help="지금 구독 사용률을 읽어 남겨요(모델 호출 없음)")
+    planner.add_argument("--executable", default="claude")
+    planner.add_argument("--log", help="사용량 기록 파일(기본 .forteachers/usage.jsonl; 그 옆 plan-usage.jsonl에 남김)")
+    planner.set_defaults(handler=usage)
     reporter.set_defaults(handler=report)
     commands.add_parser("status", help="서버와 CLI 상태").set_defaults(handler=status)
     args = parser.parse_args(argv)
