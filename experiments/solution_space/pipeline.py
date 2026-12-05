@@ -57,7 +57,7 @@ from generation_steps import (
     release_state,
 )
 from graph_choices import GRAPH_CHOICE_TASK, read_graph_choice, resolve_graph_choice
-from graph_scene import graph_scene
+from graph_scene import function_text, graph_scene
 from ingestion import IngestionError, ingest
 from method_levels import (
     CLASSIFY_SCHEMA,
@@ -80,6 +80,7 @@ from scene import (
     salvage_scene,
     wants_drawing,
 )
+from scene_schema import MAX_LISTED_FUNCTIONS, point_names, with_listed_functions
 from stage_execution import REVISE_TIMEOUT, StageExecution, StageRuntime
 from stage_execution import PipelineStop as PipelineStop  # noqa: PLC0414 - explicit re-export
 from stage_records import LEGACY_STATES
@@ -140,12 +141,28 @@ class _Run:
 SOLVED_KEPT = 256  # verified solutions whose explanation failed, kept in memory for the next try
 
 
+def _listed_functions(selected, facts) -> list[str]:
+    """The functions the problem and the solution state, as the illustrate call may pick them (@0, @1, ...): a
+    model that re-typed a function got it wrong in 44 of 338 rejection reasons (FIGURE_STRATEGY.md section 1)."""
+    stated = [str(f.value) for f in facts.facts] + [step.math for step in selected.steps if step.math]
+    listed: list[str] = []
+    for function in known_functions(stated):
+        try:
+            text = function_text(function)
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if text not in listed:
+            listed.append(text)
+    return listed[:MAX_LISTED_FUNCTIONS]
+
+
 def _scene_context(selected, facts, problem_text: str, steps: list[str], *, with_figure: bool) -> dict:
     """What the illustrate call is given."""
     context = {"problem_text": problem_text, "facts": [asdict(f) for f in facts.facts],
                "selected_path": {"steps": [{"id": s.id, "claim": s.claim, "math": s.math} for s in selected.steps],
                                  "final_answer": selected.final_answer},
-               "steps_text": steps}
+               "steps_text": steps, "functions": _listed_functions(selected, facts),
+               "point_names": point_names([problem_text, *steps])}
     if with_figure:
         context["figure"] = "The attached image is the problem's figure; keep its layout and point names."
     return context
@@ -180,11 +197,15 @@ def _scene_checks(selected, facts, problem_text: str, steps: list[str], *, frame
               "step_math": [step.math or "" for step in selected.steps],
               "max_frames": max_frames, "frame": frame, "conics": stated_conics(stated)}
 
+    listed = _listed_functions(selected, facts)
+
     def check(output, **options):
-        return check_scene(output, figure_facts, functions, steps, problem_text, **options, **shared)
+        return check_scene(with_listed_functions(output, listed), figure_facts, functions, steps, problem_text,
+                           **options, **shared)
 
     def salvage(output):
-        return salvage_scene(output, figure_facts, functions, steps, problem_text, **shared)
+        return salvage_scene(with_listed_functions(output, listed), figure_facts, functions, steps, problem_text,
+                             **shared)
 
     return check, salvage
 
