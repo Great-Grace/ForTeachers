@@ -46,6 +46,32 @@ def _close(a: float, b: float) -> bool:
     return abs(a - b) <= TOLERANCE * max(1.0, abs(a), abs(b))
 
 
+def solved_for_y(left, right):
+    """An equation as y = ... when it is first-degree in y: extraction writes y = x^2 - 2x as y-(x^2-2x)=0 (left
+    minus right, the extract task's normal form), and a graph read only as y = ... missed every such function; a
+    correct curve was then refused as one the problem does not state (2026-12-05). Anything else is left as it is,
+    a conic among them."""
+    import sympy as sp
+    y = sp.Symbol("y")
+    if getattr(left, "is_Symbol", False) and left.name == "y":
+        return left, right
+    try:
+        expr = sp.sympify(left - right)
+    except (TypeError, ValueError, sp.SympifyError):
+        return left, right
+    named = {s.name: s for s in expr.free_symbols}
+    if "y" not in named:
+        return left, right
+    expr = expr.subs(named["y"], y)
+    try:
+        if sp.degree(expr, y) != 1:
+            return left, right
+        solved = sp.solve(expr, y)
+    except (sp.PolynomialError, NotImplementedError, TypeError, ValueError):
+        return left, right
+    return (y, solved[0]) if len(solved) == 1 else (left, right)
+
+
 def known_functions(texts: list[str]) -> list:
     """Functions the problem or the solution states: right-hand sides of y=..., f(x)=... in x, from facts and step
     math, so a drawn curve can be matched to one of them.
@@ -67,7 +93,7 @@ def known_functions(texts: list[str]) -> list:
                 continue
             if clause.ops != ("=",):
                 continue
-            left, right = clause.operands
+            left, right = solved_for_y(*clause.operands)
             rights.append(right)
             if right.free_symbols and {s.name for s in right.free_symbols} <= {"x"}:
                 found.append(right)
