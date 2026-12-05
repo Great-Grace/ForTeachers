@@ -17,6 +17,16 @@ before the scene is checked, so the condition holds by construction:
     focus(k, i), vertex(k, i) the i-th (1 or 2) focus or vertex of the conic curve k
     centre(k)                 the centre of the conic curve k
     directrix_foot(k, P)      the foot of P on the directrix of the parabola curve k
+    on_circle(O, r, t)        the point of the circle centred O, radius r, at t degrees
+    circle_circle(O, r, Q, s, k) the k-th point where the circles (O, r) and (Q, s) meet
+    tangent_point(P, O, r, k) the k-th point where a tangent from P touches the circle (O, r)
+    shift(P, A, B)            P moved by the vector AB (the fourth vertex of a parallelogram)
+    scale(P, C, k)            P moved k times as far from C (a similar figure about centre C)
+    divide_out(A, B, m, n)    the point dividing AB externally in the ratio m:n
+    centroid(A, B, C), incenter(A, B, C), circumcenter(A, B, C), orthocenter(A, B, C)
+    curve_meet(i, j, k)       the k-th (by x) point where curves i and j meet (functions or conics)
+
+Choices numbered k go by x, then by y (1 the leftmost).
 
 A point may use points listed after it; a cycle, an unknown point, a curve that is not there or a construction that
 has no point (parallel lines) is reported, and the point is left as written so salvage can drop it.
@@ -33,7 +43,8 @@ from scene_geometry import _function
 CALL = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$")
 WORDS = {"midpoint": 2, "divide": 4, "foot": 3, "meet": 4, "polar": 3, "rotate": 3, "reflect": 3,
          "circle_line": 5, "on": (2, 3), "focus": (1, 2), "vertex": (1, 2), "centre": 1, "center": 1,
-         "directrix_foot": 2}
+         "directrix_foot": 2, "on_circle": 3, "circle_circle": 5, "tangent_point": 4, "shift": 3, "scale": 3,
+         "divide_out": 4, "centroid": 3, "incenter": 3, "circumcenter": 3, "orthocenter": 3, "curve_meet": 3}
 
 
 class ConstructionError(ValueError):
@@ -156,6 +167,42 @@ def _build(word: str, args: list[str], get, output: dict) -> tuple[sp.Expr, sp.E
             return curve.on("x", a, sign=sign)
         except ConicError as error:
             raise ConstructionError(str(error)) from error
+    if word == "on_circle":
+        (ox, oy), r, t = get(args[0]), _radius(args[1]), _number(args[2]) * sp.pi / 180
+        return ox + r * sp.cos(t), oy + r * sp.sin(t)
+    if word == "circle_circle":
+        hits = sp.Circle(sp.Point(*get(args[0])), _radius(args[1])).intersection(
+            sp.Circle(sp.Point(*get(args[2])), _radius(args[3])))
+        return _pick([h for h in hits if isinstance(h, sp.Point)], args[4], "the two circles")
+    if word == "tangent_point":
+        p, centre, r = sp.Point(*get(args[0])), sp.Point(*get(args[1])), _radius(args[2])
+        if p.distance(centre) <= r:
+            raise ConstructionError(f"{args[0]} is not outside the circle, so no tangent leaves it")
+        middle = sp.Point((p.x + centre.x) / 2, (p.y + centre.y) / 2)
+        hits = sp.Circle(centre, r).intersection(sp.Circle(middle, p.distance(centre) / 2))
+        return _pick([h for h in hits if isinstance(h, sp.Point)], args[3], "the tangents")
+    if word == "shift":
+        (px, py), (ax, ay), (bx, by) = get(args[0]), get(args[1]), get(args[2])
+        return px + bx - ax, py + by - ay
+    if word == "scale":
+        (px, py), (cx, cy), k = get(args[0]), get(args[1]), _number(args[2])
+        return cx + k * (px - cx), cy + k * (py - cy)
+    if word == "divide_out":
+        (ax, ay), (bx, by) = get(args[0]), get(args[1])
+        m, n = _number(args[2]), _number(args[3])
+        if m <= 0 or n <= 0 or m == n:
+            raise ConstructionError("an external division needs two different positive ratio terms")
+        return (m * bx - n * ax) / (m - n), (m * by - n * ay) / (m - n)
+    if word in ("centroid", "incenter", "circumcenter", "orthocenter"):
+        a, b, c = (sp.Point(*get(name)) for name in args)
+        triangle = sp.Triangle(a, b, c)
+        if not isinstance(triangle, sp.Triangle):
+            raise ConstructionError(f"{''.join(args)} is not a triangle")
+        centre = {"centroid": triangle.centroid, "incenter": triangle.incenter, "circumcenter": triangle.circumcenter,
+                  "orthocenter": triangle.orthocenter}[word]
+        return centre.x, centre.y
+    if word == "curve_meet":
+        return _pick(_curve_meets(output, args[0], args[1]), args[2], f"curves {args[0]} and {args[1]}")
     if word in ("focus", "vertex"):
         conic = _conic(output, args[0])
         index = _which(args[1]) if len(args) == 2 else 1
@@ -168,6 +215,49 @@ def _build(word: str, args: list[str], get, output: dict) -> tuple[sp.Expr, sp.E
         return _conic(output, args[0]).foot_on_directrix(get(args[1]))
     except ConicError as error:
         raise ConstructionError(str(error)) from error
+
+
+def _radius(text: str) -> sp.Expr:
+    r = _number(text)
+    if r <= 0:
+        raise ConstructionError("a circle needs a positive radius")
+    return r
+
+
+def _pick(points: list, which: str, what: str) -> tuple[sp.Expr, sp.Expr]:
+    """The k-th of the points, by x then y."""
+    ordered = sorted(((sp.nsimplify(p.x) if hasattr(p, "x") else p[0], sp.nsimplify(p.y) if hasattr(p, "y") else p[1])
+                      for p in points), key=lambda q: (float(q[0]), float(q[1])))
+    try:
+        k = int(_number(which))
+    except (TypeError, ValueError) as error:
+        raise ConstructionError(f"choose a point by number, not {which}") from error
+    if not 1 <= k <= len(ordered):
+        raise ConstructionError(f"{what} meet in {len(ordered)} points, not {k}")
+    return ordered[k - 1]
+
+
+def _curve_meets(output: dict, first: str, second: str) -> list[tuple[sp.Expr, sp.Expr]]:
+    x, y = sp.symbols("x y", real=True)
+
+    def equation(index):
+        kind, curve = _curve(output, index)
+        if kind == "conic":
+            return curve.equation().subs({sp.Symbol("x", real=True): x, sp.Symbol("y", real=True): y})
+        return y - curve.subs(sp.Symbol("x"), x)
+
+    try:
+        found = sp.solve([equation(first), equation(second)], [x, y], dict=True)
+    except (NotImplementedError, TypeError, ValueError) as error:
+        raise ConstructionError(f"cannot find where curves {first} and {second} meet exactly") from error
+    points = []
+    for hit in found:
+        px, py = hit.get(x), hit.get(y)
+        if px is None or py is None or px.free_symbols or py.free_symbols:
+            continue
+        if abs(complex(px.evalf()).imag) < 1e-9 and abs(complex(py.evalf()).imag) < 1e-9:
+            points.append((sp.re(px), sp.re(py)))
+    return points
 
 
 def with_constructions(output) -> tuple[object, list[str]]:
