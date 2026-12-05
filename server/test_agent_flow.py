@@ -168,6 +168,8 @@ class ClaudeSplitTests(unittest.TestCase):
         self.assertTrue(system.startswith("Read.\n\n"))
         self.assertEqual(json.loads(system[system.index("{"):]), {"verifier_contract": {"v": 1},
                                                                   "audience_guide": ["중1"]})
+        # the server's order, most stable first, so a semester's standards come after the contract
+        self.assertEqual(list(json.loads(system[system.index("{"):])), ["verifier_contract", "audience_guide"])
         self.assertEqual(json.loads(text), {"problem_text": "x-2=0"})
 
     def test_a_request_with_nothing_shared_or_no_json_goes_as_it_is(self):

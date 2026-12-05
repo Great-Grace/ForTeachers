@@ -78,9 +78,13 @@ class _Ticket:
             "input": self.input,
             "schema": self.spec.response_schema,
             "image": self.image[1] if self.image else None,
-            # Keys of the input JSON that every call of this stage sends unchanged (the contract, the catalogs): a
-            # worker may send them where its model caches them. The input itself is always complete.
-            "shared": list(self.spec.shared[0]) if getattr(self.spec, "shared", None) else [],
+            # Keys of the input JSON that many calls of this stage send unchanged, most stable first: the contract
+            # and the catalogs, then the standards of the problem's semester. A worker may send them where its model
+            # caches them; the input itself is always complete. The standards were left out until 2026-12-05 because
+            # they change with the semester, but in the user text they were written to the cache again on every
+            # explore call (5.9k of its 13.1k input tokens written, eight public problems): behind the
+            # instructions they are written once per semester and then read.
+            "shared": [key for group in getattr(self.spec, "shared", None) or () for key in group],
             # What the measured route would have used: a worker maps it to the nearest model it has.
             "hint": {"model": route.model, "effort": route.reasoning_effort,
                      "max_output_tokens": route.max_output_tokens},
