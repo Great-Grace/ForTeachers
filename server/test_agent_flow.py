@@ -41,7 +41,8 @@ class Scripted:
             if "repair_feedback" in request["input"]:
                 self.repairs.append(request["stage"])
             body = json.loads(self.remote(_Request(request), None).read(1 << 20))
-        return {"output": json.loads(body["output"][0]["content"][0]["text"]), "model": "scripted"}
+        return {"output": json.loads(body["output"][0]["content"][0]["text"]), "model": "scripted",
+                "usage": {"input_tokens": 100, "output_tokens": 10, "input_tokens_details": {"cached_tokens": 40}}}
 
 
 class AgentFlowTests(unittest.TestCase):
@@ -93,13 +94,26 @@ class AgentFlowTests(unittest.TestCase):
                          ("agent", True, 0, 0))
 
     def test_a_rejected_answer_comes_back_to_the_worker_as_a_repair_request(self):
+        import tempfile
         engine = Scripted(bad_narrations=1)
-        with mock.patch.object(worker, "say"):
-            self.start_worker(engine)
-            notifications, worksheet = self.generate()
-        self.assertEqual(notifications[-1]["state"], "completed", notifications)
-        self.assertEqual(worksheet["problems"][0]["solution"]["status"], "draft")
-        self.assertIn("narrate", engine.repairs)
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "usage.jsonl"
+            with mock.patch.object(worker, "say"), mock.patch.object(worker, "LOG", log):
+                self.start_worker(engine)
+                notifications, worksheet = self.generate()
+            self.assertEqual(notifications[-1]["state"], "completed", notifications)
+            self.assertEqual(worksheet["problems"][0]["solution"]["status"], "draft")
+            self.assertIn("narrate", engine.repairs)
+            # Every answered request is one usage line, and the lines add up to one problem with its repair.
+            self.assertNotIn("x-2=0", log.read_text())
+            summary = worker.summarize(worker.read_lines(log))
+        self.assertEqual(summary["total"]["calls"], len(engine.stages))
+        self.assertEqual(len(summary["problems"]), 1)
+        self.assertTrue(next(iter(summary["problems"].values()))["narrated"])
+        self.assertEqual(summary["stages"]["narrate"]["repairs"], len([s for s in engine.repairs if s == "narrate"]))
+        self.assertEqual((summary["total"]["input"], summary["total"]["cached"]),
+                         (100 * len(engine.stages), 40 * len(engine.stages)))
+        self.assertEqual(summary["stages"]["extract"]["models"], {"scripted": 1})
 
     def test_the_request_files_and_the_answer_command_make_the_same_exchange_by_hand(self):
         import contextlib
@@ -131,6 +145,13 @@ class AgentFlowTests(unittest.TestCase):
                     self.assertEqual(worker.main(["answer", laid_out["id"], laid_out["write_answer_to"]]), 0)
                 self.assertFalse(Path(laid_out["input"]).exists())  # an answered request leaves no files behind
             job.join(10)
+            # The hand exchange is measured too: each answer is a usage line, without token counts or the problem.
+            log = Path(folder) / ".forteachers" / "usage.jsonl"
+            self.assertNotIn("x-2=0", log.read_text())
+            lines = worker.read_lines(log)
+            self.assertEqual({line["backend"] for line in lines}, {"skill"})
+            self.assertTrue(all(line["input_tokens"] is None and line["input_chars"] > 0 for line in lines))
+            self.assertLessEqual({"extract", "explore", "narrate"}, {line["stage"] for line in lines})
         notifications, worksheet = results[0]
         self.assertEqual(notifications[-1]["state"], "completed", notifications)
         self.assertEqual(worksheet["problems"][0]["solution"]["finalAnswer"], "$x = 2$")
@@ -155,6 +176,70 @@ class ClaudeSplitTests(unittest.TestCase):
                         {"instructions": "Read.", "input": "not json", "shared": ["open_contract"]},
                         {"instructions": "Read.", "input": '{"open_contract": 1}', "shared": ["open_contract"]}):
             self.assertEqual(worker.Claude._split(request), ("Read.", request["input"]))
+
+
+class UsageReportTests(unittest.TestCase):
+    """`./ft report`: usage lines added up per stage and per problem."""
+
+    @staticmethod
+    def line(stage, key, *, repair=False, error=None, kept=True, tokens=(1000, 100, 600), model="claude-sonnet-5-5"):
+        return {"at": "2026-12-05T10:00:00", "stage": stage, "key": key, "repair": repair, "error": error,
+                "kept": kept, "seconds": 10.0, "model": model, "backend": "claude",
+                "input_tokens": tokens and tokens[0], "output_tokens": tokens and tokens[1],
+                "cached_tokens": tokens and tokens[2]}
+
+    def test_requests_group_into_problems_by_their_key_and_pages_stay_apart(self):
+        lines = [self.line("transcribe", "job1:page-1:transcribe:initial"),
+                 self.line("extract", "a1:b2:extract:open:initial"),
+                 self.line("explore", "a1:b2:explore:open:initial"),
+                 self.line("narrate", "a1:b2:narrate:initial", error="incomplete"),
+                 self.line("narrate", "a1:b2:narrate:repair", repair=True),
+                 self.line("extract", "c3:extract:initial", tokens=None, model=None),
+                 self.line("narrate", "c3:narrate:repair2", repair=True, kept=False)]
+        summary = worker.summarize(lines)
+        self.assertEqual(summary["problems"], {"a1:b2": {"calls": 4, "narrated": True},
+                                               "c3": {"calls": 2, "narrated": False}})
+        narrate = summary["stages"]["narrate"]
+        self.assertEqual((narrate["calls"], narrate["repairs"], narrate["failed"], narrate["refused"]), (3, 2, 1, 1))
+        extract = summary["stages"]["extract"]
+        self.assertEqual((extract["measured"], extract["input"], extract["models"]),
+                         (1, 1000, {"claude-sonnet-5-5": 1, "claude": 1}))
+        self.assertEqual(summary["total"]["calls"], 7)
+        text = worker.render(summary)
+        self.assertIn("문항 2개 (해설 단계까지 답한 문항 1개) · 쪽 읽기 1회", text)
+        self.assertIn("API가는 같은 토큰을 API 정가로 셈한 값", text)
+        self.assertIn("토큰 수를 모르는 요청 1개", text)
+        self.assertLess(text.index("transcribe"), text.index("extract"))
+
+    def test_a_line_is_priced_by_its_model_family_with_cached_and_written_input_apart(self):
+        line = {**self.line("explore", "p:explore:initial", tokens=(1_000_000, 100_000, 400_000)), "write_tokens": 100_000}
+        # 400k cached at $0.10, 100k written at $2.50, 500k fresh at $2.00, 100k out at $10.00 (Sonnet 5.5)
+        self.assertAlmostEqual(worker.price(line), 0.04 + 0.25 + 1.00 + 1.00)
+        self.assertAlmostEqual(worker.price({**line, "model": "haiku"}), 0.004 + 0.0125 + 0.05 + 0.05)
+        self.assertIsNone(worker.price({**line, "model": "replay"}))
+        self.assertIsNone(worker.price({**line, "input_tokens": None}))
+
+    def test_the_worker_prices_are_the_engine_ledger_prices(self):
+        from ledger import PRICES
+        for family, rates in worker.PRICES.items():
+            self.assertEqual({key: float(value) for key, value in PRICES[f"claude-{family}-5-5"].items()}, rates)
+
+    def test_report_reads_the_file_skips_broken_lines_and_says_when_there_is_none(self):
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "usage.jsonl"
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(worker.main(["report", str(log)]), 3)
+            self.assertIn("사용량 기록이 없어요", printed.getvalue())
+            log.write_text(json.dumps(self.line("extract", "p:extract:initial")) + "\nnot json\n{}\n")
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(worker.main(["report", str(log), "--json"]), 0)
+            self.assertEqual(json.loads(printed.getvalue())["total"]["calls"], 1)
+            self.assertIsNone(worker.log_path("off"))
 
 
 class NoAgentTests(unittest.TestCase):

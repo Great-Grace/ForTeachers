@@ -111,6 +111,7 @@
   노력 힌트만 쓰고(xhigh·max는 high로) 모델은 `--model`이 없으면 Codex 기본값이다.
 - `Replay`: `experiments/live_eval/fixtures/replay_public.jsonl`의 녹화된 답으로 답한다. 모델 없이 흐름을 확인할
   때 쓴다(`--backend replay`).
+- 사용량 기록: `run`과 `answer`는 답한 요청마다 단계, 요청 키, 수리 여부, 걸린 시간, 답한 모델, 입력 글자 수, 토큰 수를 `.forteachers/usage.jsonl`에 한 줄씩 남긴다(`--log 파일`로 바꾸고 `--log off`로 끈다). 문항 글과 답은 적지 않는다. 토큰 수는 `claude -p` 결과에서만 알 수 있고, 스킬 방식과 Codex는 호출 수·시간만 남는다. `./ft report`가 이를 단계별·문항별로 더한다(요청 키 끝의 `:단계[:open]:initial|repair…`를 떼면 문항 키다). "API가" 열은 같은 토큰을 API 정가(`worker.PRICES`, 엔진 `ledger.PRICES`와 같은 값)로 셈한 것으로, 구독 한도에서 모델끼리의 무게를 가늠하는 기준일 뿐 청구액이 아니다.
 - `next` / `answer`: 요청을 `.forteachers/requests/<id>/`에 `instructions.md`, `input.json`, `schema.json`, 이미지로
   내려놓고, 에이전트가 쓴 `answer.json`을 보낸다. 사용법은 `skills/forteachers/SKILL.md`.
 
@@ -152,7 +153,7 @@ git에서 제외된다.
 | `models/` | 처음 쓸 때 내려받는 레이아웃 모델 가중치(약 212MB) |
 | `tmp/` | 생성 중의 임시 그림 파일 |
 
-`.forteachers/requests/`(저장소 루트, git 제외)는 `./ft next`가 내려놓은 요청 파일이고 `./ft answer`가 지운다.
+`.forteachers/usage.jsonl`은 작업자의 사용량 기록이다. `.forteachers/requests/`(저장소 루트, git 제외)는 `./ft next`가 내려놓은 요청 파일이고 `./ft answer`가 지운다.
 
 ## 6. 검증
 

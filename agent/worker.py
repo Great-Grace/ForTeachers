@@ -6,6 +6,11 @@ the teacher already pays for.
     python3 agent/worker.py next [--wait 600]                             # for an agent: take one request
     python3 agent/worker.py answer <id> <answer.json>                     # for an agent: hand its answer back
     python3 agent/worker.py status
+    python3 agent/worker.py report [usage.jsonl]                          # what the requests so far used
+
+Every answered request adds one line of sizes, times and token counts (never the problem or the answer) to
+`.forteachers/usage.jsonl`; `report` adds them up per stage and per problem, which is how a worksheet's use of the
+teacher's subscription is measured.
 
 `run` drives `claude -p` or `codex exec` once per request: the stage's instructions and input go in, the JSON the
 stage's schema describes comes out. `next` and `answer` are the same exchange done by hand, for an agent that reads
@@ -21,6 +26,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -193,8 +199,10 @@ class Claude:
             raise WorkerError("incomplete", "claude gave no structured output")
         raw = final.get("usage") or {}
         cached = int(raw.get("cache_read_input_tokens") or 0)
-        usage = {"input_tokens": int(raw.get("input_tokens") or 0) + cached + int(raw.get("cache_creation_input_tokens") or 0),
-                 "output_tokens": int(raw.get("output_tokens") or 0), "input_tokens_details": {"cached_tokens": cached}}
+        written = int(raw.get("cache_creation_input_tokens") or 0)
+        usage = {"input_tokens": int(raw.get("input_tokens") or 0) + cached + written,
+                 "output_tokens": int(raw.get("output_tokens") or 0),
+                 "input_tokens_details": {"cached_tokens": cached, "cache_write_tokens": written}}
         models = list((final.get("modelUsage") or {}).keys())
         return {"output": output, "usage": usage, "model": models[0] if len(models) == 1 else self._model(hint)}
 
@@ -304,24 +312,44 @@ def say(text: str) -> None:
     print(time.strftime("%H:%M:%S"), text, flush=True)
 
 
-LOG: Path | None = None  # run --log FILE: one JSON line per request, for measuring what a worksheet costs
+LOG: Path | None = None  # where record() writes; run/answer set it from --log (default below, "off" for none)
 _log_lock = threading.Lock()
 
 
-def record(request: dict, answer: dict, seconds: float, kept: bool, image: bool) -> None:
+def log_path(value: str | None) -> Path | None:
+    if value == "off":
+        return None
+    return Path(value).expanduser() if value else ROOT / ".forteachers" / "usage.jsonl"
+
+
+def usage_line(request: dict, answer: dict, seconds: float, kept: bool, image: bool, backend: str) -> dict:
     """Sizes and times only: never the problem's text or the answer."""
+    usage = answer.get("usage") or {}
+    return {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "stage": request["stage"], "key": request.get("request_key"),
+            "repair": request["repair"] if "repair" in request else '"repair_feedback"' in request["input"],
+            "image": image, "seconds": round(seconds, 1),
+            "hint": (request.get("hint") or {}).get("model"), "effort": (request.get("hint") or {}).get("effort"),
+            "backend": backend, "model": answer.get("model"), "error": answer.get("error"), "kept": kept,
+            "input_chars": request.get("input_chars") or len(request["instructions"]) + len(request["input"]),
+            "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
+            "cached_tokens": (usage.get("input_tokens_details") or {}).get("cached_tokens"),
+            "write_tokens": (usage.get("input_tokens_details") or {}).get("cache_write_tokens")}
+
+
+def write_line(line: dict) -> None:
     if LOG is None:
         return
-    usage = answer.get("usage") or {}
-    line = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "stage": request["stage"], "key": request.get("request_key"),
-            "repair": '"repair_feedback"' in request["input"], "image": image, "seconds": round(seconds, 1),
-            "hint": (request.get("hint") or {}).get("model"), "effort": (request.get("hint") or {}).get("effort"),
-            "model": answer.get("model"), "error": answer.get("error"), "kept": kept,
-            "input_chars": len(request["instructions"]) + len(request["input"]),
-            "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
-            "cached_tokens": (usage.get("input_tokens_details") or {}).get("cached_tokens")}
-    with _log_lock, LOG.open("a") as handle:
-        handle.write(json.dumps(line, ensure_ascii=False) + "\n")
+    try:
+        with _log_lock:
+            LOG.parent.mkdir(parents=True, exist_ok=True)
+            with LOG.open("a") as handle:
+                handle.write(json.dumps(line, ensure_ascii=False) + "\n")
+    except OSError as error:  # a full disk or a read-only folder must not stop the answers
+        say(f"사용량 기록을 남기지 못했어요({error}).")
+
+
+def record(request: dict, answer: dict, seconds: float, kept: bool, image: bool, backend: str = "") -> None:
+    write_line(usage_line(request, answer, seconds, kept, image, backend))
 
 
 def _loop(index: int, engine, stop: threading.Event) -> None:
@@ -353,7 +381,7 @@ def _loop(index: int, engine, stop: threading.Event) -> None:
         except OSError as error:
             kept, note = False, f"답을 보내지 못함({error})"
         say(f"[{request['stage']}] {note} · {time.monotonic() - started:.0f}초" + ("" if kept else " · 서버가 받지 않음"))
-        record(request, answer, time.monotonic() - started, kept, image is not None)
+        record(request, answer, time.monotonic() - started, kept, image is not None, engine.name)
         if answer.get("error") == "quota":
             say("구독 사용 한도에 닿은 것 같아요. 5분 쉬었다가 다시 받아요.")
             stop.wait(300)
@@ -376,7 +404,7 @@ def stay_awake() -> subprocess.Popen | None:
 def run(args: argparse.Namespace) -> int:
     global LOG
     engine = backend(args.backend, args.model, args.timeout, args.replay)
-    LOG = Path(args.log).expanduser() if args.log else None
+    LOG = log_path(args.log)
     token()  # fail now, with the reason, when the server has not started yet
     stop = threading.Event()
     signal.signal(signal.SIGINT, lambda *_: stop.set())
@@ -416,6 +444,12 @@ def next_request(args: argparse.Namespace) -> int:
     (folder / "input.json").write_text(request["input"])
     (folder / "schema.json").write_text(json.dumps(request["schema"], ensure_ascii=False, indent=1))
     image = fetch_image(request)
+    # What the usage line needs once the answer goes back (`answer` runs in another process).
+    (folder / "request.json").write_text(json.dumps({
+        "stage": request["stage"], "request_key": request.get("request_key"), "hint": request.get("hint"),
+        "repair": '"repair_feedback"' in request["input"], "image": image is not None,
+        "input_chars": len(request["instructions"]) + len(request["input"]),
+        "claimed": time.time()}, ensure_ascii=False))
     image_path = None
     if image:
         image_path = folder / ("image" + {"image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}.get(image[1], ".png"))
@@ -432,6 +466,8 @@ def next_request(args: argparse.Namespace) -> int:
 
 
 def answer_request(args: argparse.Namespace) -> int:
+    global LOG
+    LOG = log_path(args.log)
     if args.error:
         answer = {"error": args.error, "message": args.file or ""}
     else:
@@ -444,7 +480,16 @@ def answer_request(args: argparse.Namespace) -> int:
             print("답은 JSON 객체 하나여야 해요.")
             return 2
         answer = {"output": output, "model": args.model or "agent"}
-    if not send(args.id, args.worker, answer):
+    kept = send(args.id, args.worker, answer)
+    try:
+        laid_out = json.loads((_requests_folder() / args.id / "request.json").read_text())
+    except (OSError, ValueError):
+        laid_out = None  # laid out by an older version: nothing to measure
+    if isinstance(laid_out, dict):
+        # The agent's own token counts are not known here: only the call, its size and how long it took.
+        record(laid_out, answer, time.time() - float(laid_out.get("claimed") or time.time()), kept,
+               bool(laid_out.get("image")), "skill")
+    if not kept:
         print("서버가 이 답을 받지 않았어요. 요청이 이미 끝났거나 시간이 지나 다른 곳으로 넘어갔어요. ./ft next 로 다음 요청을 받아 주세요.")
         return 4
     shutil.rmtree(_requests_folder() / args.id, ignore_errors=True)
@@ -467,6 +512,170 @@ def status(_args: argparse.Namespace) -> int:
     return 0
 
 
+# --- report: what the requests so far used ------------------------------------------------------------------------
+
+# The engine's request key is "<problem's key>:<stage>[:open]:<initial|repair|repairN>"; a page reading's problem
+# key is the page's.
+KEY_TAIL = re.compile(r":(?P<stage>[a-z]+)(?::open)?:(?:initial|repair\d*)$")
+PROBLEM_STAGES = ("extract", "crosscheck", "explore", "narrate", "illustrate", "classify")
+STAGE_ORDER = ("transcribe", *PROBLEM_STAGES, "revise")
+
+
+# API list prices in USD per million tokens, the same as the engine's ledger.PRICES (anthropic-standard-2026-10-21;
+# server/test_agent_flow.py keeps the two equal). A subscription does not bill these, and how it counts a model's
+# tokens against its limit is not published; the prices are only the nearest public weight of one model against
+# another (Haiku 5.5 is a twentieth of Sonnet 5.5).
+PRICES = {"haiku": {"input": 0.10, "cached": 0.01, "write": 0.125, "output": 0.50},
+          "sonnet": {"input": 2.00, "cached": 0.10, "write": 2.50, "output": 10.00},
+          "opus": {"input": 4.00, "cached": 0.20, "write": 5.00, "output": 20.00}}
+
+
+def price(line: dict) -> float | None:
+    """The line's tokens at API list prices in USD, or None when its model or token counts are unknown."""
+    model = str(line.get("model") or "")
+    rates = next((PRICES[family] for family in PRICES if family in model), None)
+    fed, written_out = _count(line.get("input_tokens")), _count(line.get("output_tokens"))
+    if rates is None or fed is None or written_out is None:
+        return None
+    cached = min(_count(line.get("cached_tokens")) or 0, fed)
+    writes = min(_count(line.get("write_tokens")) or 0, fed - cached)
+    return (cached * rates["cached"] + writes * rates["write"] + (fed - cached - writes) * rates["input"]
+            + written_out * rates["output"]) / 1e6
+
+
+def _count(value) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def _problem(line: dict) -> str | None:
+    key = line.get("key")
+    if not isinstance(key, str) or line.get("stage") not in PROBLEM_STAGES:
+        return None
+    match = KEY_TAIL.search(key)
+    return key[:match.start()] if match else key
+
+
+def summarize(lines: list[dict]) -> dict:
+    """Per stage and per problem totals of usage lines. Token sums cover only the lines that carry counts."""
+    stages: dict[str, dict] = {}
+    problems: dict[str, dict] = {}
+    for line in lines:
+        stage = str(line.get("stage") or "?")
+        row = stages.setdefault(stage, {"calls": 0, "repairs": 0, "failed": 0, "refused": 0, "measured": 0,
+                                        "input": 0, "cached": 0, "output": 0, "seconds": 0.0, "priced": 0,
+                                        "usd": 0.0, "models": {}})
+        row["calls"] += 1
+        row["repairs"] += bool(line.get("repair"))
+        row["failed"] += bool(line.get("error"))
+        row["refused"] += line.get("kept") is False
+        row["seconds"] += float(line.get("seconds") or 0)
+        model = str(line.get("model") or line.get("backend") or "?")
+        row["models"][model] = row["models"].get(model, 0) + 1
+        tokens = _count(line.get("input_tokens")), _count(line.get("output_tokens"))
+        if None not in tokens:
+            row["measured"] += 1
+            row["input"] += tokens[0]
+            row["output"] += tokens[1]
+            row["cached"] += min(_count(line.get("cached_tokens")) or 0, tokens[0])
+        usd = price(line)
+        if usd is not None:
+            row["priced"] += 1
+            row["usd"] += usd
+        problem = _problem(line)
+        if problem is not None:
+            entry = problems.setdefault(problem, {"calls": 0, "narrated": False})
+            entry["calls"] += 1
+            if stage == "narrate" and line.get("kept") and not line.get("error"):
+                entry["narrated"] = True
+    total = {key: sum(row[key] for row in stages.values())
+             for key in ("calls", "repairs", "failed", "refused", "measured", "input", "cached", "output", "seconds",
+                         "priced", "usd")}
+    return {"stages": stages, "problems": problems, "total": total,
+            "from": min((str(line.get("at")) for line in lines if line.get("at")), default=None),
+            "to": max((str(line.get("at")) for line in lines if line.get("at")), default=None)}
+
+
+def read_lines(path: Path) -> list[dict]:
+    lines = []
+    for text in path.read_text().splitlines():
+        try:
+            line = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(line, dict) and line.get("stage"):
+            lines.append(line)
+    return lines
+
+
+def _cell(text: str, width: int) -> str:
+    """Right-aligned in `width` terminal columns; Hangul takes two."""
+    import unicodedata
+    used = sum(2 if unicodedata.east_asian_width(char) in "WF" else 1 for char in text)
+    return " " * max(0, width - used) + text
+
+
+def _stage_row(stage: str, row: dict, all_usd: float) -> str:
+    measured = row["measured"]
+    mean_in = f"{row['input'] / measured:,.0f}" if measured else "-"
+    mean_out = f"{row['output'] / measured:,.0f}" if measured else "-"
+    cache = f"{row['cached'] / row['input']:.0%}" if row["input"] else "-"
+    usd = f"${row['usd']:.2f}" if row["priced"] else "-"
+    share = f"{row['usd'] / all_usd:.0%}" if row["priced"] and all_usd else "-"
+    models = ", ".join(f"{name}×{count}" for name, count in sorted(row["models"].items(), key=lambda kv: -kv[1]))
+    return (f"{stage:<11}{row['calls']:>5}{row['repairs']:>5}{row['failed']:>5}{mean_in:>11}{cache:>6}"
+            f"{mean_out:>11}{row['seconds'] / row['calls']:>9.1f}{usd:>9}{share:>6}  {models}")
+
+
+def render(summary: dict) -> str:
+    total, stages, problems = summary["total"], summary["stages"], summary["problems"]
+    all_usd = total["usd"]
+    narrated = sum(problem["narrated"] for problem in problems.values())
+    pages, revisions = stages.get("transcribe", {}).get("calls", 0), stages.get("revise", {}).get("calls", 0)
+    out = [
+        (f"기간 {summary['from']} ~ {summary['to']} · 요청 {total['calls']}개"
+         f" (실패 {total['failed']}, 수리 {total['repairs']}, 서버가 받지 않음 {total['refused']})"),
+        f"문항 {len(problems)}개 (해설 단계까지 답한 문항 {narrated}개) · 쪽 읽기 {pages}회 · 블록 수정 {revisions}회",
+        "",
+        "단계" + " " * 7 + "".join(_cell(name, width) for name, width in (
+            ("호출", 5), ("수리", 5), ("실패", 5), ("입력 평균", 11), ("캐시", 6), ("출력 평균", 11), ("초 평균", 9),
+            ("API가", 9), ("몫", 6))) + "  모델",
+    ]
+    order = [stage for stage in STAGE_ORDER if stage in stages] + sorted(set(stages) - set(STAGE_ORDER))
+    out += [_stage_row(stage, stages[stage], all_usd) for stage in order]
+    if problems:
+        rows = [stages[stage] for stage in PROBLEM_STAGES if stage in stages]
+        count = len(problems)
+        fed, cached, written = (sum(row[key] for row in rows) for key in ("input", "cached", "output"))
+        calls = sum(problem["calls"] for problem in problems.values()) / count
+        seconds = sum(row["seconds"] for row in rows) / count
+        tokens = (f"입력 {fed / count:,.0f}토큰(캐시 {cached / fed:.0%}) · 출력 {written / count:,.0f}토큰"
+                  if fed else "토큰 수 모름")
+        usd = sum(row["usd"] for row in rows)
+        priced = f" · API가 ${usd / count:.3f}" if any(row["priced"] for row in rows) else ""
+        out += ["", f"문항당 평균: 호출 {calls:.1f}회 · {tokens}{priced} · 응답 시간 합 {seconds:.0f}초"]
+    if total["priced"]:
+        out += ["", (f"API가는 같은 토큰을 API 정가로 셈한 값이에요(합계 ${total['usd']:.2f}). 구독은 이 돈을 받지 않고, "
+                     "한도를 모델별로 어떻게 세는지는 공개돼 있지 않아요. 모델끼리 무게를 비교하는 기준으로만 보세요.")]
+    unmeasured = total["calls"] - total["measured"]
+    if unmeasured:
+        out.append(f"토큰 수를 모르는 요청 {unmeasured}개(스킬 방식·replay·codex·실패 등)는 토큰 평균과 API가에서 빠졌어요.")
+    return "\n".join(out)
+
+
+def report(args: argparse.Namespace) -> int:
+    path = log_path(args.file)
+    if path is None or not path.is_file():
+        print(f"사용량 기록이 없어요({path}). ./ft worker 나 ./ft next·answer 로 요청에 답하면 쌓여요.")
+        return 3
+    lines = read_lines(path)
+    if not lines:
+        print(f"{path} 에 읽을 기록이 없어요.")
+        return 3
+    summary = summarize(lines)
+    print(json.dumps(summary, ensure_ascii=False, indent=1) if args.json else render(summary))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="ForTeachers 에이전트 연결")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -476,7 +685,8 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--parallel", type=int, default=2, help="동시에 답할 요청 수(기본 2)")
     runner.add_argument("--timeout", type=float, default=600, help="요청 하나의 제한 시간(초)")
     runner.add_argument("--replay", help="replay 백엔드의 녹화 파일")
-    runner.add_argument("--log", help="요청마다 단계·시간·토큰 수를 한 줄씩 적을 파일(문제 내용은 적지 않아요)")
+    runner.add_argument("--log", help="요청마다 단계·시간·토큰 수를 한 줄씩 적을 파일(기본 .forteachers/usage.jsonl, "
+                                      "끄려면 off). 문제 내용은 적지 않아요")
     runner.set_defaults(handler=run)
     taker = commands.add_parser("next", help="요청 하나를 받아 파일로 내려놓아요")
     taker.add_argument("--wait", type=float, default=600, help="요청을 기다릴 시간(초)")
@@ -489,7 +699,12 @@ def main(argv: list[str] | None = None) -> int:
                        help="답 대신 실패를 알려요")
     giver.add_argument("--model", help="답한 모델 이름(기록용)")
     giver.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"))
+    giver.add_argument("--log", help="사용량 기록 파일(기본 .forteachers/usage.jsonl, 끄려면 off)")
     giver.set_defaults(handler=answer_request)
+    reporter = commands.add_parser("report", help="지금까지 답한 요청의 단계별·문항별 사용량")
+    reporter.add_argument("file", nargs="?", help="사용량 기록 파일(기본 .forteachers/usage.jsonl)")
+    reporter.add_argument("--json", action="store_true", help="표 대신 JSON으로")
+    reporter.set_defaults(handler=report)
     commands.add_parser("status", help="서버와 CLI 상태").set_defaults(handler=status)
     args = parser.parse_args(argv)
     if args.command == "answer" and not args.error and not args.file:

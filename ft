@@ -5,6 +5,7 @@
 #   ./ft worker [...]    only the worker (options: --backend claude|codex, --model NAME, --parallel N)
 #   ./ft next            for an agent: take one request as files          (skills/forteachers/SKILL.md)
 #   ./ft answer ID FILE  for an agent: hand its answer back
+#   ./ft report          what the answered requests used, per stage and per problem (.forteachers/usage.jsonl)
 #   ./ft list | new | open | save | read | make | job | page | export | versions | restore | delete
 #                        the dashboard's work from a shell (agent/desk.py, skills/forteachers/SKILL.md)
 #   ./ft down            stop the server (your data stays in ./data)
@@ -79,6 +80,7 @@ case "$command" in
   worker) healthy || die "서버가 꺼져 있어요. 먼저 ./ft up 을 실행해 주세요."; python agent/worker.py run "$@" ;;
   next) python agent/worker.py next "$@" ;;
   answer) python agent/worker.py answer "$@" ;;
+  report) python agent/worker.py report "$@" ;;
   list|new|open|save|read|make|job|page|export|versions|restore|delete) python agent/desk.py "$command" "$@" ;;
   down) need_docker; docker compose down ;;
   logs) need_docker; docker compose logs -f --tail=100 ;;
@@ -100,6 +102,6 @@ case "$command" in
     command -v python3 >/dev/null 2>&1 && say "python3: $(python3 --version 2>&1)" || { say "python3: 없음"; ok=1; }
     exit $ok
     ;;
-  help|-h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *) die "모르는 명령이에요: $command (./ft help)" ;;
 esac
