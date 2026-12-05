@@ -9,12 +9,15 @@ lengths hold. A scene that fails any check is sent back with the reasons, and is
 
 from __future__ import annotations
 
+import re
+
 from contracts import ContractError
 from contracts import rejected as _rejected
 from scene_checks import (
     _element_issues,
     _fact_issues,
     _radius_issues,
+    _stated_length_issues,
     _value_display_issues,
 )
 from scene_construct import with_constructions
@@ -36,6 +39,28 @@ from scene_steps import (
     _stage_text,
 )
 from scene_ties import _spoken_by_steps
+
+
+def _without_bare_origin(output: dict, told: list[str]) -> tuple[dict, list[str]]:
+    """A graph's point O at the origin that nothing joins and no step names is left out: the renderer names the origin
+    itself, and the untied O cost two repairs in live run G (2026-12-05)."""
+    if not output.get("axes"):
+        return output, []
+    used = {name for s in output.get("segments") or [] if isinstance(s, dict) for name in (s.get("from"), s.get("to"))}
+    used |= {name for poly in output.get("polygons") or [] if isinstance(poly, dict) for name in poly.get("vertices") or []}
+    used |= {c.get("center") for c in output.get("circles") or [] if isinstance(c, dict)}
+    used |= {name for m in output.get("marks") or [] if isinstance(m, dict) for name in (m.get("vertex"), m.get("from"), m.get("to"))}
+    used |= {name for a in output.get("aux") or [] if isinstance(a, dict) for name in a.get("args") or []}
+    named = any(re.search(r"(?<![A-Za-z])O(?![A-Za-z'0-9])", str(text or "")) for text in told)
+
+    def bare(point) -> bool:
+        return (isinstance(point, dict) and point.get("name") == "O" and not point.get("aux")
+                and str(point.get("x")).strip() == "0" and str(point.get("y")).strip() == "0")
+
+    if named or "O" in used or not any(bare(point) for point in output.get("points") or []):
+        return output, []
+    return ({**output, "points": [point for point in output["points"] if not bare(point)]},
+            ["left out the origin O the renderer already names"])
 
 
 def _noted(scene: dict, *notes: str) -> dict:
@@ -213,6 +238,7 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
         return None
     max_frames = stage_cap(frame, max_frames)
     output, construction_issues = with_constructions(output)
+    output, origin_fixes = _without_bare_origin(output, [*(steps or []), given])
     output, conic_indexes, conic_issues, conic_fixes = _placed_on_conics(output, conics, given, steps)
     output, fixes = _auto_fix(output, max_frames)
     notes: list[str] = []
@@ -226,8 +252,9 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
     if steps is not None and not drop_untied:
         issues.extend(_step_issues(output, aux[:MAX_AUX], steps, given, step_ids, step_math))
     issues.extend(_fact_issues(facts, points))
+    issues.extend(_stated_length_issues(given, points))
     if not points and not curves:
         issues.append("a drawing needs points or a curve")
     if issues:
         raise _rejected("Scene does not match its own coordinates", issues)
-    return _with_notes(output, notes, [*conic_fixes, *fixes])
+    return _with_notes(output, notes, [*origin_fixes, *conic_fixes, *fixes])

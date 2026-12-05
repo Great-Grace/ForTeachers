@@ -1245,5 +1245,44 @@
   "text": "삼각형 ABC에서 AB = 4, AC = 2, ∠BAC = 60°이다. 점 C에서 선분 AB에 내린 수선의 발을 H라 할 때, 선분 CH의 길이를 구하시오.",
   "oracle": "sqrt(3)",
   "audience_basis": "[9수03-16] 삼각비"
+ },
+ {
+  "level": "M",
+  "type": "공통수학2",
+  "kind": "value",
+  "audience": "common2",
+  "audience_confidence": "high",
+  "id": "fig-circle-tangent",
+  "unit": "원과 직선",
+  "text": "원 x² + y² = 25 위의 점 P(3, 4)에서의 접선이 x축과 만나는 점을 Q라 할 때, 선분 PQ의 길이를 구하시오.",
+  "oracle": "20/3",
+  "audience_basis": "[10공수2-01-05] 원과 직선의 위치 관계",
+  "subject": "공통수학2"
+ },
+ {
+  "level": "M",
+  "subject": "중학",
+  "kind": "value",
+  "type": "중학",
+  "audience": "m3s2",
+  "audience_confidence": "high",
+  "id": "fig-chord",
+  "unit": "현의 성질",
+  "text": "반지름의 길이가 5인 원 O의 중심에서 현 AB까지의 거리가 3일 때, 현 AB의 길이를 구하시오.",
+  "oracle": "8",
+  "audience_basis": "[9수03-18] 현의 성질"
+ },
+ {
+  "level": "M",
+  "subject": "기하",
+  "kind": "value",
+  "type": "기하",
+  "audience": "geometry",
+  "audience_confidence": "high",
+  "unit": "포물선",
+  "audience_basis": "[12기하01-01] 포물선",
+  "id": "fig-parabola2",
+  "text": "포물선 x² = 4y의 초점을 F라 하자. 포물선 위의 점 P(4, 4)에 대하여 선분 PF의 길이를 구하시오.",
+  "oracle": "5"
  }
 ]

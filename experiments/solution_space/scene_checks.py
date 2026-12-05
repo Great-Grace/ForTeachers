@@ -298,6 +298,30 @@ def _fact_issues(facts: list[str] | None, points: dict[str, Point]) -> list[str]
     return issues
 
 
+# A length the problem's own text states between two named points: AB = 4, PF = 10, PF' = 2\sqrt{3}. Only "=" with a
+# plain number counts (a ratio AB : BC or an inequality PF' > PF is not a length).
+STATED_LENGTH = re.compile(r"(?<![A-Za-z\\{])([A-Z]'?)([A-Z]'?)\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\\sqrt\{[0-9]+\})?|\\sqrt\{[0-9]+\})"
+                           r"(?![0-9.]|\s*[a-zA-Z(^\\])")
+
+
+def _stated_length_issues(given: str, points: dict[str, Point]) -> list[str]:
+    """The lengths the problem states between two points hold for the scene's points, whether or not the drawing
+    prints them: an ellipse drawn with PF = 3 put P nearer the focus it named F' (live run G, 2026-12-05)."""
+    issues = []
+    for a, b, value in STATED_LENGTH.findall(given or ""):
+        if a == b or a not in points or b not in points:
+            continue
+        try:
+            wanted = _latex_length(value)
+        except ValueError:
+            continue
+        found = math.dist(points[a], points[b])
+        if not _close(found, wanted):
+            issues.append(f"the problem states {a}{b}={value} but your points are {found:.6g} apart; place {a} and "
+                          f"{b} (or name them) so it holds")
+    return issues
+
+
 def _segment_carries(output: dict, points: dict, shown: set, k: int, value: float) -> tuple[str, bool]:
     """The first stage-k segment as long as the value (\"\" for none), and whether one of them prints it."""
     element, displayed = "", False

@@ -180,6 +180,21 @@ class ClaudeSplitTests(unittest.TestCase):
             self.assertEqual(worker.Claude._split(request), ("Read.", request["input"]))
 
 
+    def test_a_repair_keeps_the_first_calls_system_prompt_and_reads_its_sentence_with_the_input(self):
+        from stage_execution import REPAIR_TASK
+        self.assertEqual(worker.Claude.REPAIR_TASK, REPAIR_TASK)
+        context = {"problem_text": "x-2=0", "verifier_contract": {"v": 1}}
+        first = {"instructions": "Read. Strings stay strings.", "shared": ["verifier_contract"],
+                 "input": json.dumps(context)}
+        repair = {**first, "instructions": "Read." + REPAIR_TASK + " Strings stay strings.",
+                  "input": json.dumps({**context, "repair_feedback": {"issues": ["x"]}})}
+        (system, _), (again, text) = worker.Claude._split(first), worker.Claude._split(repair)
+        self.assertEqual(again, system)  # the cache the first call wrote is read
+        self.assertTrue(text.startswith(REPAIR_TASK.strip() + "\n\n"))
+        self.assertEqual(json.loads(text[text.index("{"):]), {"problem_text": "x-2=0", "repair_feedback": {"issues": ["x"]}})
+        bare = worker.Claude._split({"instructions": "Read." + REPAIR_TASK, "input": "{}"})
+        self.assertEqual(bare, ("Read.", REPAIR_TASK.strip() + "\n\n{}"))
+
 class UsageReportTests(unittest.TestCase):
     """`./ft report`: usage lines added up per stage and per problem."""
 
