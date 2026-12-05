@@ -360,7 +360,18 @@ class _Placer:
             return False
         if self._ink_near(box, INK_GAP_MM, skip={f"curve:{index}"}):
             return False
-        return not self._ink_near(box, OWN_GAP_MM, only=f"curve:{index}")  # beside the curve, never across it
+        if self._ink_near(box, OWN_GAP_MM, only=f"curve:{index}"):
+            return False  # beside the curve, never across it
+        return self._nearest_is_own(box, f"curve:{index}")
+
+    def _nearest_is_own(self, box: tuple[float, float, float, float], own: str) -> bool:
+        """Whether the label's own stroke is nearer to it than every other stroke. Far from its curve a label read
+        as another line's: y=e^x was printed under the x-axis and y=1 between the line y=1 and the curve
+        (2026-12-05)."""
+        def gap(stroke) -> float:
+            return min((_point_box_gap(x, y, box) for x, y in stroke.points), default=math.inf)
+        mine = min((gap(stroke) for stroke in self.strokes if stroke.owner == own), default=math.inf)
+        return all(gap(stroke) > mine for stroke in self.strokes if stroke.owner != own)
 
     def curve(self, index: int, visible: list[tuple[float, float]], text: str):
         """A curve label along the curve, away from named points and other labels (never at its last sample)."""
@@ -456,15 +467,16 @@ def _leader_samples(anchor: tuple[float, float], box: tuple[float, float, float,
 
 def _name_spots(at: tuple[float, float], direction: tuple[float, float],
                 size: tuple[float, float]) -> list[tuple[float, float, tuple[float, float]]]:
-    """Where a point name is tried around its dot: eight directions at four distances, the one away from the
-    figure's centre first, then the nearer."""
+    """Where a point name is tried around its dot: eight directions at four distances, nearest first and at one
+    distance the direction away from the figure's centre first. Direction first sent a long name such as A(-2, 0)
+    to the far ring on the outward side, where it read as another point's (2026-12-05)."""
     spots = []
     for gap in (2.8, 4.2, 5.8, 7.4):
         for t in range(8):
             ux, uy = math.cos(t * math.pi / 4), math.sin(t * math.pi / 4)
             reach = gap + abs(ux) * size[0] / 2 + abs(uy) * size[1] / 2
             spots.append((-(ux * direction[0] + uy * direction[1]), gap, (at[0] + ux * reach, at[1] + uy * reach)))
-    spots.sort(key=lambda spot: (spot[0], spot[1]))
+    spots.sort(key=lambda spot: (spot[1], spot[0]))
     return spots
 
 

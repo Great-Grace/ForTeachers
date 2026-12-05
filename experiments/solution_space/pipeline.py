@@ -57,6 +57,7 @@ from generation_steps import (
     release_state,
 )
 from graph_choices import GRAPH_CHOICE_TASK, read_graph_choice, resolve_graph_choice
+from graph_scene import graph_scene
 from ingestion import IngestionError, ingest
 from method_levels import (
     CLASSIFY_SCHEMA,
@@ -148,6 +149,17 @@ def _scene_context(selected, facts, problem_text: str, steps: list[str], *, with
     if with_figure:
         context["figure"] = "The attached image is the problem's figure; keep its layout and point names."
     return context
+
+
+def _graph_scene(selected, facts, problem_text: str, *, has_image: bool) -> dict | None:
+    """The drawing put together without a model, for a problem about the functions it states (graph_scene)."""
+    texts = []
+    for fact in facts.facts:
+        value = fact.value if isinstance(fact.value, str) else ""
+        if value and "=" not in value and ("function" in str(fact.key) or "함수" in str(fact.key)):
+            value = f"y={value}"  # extraction often keeps only the right-hand side of a function
+        texts.append(value)
+    return graph_scene(texts, [step.math or "" for step in selected.steps], problem_text, has_image=has_image)
 
 
 def _note_scene(provenance: dict, scene: dict | None) -> None:
@@ -504,15 +516,26 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
     def _illustrate(self, request, run_id, runtime, selected, facts, problem_text, steps, result) -> dict | None:
         """One explanation drawing (F8), checked against its own coordinates; the explanation stands without it, so
         a drawing that still fails after one repair, or no room left in the run's calls, only leaves it out."""
-        if runtime["calls"] >= getattr(self, "call_limit", 10) - 1:
-            result.provenance["illustration"] = "skipped_call_limit"
-            return None
         direction = request.direction if isinstance(request.direction, dict) else {}
         # The form sets the stage cap (scene.STAGE_CAPS: a lesson walks through five, the standard page two)
         check, salvage = _scene_checks(
             selected, facts, problem_text, steps, frame=direction.get("frame", "standard"),
             max_frames=2 if result.provenance.get("profile", {}).get("explain_depth") == "short" else 5)
         image = direction.get("figure_image")
+        # A graph of the problem's own functions needs no model: drawn from them when it passes the same checks
+        graph = _graph_scene(selected, facts, problem_text, has_image=bool(image))
+        if graph is not None:
+            try:
+                scene = check(graph)
+            except ContractError:
+                scene = None
+            if scene:
+                result.provenance["illustration_source"] = "graph"
+                _note_scene(result.provenance, scene)
+                return scene
+        if runtime["calls"] >= getattr(self, "call_limit", 10) - 1:
+            result.provenance["illustration"] = "skipped_call_limit"
+            return None
         context = _scene_context(selected, facts, problem_text, steps, with_figure=bool(image))
         attempts = 2
         try:
