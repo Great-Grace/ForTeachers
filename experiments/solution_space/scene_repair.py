@@ -129,11 +129,13 @@ def _fold_recoloured_frames(fixed: dict, notes: list[str]) -> dict:
 
 
 def _fold_to_cap(fixed: dict, max_frames: int, notes: list[str]) -> dict:
-    """More frames than the explanation's form shows: fold the stage that adds least, the later one on a tie."""
+    """More frames than the explanation's form shows: fold the stage that adds least, the later one on a tie. Stage 1
+    folds into the problem's own figure only when no other stage is left, since its auxiliary lines would then sit
+    in stage 0 and be sent back (live run I, 2026-12-06)."""
     while len(fixed.get("stages") or []) > max_frames:
         stages = fixed["stages"]
         scores = {k: sum(1 for kind in DRAWABLES for item in fixed.get(kind) or [] if _stage(item) == k)
-                  for k in range(1, len(stages))}
+                  for k in range(2 if len(stages) > 2 else 1, len(stages))}
         folding = min(scores, key=lambda k: (scores[k], -k))
         fixed = _merge_stage(fixed, folding)
         notes.append(f"merged stage {folding} into stage {folding - 1} (at most {max_frames} frames)")
@@ -144,14 +146,50 @@ def _auto_fix(output: dict, max_frames: int) -> tuple[dict, list[str]]:
     """The rejections a model cannot act on: captions, a radius written as a point name, too many frames, a shading-only
     stage. Fix them here and record a note, so no generation attempt is spent on them."""
     notes: list[str] = []
-    fixed = _fix_captions(output, notes)
+    fixed = _given_stage_entry(output, notes)
+    fixed = _fix_captions(fixed, notes)
     fixed = _fix_equation_lengths(fixed, notes)
+    fixed = _captioned_segments(fixed, notes)
     fixed = _fix_named_radii(fixed, notes)
     fixed = _move_given_aux(fixed, notes)
     fixed = _fold_decorative_stages(fixed, notes)
     fixed = _fold_recoloured_frames(fixed, notes)
     fixed = _fold_to_cap(fixed, max_frames, notes)
     return fixed, notes
+
+
+def _given_stage_entry(output: dict, notes: list[str]) -> dict:
+    """Stages listed from step 1 while the elements count stage 0 as the problem's figure: the list lacks the entry
+    of stage 0. Live run I (2026-12-06) listed s1..s3 for elements staged 0..3 and spent a figure call on it."""
+    stages = output.get("stages") or []
+    if not stages or not isinstance(stages[0], dict) or not stages[0].get("stepId"):
+        return output
+    used = {_stage(item) for kind in DRAWABLES for item in output.get(kind) or []}
+    if 0 not in used or max(used) != len(stages):
+        return output
+    notes.append("added the entry of stage 0, the figure as the problem gives it")
+    return {**output, "stages": [{"caption": "문제의 그림", "stepId": ""}, *stages]}
+
+
+CAPTIONED_SEGMENT = re.compile(r"선분\s*([A-Z]'?)([A-Z]'?)")
+
+
+def _captioned_segments(output: dict, notes: list[str]) -> dict:
+    """A segment the caption names between two drawn points is drawn: live run I (2026-12-06) captioned a figure
+    "삼각형의 무게중심과 선분 AG" and drew only the point G. It appears with the later of its two ends."""
+    points = {p.get("name"): _stage(p) for p in output.get("points") or [] if isinstance(p, dict)}
+    drawn = {frozenset((s.get("from"), s.get("to"))) for s in output.get("segments") or [] if isinstance(s, dict)}
+    captions = [output.get("caption") or "", *[(st or {}).get("caption") or "" for st in output.get("stages") or []
+                                               if isinstance(st, dict)]]
+    added = []
+    for a, b in (pair for caption in captions if isinstance(caption, str) for pair in CAPTIONED_SEGMENT.findall(caption)):
+        if a in points and b in points and a != b and frozenset((a, b)) not in drawn:
+            drawn.add(frozenset((a, b)))
+            added.append({"from": a, "to": b, "aux": False, "length": "", "stage": max(points[a], points[b])})
+    if not added:
+        return output
+    notes.append("drew the segment the caption names: " + ", ".join(s["from"] + s["to"] for s in added))
+    return {**output, "segments": [*(output.get("segments") or []), *added]}
 
 
 # A printed length or angle written as an equation (x=10, b=12): the value is its right side (live run H, 2026-12-06)

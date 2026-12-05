@@ -1284,5 +1284,83 @@
   "id": "fig-parabola2",
   "text": "포물선 x² = 4y의 초점을 F라 하자. 포물선 위의 점 P(4, 4)에 대하여 선분 PF의 길이를 구하시오.",
   "oracle": "5"
+ },
+ {
+  "id": "fig-tangent-ext",
+  "level": "M",
+  "subject": "공통수학2",
+  "type": "공통수학2",
+  "kind": "value",
+  "audience": "common2",
+  "unit": "원과 직선",
+  "text": "원 x² + y² = 5 밖의 점 P(5, 0)에서 원에 그은 두 접선의 접점을 각각 A, B라 할 때, 선분 PA의 길이를 구하시오.",
+  "oracle": "2*sqrt(5)",
+  "audience_basis": "[10공수2-01-05] 원과 직선의 위치 관계",
+  "audience_confidence": "high"
+ },
+ {
+  "id": "fig-incenter",
+  "level": "M",
+  "subject": "중학",
+  "type": "중학",
+  "kind": "value",
+  "audience": "m2s2",
+  "unit": "삼각형의 내심",
+  "text": "세 변의 길이가 6, 8, 10인 직각삼각형 ABC의 내심을 I라 할 때, 내접원의 반지름의 길이를 구하시오.",
+  "oracle": "2",
+  "audience_basis": "[9수03-10] 삼각형의 외심과 내심",
+  "audience_confidence": "high"
+ },
+ {
+  "id": "fig-centroid",
+  "level": "M",
+  "subject": "공통수학2",
+  "type": "공통수학2",
+  "kind": "value",
+  "audience": "common2",
+  "unit": "무게중심",
+  "text": "세 점 A(0, 0), B(6, 0), C(3, 9)를 꼭짓점으로 하는 삼각형 ABC의 무게중심을 G라 할 때, 선분 AG의 길이를 구하시오.",
+  "oracle": "3*sqrt(2)",
+  "audience_basis": "[10공수2-01-01] 선분의 내분",
+  "audience_confidence": "high"
+ },
+ {
+  "id": "fig-parallelogram",
+  "level": "M",
+  "subject": "공통수학2",
+  "type": "공통수학2",
+  "kind": "point",
+  "audience": "common2",
+  "unit": "평행사변형",
+  "text": "평행사변형 ABCD의 세 꼭짓점이 A(1, 1), B(5, 2), C(6, 5)일 때, 꼭짓점 D의 좌표를 구하시오.",
+  "oracle": "[2, 4]",
+  "audience_basis": "[10공수2-01-01] 선분의 내분",
+  "audience_confidence": "high"
+ },
+ {
+  "id": "fig-two-circles",
+  "level": "M",
+  "subject": "공통수학2",
+  "type": "공통수학2",
+  "kind": "value",
+  "audience": "common2",
+  "unit": "원의 방정식",
+  "text": "두 원 x² + y² = 25와 (x - 6)² + y² = 25의 두 교점을 P, Q라 할 때, 선분 PQ의 길이를 구하시오.",
+  "oracle": "8",
+  "audience_basis": "[10공수2-01-04] 원의 방정식",
+  "audience_confidence": "high"
+ },
+ {
+  "id": "fig-ellipse-line",
+  "level": "M",
+  "subject": "기하",
+  "type": "기하",
+  "kind": "value",
+  "audience": "geometry",
+  "unit": "타원",
+  "text": "타원 x²/4 + y² = 1과 직선 y = x가 만나는 두 점을 A, B라 할 때, 선분 AB의 길이를 구하시오.",
+  "oracle": "4*sqrt(10)/5",
+  "audience_basis": "[12기하01-02] 타원",
+  "audience_confidence": "high"
  }
 ]

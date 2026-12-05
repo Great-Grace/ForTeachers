@@ -82,6 +82,8 @@ def _starts_with_digit(expr: Any) -> bool:
         b, e = expr.args
         if e == -1 or (isinstance(e, (sp.Integer, int)) and e < 0):
             return True
+        if e == sp.Rational(1, 2):  # drawn as a radical sign: 2√5, never 2 · √5 (live run I, 2026-12-06)
+            return False
         return False if _needs_brackets_in_pow(b) else _starts_with_digit(b)
     return False
 
