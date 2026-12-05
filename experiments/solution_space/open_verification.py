@@ -345,6 +345,13 @@ def _assigns_value(math: str) -> bool:
     def letters(expr):
         return {str(symbol) for symbol in getattr(expr, "free_symbols", {1})} - {"pi", "e"}
 
+    # AB = 2*AM = 2*4 = 8, PF' = 10 - PF = 10 - 3 = 7: a length worked out from other lengths found or given
+    # before. Only point names (capitals, primed or not) may stand in the middle; the numbers still have to agree.
+    # Both were refused as false identities and cost an explore repair each (live run I, 2026-12-06).
+    named = [n for n in numbers if letters(n)]
+    if named and numbers[:len(named)] == named and len(numbers) > len(named) and all(
+            re.fullmatch(r"(?:[A-Z]'*){1,2}", name) for expr in (left, *named) for name in letters(expr)):
+        numbers = numbers[len(named):]
     if not letters(left) or not numbers or any(letters(n) for n in numbers):
         return False
     if len(numbers) == 1:

@@ -159,6 +159,13 @@ class MathVerificationTests(unittest.TestCase):
         source = facts("sphere_volume", radius=-3)
         self.assert_rejected(source, path(source, "-36*pi", "sphere_volume"))
 
+    def test_parameters_a_check_does_not_read_are_ignored_and_a_wrong_answer_parameter_still_fails(self):
+        # live run I (2026-12-06): {"math": "right_angle"} on a premise check refused a correct path
+        source = facts("pythagorean", a=3, b=4, right_angle=True)
+        self.assert_verified(source, path(source, "5", "pythagorean", ("premise", "right_angle", {"math": "right_angle"}),
+                                          ("value", "sqrt(3^2+4^2)=5", {"math": "3^2+4^2=25"})))
+        self.assert_rejected(source, path(source, "5", "pythagorean", ("answer", "5", {"answer": "6"})))
+
     def test_unrelated_or_invented_check_sources_fail(self):
         source = facts("linear_equation", expression="2*x-8", relation="=", unrelated="42")
         candidate = path(source, ["4"], "equation")
