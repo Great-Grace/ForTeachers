@@ -167,6 +167,8 @@ class TestTypstMath(unittest.TestCase):
         self.assertNotIn("dot", to_typst("2x") or "")
         self.assertEqual(to_typst("3(x+1)"), "3 lr((x+1))")
         self.assertNotIn("dot", to_typst("3(x+1)") or "")
+        # a number before a radical sign: 2√5 (a length label printed 2 · √5, live run I 2026-12-06)
+        self.assertEqual(to_typst("2*sqrt(5)"), "2 sqrt(5)")
         self.assertEqual(to_typst("x/2"), "frac(x, 2)")
 
     def test_vectors_and_dot_products_keep_their_notation(self) -> None:

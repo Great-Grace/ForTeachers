@@ -160,5 +160,38 @@ class LiveRunHTests(unittest.TestCase):
         checked = check_scene(output, steps=["BC = 10"], given="직각삼각형 ABC에서 AB = 6, AC = 8")
         self.assertEqual(checked["segments"][0]["length"], "10")
 
+class LiveRunITests(unittest.TestCase):
+    """What live run I (2026-12-06) sent back."""
+
+    def test_stages_listed_from_the_first_step_get_the_entry_of_the_given_figure(self):
+        staged = lambda item, k: {**item, "stage": k}
+        output = scene([staged(point("A", "1", "1"), 0), staged(point("B", "5", "2"), 0),
+                        staged(point("C", "6", "5"), 0), staged(point("D", "shift(A, B, C)"), 2)],
+                       segments=[staged({"from": "A", "to": "B", "aux": False, "length": ""}, 0),
+                                 staged({"from": "B", "to": "C", "aux": False, "length": ""}, 0),
+                                 staged({"from": "A", "to": "C", "aux": True, "length": ""}, 1),
+                                 staged({"from": "B", "to": "D", "aux": True, "length": ""}, 2),
+                                 staged({"from": "A", "to": "D", "aux": False, "length": ""}, 3),
+                                 staged({"from": "C", "to": "D", "aux": False, "length": ""}, 3)],
+                       stages=[{"caption": "대각선 AC", "stepId": "s1"}, {"caption": "대각선 BD", "stepId": "s2"},
+                               {"caption": "꼭짓점 D 완성", "stepId": "s3"}], axes=True)
+        checked = check_scene(output, steps=["대각선 AC", "대각선 BD", "꼭짓점 D"], step_ids=["s1", "s2", "s3"],
+                              given="평행사변형 ABCD에서 A(1, 1), B(5, 2), C(6, 5)", max_frames=5)
+        # three frames at most: s3 folds into s2, never s1 into the given figure (its diagonal is auxiliary)
+        self.assertEqual([s["stepId"] for s in checked["stages"]], ["", "s1", "s2"])
+        self.assertTrue(any("stage 0" in note for note in checked["auto_fixed"]), checked["auto_fixed"])
+        self.assertEqual(next(p for p in checked["points"] if p["name"] == "D")["x"], "2")
+
+    def test_a_segment_the_caption_names_is_drawn(self):
+        output = scene([{**point("A", "0", "0"), "stage": 0}, {**point("B", "6", "0"), "stage": 0},
+                        {**point("C", "3", "9"), "stage": 0}, {**point("G", "centroid(A, B, C)"), "stage": 1}],
+                       polygons=[{"vertices": ["A", "B", "C"], "shade": False, "stage": 0}],
+                       stages=[{"caption": "삼각형 ABC", "stepId": ""}, {"caption": "무게중심 G", "stepId": "s1"}],
+                       caption="삼각형의 무게중심과 선분 AG", axes=True)
+        checked = check_scene(output, steps=["무게중심 G(3, 3)", "AG = 3*sqrt(2)"], step_ids=["s1", "s2"],
+                              given="세 점 A(0, 0), B(6, 0), C(3, 9)을 꼭짓점으로 하는 삼각형 ABC의 무게중심 G에 대하여 선분 AG의 길이")
+        self.assertIn(("A", "G", 1), [(s["from"], s["to"], s.get("stage")) for s in checked["segments"]])
+
+
 if __name__ == "__main__":
     unittest.main()
