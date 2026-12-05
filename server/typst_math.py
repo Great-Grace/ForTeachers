@@ -1,6 +1,7 @@
 """Convert open math formula string to Typst math markup."""
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import sympy as sp
@@ -217,6 +218,9 @@ def _render_func(expr: sp.Function) -> str:
         return f"e^({args_str})"
     if cls_name in ("sin", "cos", "tan", "ln", "log"):
         return f"{cls_name}({args_str})"
+    primed = re.fullmatch(r"([A-Za-z])_prime(\d)", cls_name)
+    if primed:  # f'(x), g''(x): the grammar's derivative names
+        return f"{primed.group(1)}{chr(39) * int(primed.group(2))}({args_str})"
     return f'op("{_escape_str(cls_name)}")({args_str})'
 
 
@@ -236,8 +240,10 @@ def _expr_to_typst(expr: Any) -> str:
     if isinstance(expr, sp.Symbol):
         if expr.name in _GREEK:
             return _GREEK[expr.name]
-        if len(expr.name) == 1:
-            return expr.name
+        if len(expr.name) == 1 or re.fullmatch(r"[A-Za-z]'+", expr.name):
+            return expr.name  # F' is a primed letter in Typst math too
+        if re.fullmatch(r"(?:[A-Z]'*){2}", expr.name):  # PF', A'B': one segment name, its letters spaced for Typst
+            return " ".join(re.findall(r"[A-Z]'*", expr.name))
         return f'"{_escape_str(expr.name)}"'
     if isinstance(expr, sp.Integer):
         return str(expr)

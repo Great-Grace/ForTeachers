@@ -68,6 +68,13 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(to_latex("sqrt((3-0)^2)"), r"\sqrt{\left(3 - 0\right)^{2}}")
 
 
+class PrimedNameTests(unittest.TestCase):
+    def test_a_primed_point_is_a_name_and_a_primed_function_is_a_derivative(self):
+        self.assertEqual(to_latex("PF'=10-PF"), "PF' = 10 - P F")
+        self.assertEqual(to_latex("F'=1"), "F' = 1")
+        self.assertEqual(str(parse_statement("f'(x)=2*x").clauses[0].operands[0]), "f_prime1(x)")
+
+
 class DisplayExponentTests(unittest.TestCase):
     def test_a_display_node_inside_an_exponent_does_not_break_the_parse(self):
         """x^(1/ln(2)) once ended in RecursionError inside the exponent size check and lost a verified draft."""
@@ -269,6 +276,16 @@ class OpenPathTests(unittest.TestCase):
         # a slip inside the chain still fails
         _, level = verify_open_path(facts("r=3"), path([("AB^2=2^2+3^2=14", "identity")], "14"), "14")
         self.assertEqual(level, "contradiction")
+
+    def test_a_length_worked_out_from_other_lengths_labelled_identity_is_unsupported(self):
+        # live run I (2026-12-06): both cost an explore repair as false identities, the second also as a primed name
+        for math in ("AB=2*AM=2*4=8", "PF'=10-PF=10-3=7", "AB=2*AM=8"):
+            reports, level = verify_open_path(facts("r=3"), path([(math, "identity")], "8"), "8")
+            self.assertEqual([(r.kind, r.status) for r in reports if r.target == "s0"], [("identity", "unsupported")], math)
+        # the numbers are still compared, and letters other than point names are still algebra
+        for math in ("AB=2*AM=2*4=9", "x=2*y=2*3=6"):
+            _, level = verify_open_path(facts("r=3"), path([(math, "identity")], "9"), "9")
+            self.assertEqual(level, "contradiction", math)
 
 
     def test_a_timed_out_check_is_unsupported_for_every_owner_shape(self):

@@ -20,7 +20,7 @@ from typing import Any
 MAX_CHARS, MAX_TOKENS, MAX_DEPTH, MAX_DIGITS = 800, 400, 40, 30
 _TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?)|([A-Za-z]'+(?=\s*\())"
                     r"|([A-Za-z]_(?:\{[A-Za-z0-9+\-]{1,8}\}|\d+|[A-Za-z])(?![A-Za-z0-9_]))"
-                    r"|([A-Za-z][A-Za-z0-9_]*)|(<=|>=|!=|~=|[-+*/^(),=<>!|{}\[\]:·]))")
+                    r"|([A-Z]'+[A-Z]'*(?![A-Za-z0-9_(]))|([A-Za-z][A-Za-z0-9_]*'*)|(<=|>=|!=|~=|[-+*/^(),=<>!|{}\[\]:·]))")
 _SUBSCRIPT = re.compile(r"[A-Za-z]_(?:\{[A-Za-z0-9+\-]{1,8}\}|\d+|[A-Za-z])")
 _PRIME = re.compile(r"[A-Za-z]'+")
 _UNICODE = {"≤": "<=", "≥": ">=", "≠": "!=", "≈": "~=", "×": "*", "÷": "/", "−": "-", "π": "pi",
@@ -483,7 +483,7 @@ class _Parser:
             finally:
                 self.in_bar = False
             return sp.Abs(value)
-        if _PRIME.fullmatch(token):
+        if _PRIME.fullmatch(token) and self.peek() == "(":
             build = _prime_function(sp, token)
             self.take("(")
             args = [self.sum()]
@@ -531,7 +531,11 @@ class _Parser:
                 with sp.evaluate(True):  # these nodes stay unevaluated anyway; avoids a stray Mul(1, f)
                     return build(*args)
             return build(*args)
-        if re.fullmatch(r"[A-Za-z]", token) or token in GREEK or _SUBSCRIPT.fullmatch(token):
+        if re.fullmatch(r"[A-Za-z]|[A-Z]'+", token) or token in GREEK or _SUBSCRIPT.fullmatch(token):
+            return sp.Symbol(token)  # F' is a point of its own (the other focus); x' alone stays outside the grammar
+        if re.fullmatch(r"[A-Z]'*[A-Z]'*", token) and "'" in token:
+            # PF', A'B': a segment to a primed point is one name, its length, and prints as written (live run I,
+            # 2026-12-06). Read as a product it printed as \overline{FF}'.
             return sp.Symbol(token)
         if re.fullmatch(r"[A-Za-z]{2,3}", token):  # px, abc: a product of single-letter names
             letters = [constants.get(c, sp.Symbol(c)) for c in re.findall(r"pi|[A-Za-z]", token)]

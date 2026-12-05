@@ -129,10 +129,11 @@ def verify_path(facts: ExtractedFacts, path: GeneratedPath) -> list[CheckReport]
                         or not required_ids <= set(check.source_fact_ids)):
                     raise InvalidMath("Check source facts are missing, invented, or unrelated; "
                                       f"each check must cite all of {sorted(required_ids)}")
-                if check.parameters and (check.kind != "answer" or set(check.parameters) != {"answer"}):
-                    raise InvalidMath("Check parameters cannot override source facts or verifier results")
+                # Only an answer check's "answer" is read; anything else a model puts in parameters ({"math":
+                # "right_angle"}) restates the step and is ignored. It was refused, and a correct path with it cost
+                # an explore repair (live run I, 2026-12-06); nothing else reads parameters, so it overrides nothing.
                 _check_math(check.kind, step.math, problem)
-                if "answer" in check.parameters and not _same_answer(
+                if check.kind == "answer" and "answer" in check.parameters and not _same_answer(
                     _read_answer(check.parameters["answer"], problem), problem.answer
                 ):
                     raise InvalidMath("Check answer contradicts independent result")
