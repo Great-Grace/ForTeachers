@@ -297,7 +297,7 @@
 },
 "H:mid-H1:0": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -305,7 +305,7 @@
 },
 "H:mid-H1:1": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -313,7 +313,7 @@
 },
 "H:mid-H1:2": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -457,7 +457,7 @@
 },
 "I:fig-ellipse-line:0": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 2,
 "ink_hits": 13,
 "outside": 0,
@@ -601,7 +601,7 @@
 },
 "I:mid-H1:0": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -609,17 +609,17 @@
 },
 "I:mid-H1:1": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
-"ink_hits": 1,
+"ink_hits": 0,
 "outside": 0,
 "overlap_mm2": 0.0
 },
 "I:mid-H1:2": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
-"ink_hits": 1,
+"ink_hits": 0,
 "outside": 0,
 "overlap_mm2": 0.0
 },
@@ -849,7 +849,7 @@
 },
 "J:fig-two-circles:1": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -857,7 +857,7 @@
 },
 "J:fig-two-circles:2": {
 "crowded": 0,
-"dropped": 2,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 2,
 "outside": 0,
@@ -873,7 +873,7 @@
 },
 "J:mid-H1:0": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -881,7 +881,7 @@
 },
 "J:mid-H1:1": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -889,7 +889,7 @@
 },
 "J:mid-H1:2": {
 "crowded": 0,
-"dropped": 1,
+"dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
 "outside": 0,
@@ -900,6 +900,14 @@
 "dropped": 0,
 "far_names": 0,
 "ink_hits": 0,
+"outside": 0,
+"overlap_mm2": 0.0
+},
+"K:fig-ellipse-line:2": {
+"crowded": 0,
+"dropped": 0,
+"far_names": 2,
+"ink_hits": 13,
 "outside": 0,
 "overlap_mm2": 0.0
 },

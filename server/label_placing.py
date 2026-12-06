@@ -6,6 +6,7 @@ the placer knows nothing of the scene model, only boxes, strokes and gaps.
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 from dataclasses import dataclass
@@ -183,6 +184,11 @@ W_LEADER_CROSS = 15.0  # per stroke sample a leader runs through
 REPAIR_PASSES = 6
 DROP = 1000.0         # a label left out, against which every spot's price is weighed
 GRID_MM = 1.0
+LEADER_ANCHORS = (0.5, 0.35, 0.65, 0.25, 0.75)  # where on its segment a leader may start, the middle first
+LEADER_BESIDE_MM, LEADER_BESIDE_SAMPLES = 4.0, 24  # crossing a stroke straight passes 4 mm of it in about 16 samples
+LEADER_SHIFTS = (0.0, -10.0, 10.0)  # a slanted leader, when a straight one runs beside an axis (live run K)
+ON_STROKE_MM = 0.3  # a segment whose ends and middle are this close to another stroke lies on it
+W_LEADER_OFF_MIDDLE = 20  # a leader from off the middle, against one from the middle (0.25 off costs 5)
 LEADER_ALONG_SAMPLES = 4  # leader samples (0.5 mm apart) beside one stroke: more runs along it, fewer cross it
 
 
@@ -264,6 +270,7 @@ class _Placer:
         # A shorter length drawn over this line leaves the same stroke: it is not an obstacle, it is this line.
         family = {f"segment:{other}" for other, segment in self.segments.items()
                   if other == name or _same_line(segment, (a, b))}
+        family |= self._strokes_along(a, b)
         shared = any(other != name and _collinear_inside((c, d), (a, b)) for other, (c, d) in self.segments.items())
         normal = _unit((-(b[1] - a[1]), b[0] - a[0]))
         outward = self._outward(a, b, normal)
@@ -510,12 +517,14 @@ class _Placer:
 
     def _leader_candidates(self, name: str, a: tuple[float, float], b: tuple[float, float],
                            size: tuple[float, float], family: set[str]) -> list[_Candidate]:
-        """Spots outside the figure on each side, tied to the segment's middle by a leader."""
-        anchor = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        """Spots outside the figure on each side, tied to the segment by a leader: from its middle first, else from a
+        point further along it. A chord through the origin has both axes through its middle, so every leader from
+        there ran along an axis and the length 4√10/5 was left out (live run K, 2026-12-06)."""
         along = _unit((b[0] - a[0], b[1] - a[1]))
         found = []
-        for side in ("top", "bottom", "right", "left"):
-            cx, cy, box = self._outside(anchor, size, side)
+        for t, side, shift in itertools.product(LEADER_ANCHORS, ("top", "bottom", "right", "left"), LEADER_SHIFTS):
+            anchor = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            cx, cy, box = self._outside(anchor, size, side, shift)
             away = _unit((cx - anchor[0], cy - anchor[1]))
             if abs(away[0] * along[0] + away[1] * along[1]) > 0.94 or not _inside(box, self.width, self.height, 0.2):
                 continue  # a leader along the line reads as the line itself
@@ -529,8 +538,16 @@ class _Placer:
                     near[owner] = near.get(owner, 0) + 1
             if any(count > LEADER_ALONG_SAMPLES for count in near.values()):
                 continue  # a leader running along a stroke reads as that stroke drawn on (live run H, 2026-12-06)
+            beside: dict[str, int] = {}
+            for x, y in line:
+                for owner in {found_owner for found_owner, _, _, _ in self._grid_now().near((x, y, x, y), LEADER_BESIDE_MM)}:
+                    if owner not in family:
+                        beside[owner] = beside.get(owner, 0) + 1
+            if any(count > LEADER_BESIDE_SAMPLES for count in beside.values()):
+                continue  # a leader close beside a stroke reads as a second line drawn by it (live run K, 2026-12-06)
             crossed = sum(count for owner, count in near.items() if owner not in family)
             cost += (W_LEADER + W_DISTANCE * 0.5 * math.dist((cx, cy), anchor) + (0 if side in ("top", "bottom") else 6)
+                     + W_LEADER_OFF_MIDDLE * abs(t - 0.5)
                      + W_LEADER_CROSS * crossed + self._ink(box, family))
             found.append(_Candidate(box, cost, tuple(line)))
         return found
@@ -560,6 +577,17 @@ class _Placer:
         return min(range(len(request.candidates)), key=badness)
 
     # ---- unchanged geometry of the figure
+
+    def _strokes_along(self, a: tuple[float, float], b: tuple[float, float]) -> set[str]:
+        """The other strokes this segment lies on: a chord AB on the drawn line y = x is that line's stroke, so the
+        line is no more an obstacle to AB's length than the segment itself (live run K, 2026-12-06)."""
+        middle = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        pieces: dict[str, list] = {}
+        for stroke in self.strokes:  # a curve is stored as many short strokes of one owner
+            if not stroke.owner.startswith("segment:"):
+                pieces.setdefault(stroke.owner, []).extend(pairwise(stroke.points))
+        return {owner for owner, parts in pieces.items()
+                if all(min(_point_segment_gap(p, c, d) for c, d in parts) < ON_STROKE_MM for p in (a, middle, b))}
 
     def _nearest_own(self, box: tuple[float, float, float, float], name: str) -> bool:
         a, b = self.segments[name]
@@ -639,14 +667,15 @@ class _Placer:
         return (1 if lean >= 0 else -1) if abs(lean) > 1e-9 else (1 if ny < 0 else -1)
 
     def _outside(self, anchor: tuple[float, float], size: tuple[float, float],
-                 side: str) -> tuple[float, float, tuple[float, float, float, float]]:
+                 side: str, shift: float = 0.0) -> tuple[float, float, tuple[float, float, float, float]]:
+        """A spot past the figure on one side, across from the anchor or `shift` mm along that side from there."""
         x0, y0, x1, y1 = PAD_MM, PAD_MM, self.width - PAD_MM, self.height - PAD_MM
         half_w, half_h = size[0] / 2, size[1] / 2
         if side in ("top", "bottom"):
-            cx = min(max(anchor[0], x0 + half_w + 1), x1 - half_w - 1)
+            cx = min(max(anchor[0] + shift, x0 + half_w + 1), x1 - half_w - 1)
             cy = y0 - LEADER_GAP_MM - half_h if side == "top" else y1 + LEADER_GAP_MM + half_h
         else:
-            cy = min(max(anchor[1], y0 + half_h + 1), y1 - half_h - 1)
+            cy = min(max(anchor[1] + shift, y0 + half_h + 1), y1 - half_h - 1)
             cx = x0 - LEADER_GAP_MM - half_w if side == "left" else x1 + LEADER_GAP_MM + half_w
         return cx, cy, _box((cx, cy), size)
 

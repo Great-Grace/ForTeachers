@@ -1,6 +1,6 @@
 """The label placer over a fixed set of scenes never reads worse than its recorded baseline (ADR-016 C).
 
-The corpus is every scene drawn in live runs F-J (2026-12-05~06) on the repository's own test problems, plus a
+The corpus is every scene drawn in live runs F-J (2026-12-05~06), the chord on y = x that run K dropped on the repository's own test problems, plus a
 synthetic crowd of curves at the origin and the 20 figure-theme cases (experiments/live_eval/figure_theme). After an intended improvement, record the new numbers with
 `server/.venv/bin/python -m server.test_label_metrics --write`.
 """
