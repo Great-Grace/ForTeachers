@@ -223,6 +223,22 @@ class LiveRunKTests(unittest.TestCase):
         self.assertEqual(next(s for s in checked["segments"] if s["from"] == "C")["length"], "sqrt(3)")
         self.assertTrue(any("printed sqrt(3) on segment CH" in note for note in checked["auto_fixed"]))
 
+    def test_stages_listed_past_the_last_drawn_stage_lose_the_empty_one(self):
+        # s1, s2 listed for elements staged 0..1: stage 0's entry is added, then s2's stage draws nothing and folds
+        staged = lambda item, k: {**item, "stage": k}
+        output = scene([staged(point("A", "0", "0"), 0), staged(point("B", "polar(A, 4, 0)"), 0),
+                        staged(point("C", "polar(A, 2, 60)"), 0), staged(point("H", "foot(C, A, B)"), 1)],
+                       segments=[staged({"from": "A", "to": "B", "aux": False, "length": ""}, 0),
+                                 staged({"from": "A", "to": "C", "aux": False, "length": ""}, 0),
+                                 staged({"from": "B", "to": "C", "aux": False, "length": ""}, 0),
+                                 staged({"from": "C", "to": "H", "aux": False, "length": ""}, 1)],
+                       stages=[{"caption": "수선의 발 H", "stepId": "s1"}, {"caption": "높이 CH", "stepId": "s2"}])
+        checked = check_scene(output, steps=["수선의 발 H", "높이 CH"], step_ids=["s1", "s2"],
+                              given="삼각형 ABC에서 AB=4, AC=2, 각 A=60도")
+        self.assertEqual([s["stepId"] for s in checked["stages"]], ["", "s1"])
+        self.assertTrue(any("stage 0" in note for note in checked["auto_fixed"]), checked["auto_fixed"])
+        self.assertTrue(any("added nothing" in note for note in checked["auto_fixed"]), checked["auto_fixed"])
+
 
 if __name__ == "__main__":
     unittest.main()

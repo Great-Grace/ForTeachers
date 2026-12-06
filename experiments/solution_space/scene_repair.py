@@ -90,14 +90,17 @@ def _move_given_aux(fixed: dict, notes: list[str]) -> dict:
 
 
 def _fold_decorative_stages(fixed: dict, notes: list[str]) -> dict:
-    """A stage that only shades or repeats a label carries no construction: fold it into the previous stage."""
+    """A stage that draws nothing, or only shades or repeats a label, carries no construction: fold it into the
+    previous stage."""
     while len(fixed.get("stages") or []) > 1:
         stages = fixed["stages"]
         folding = next((k for k in range(1, len(stages)) if not _construction_at(fixed, k)), None)
         if folding is None:
             break
+        empty = not any(_stage(item) == folding for kind in DRAWABLES for item in fixed.get(kind) or [])
         fixed = _merge_stage(fixed, folding)
-        notes.append(f"merged stage {folding} into stage {folding - 1} (it added only shading or labels)")
+        notes.append(f"merged stage {folding} into stage {folding - 1} "
+                     f"({'it added nothing' if empty else 'it added only shading or labels'})")
     return fixed
 
 
@@ -160,12 +163,15 @@ def _auto_fix(output: dict, max_frames: int) -> tuple[dict, list[str]]:
 
 def _given_stage_entry(output: dict, notes: list[str]) -> dict:
     """Stages listed from step 1 while the elements count stage 0 as the problem's figure: the list lacks the entry
-    of stage 0. Live run I (2026-12-06) listed s1..s3 for elements staged 0..3 and spent a figure call on it."""
+    of stage 0. Live run I (2026-12-06) listed s1..s3 for elements staged 0..3 and spent a figure call on it; live run
+    K listed s1, s2 for elements staged 0..1. A listed step that draws nothing new is folded later
+    (_fold_decorative_stages)."""
     stages = output.get("stages") or []
-    if not stages or not isinstance(stages[0], dict) or not stages[0].get("stepId"):
+    # Only a list of steps alone lacks the entry: one that already holds a "" entry has it misplaced instead
+    if not stages or not all(isinstance(stage, dict) and stage.get("stepId") for stage in stages):
         return output
     used = {_stage(item) for kind in DRAWABLES for item in output.get(kind) or []}
-    if 0 not in used or max(used) != len(stages):
+    if 0 not in used or max(used) > len(stages):
         return output
     notes.append("added the entry of stage 0, the figure as the problem gives it")
     return {**output, "stages": [{"caption": "문제의 그림", "stepId": ""}, *stages]}
