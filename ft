@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-# ForTeachers on this machine: the dashboard in Docker, the model work by your own agent.
+# ForTeachers: 대시보드는 Docker에서, 모델 작업은 선생님의 에이전트(Claude Code, Codex)가 맡아요.
 #
-#   ./ft up              start the server, open the dashboard, and answer requests with claude or codex
-#   ./ft worker [...]    only the worker (options: --backend claude|codex, --model NAME, --parallel N)
-#   ./ft next            for an agent: take one request as files          (skills/forteachers/SKILL.md)
-#   ./ft answer ID FILE  for an agent: hand its answer back
-#   ./ft report          what the answered requests used, per stage and per problem (.forteachers/usage.jsonl)
-#   ./ft usage           how full the Claude subscription is now (claude -p /usage, no model call); report compares
-#   ./ft list | new | open | save | read | make | job | page | export | versions | restore | delete
-#                        the dashboard's work from a shell (agent/desk.py, skills/forteachers/SKILL.md)
-#   ./ft down            stop the server (your data stays in ./data)
-#   ./ft update          get the newest version
-#   ./ft doctor          check Docker, the server, and the agent CLIs
-#   ./ft logs            follow the server's log
+# 켜고 끄기
+#   ./ft up                  서버를 켜고 대시보드를 연 뒤, 이 터미널에서 claude나 codex로 요청에 답해요
+#                            (브라우저를 열지 않으려면 FT_NO_OPEN=1 ./ft up)
+#   ./ft down                서버를 꺼요(자료는 ./data에 남아요)
+#   ./ft doctor | logs       Docker·서버·에이전트 점검 | 서버 기록 보기
+#   ./ft update              새 버전 받기
+#
+# 터미널에서 해설지 다루기 (ID는 ./ft list의 앞 8글자나 해설지 제목으로 써도 돼요)
+#   ./ft list                해설지 목록
+#   ./ft new 제목 [파일 | --text "문제"]    새 해설지(PDF, 사진, 한글, Word, 직접 쓴 문제)
+#   ./ft make ID [번호 ...]  해설 만들기          ./ft job 작업ID --wait 600   진행 상황
+#   ./ft open ID             요약 보기, 고칠 파일(worksheet.json) 내려받기
+#   ./ft save ID [--approve] 고친 파일 저장(승인은 선생님이 정할 때만 --approve)
+#   ./ft export ID pdf|docx|hwpx [--student]    완성본 파일
+#   ./ft versions ID | restore ID 판 | delete ID --yes | page ID 쪽 | read ID
+#
+# 에이전트와 사용량
+#   ./ft worker [...]        요청에만 답하기(--backend claude|codex, --model 이름, --parallel N)
+#   ./ft next | answer ID 파일   에이전트가 요청 하나를 받고 답을 돌려줘요(skills/forteachers/SKILL.md)
+#   ./ft report | usage      답한 요청이 쓴 양 | 지금 Claude 구독 사용률(모델 호출 없음)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -104,6 +112,6 @@ case "$command" in
     command -v python3 >/dev/null 2>&1 && say "python3: $(python3 --version 2>&1)" || { say "python3: 없음"; ok=1; }
     exit $ok
     ;;
-  help|-h|--help) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}" ;;
   *) die "모르는 명령이에요: $command (./ft help)" ;;
 esac

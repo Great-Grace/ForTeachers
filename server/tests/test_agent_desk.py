@@ -63,7 +63,7 @@ class DeskTests(unittest.TestCase):
 
     def test_an_agent_makes_edits_approves_and_exports_a_worksheet(self):
         identifier, file = self.made()
-        self.assertIn(identifier, self.run_desk("list")[1])
+        self.assertIn(identifier[:desk.SHORT_ID], self.run_desk("list")[1])
         # A sentence is rewritten: saved as written, still a draft.
         worksheet = json.loads(file.read_text())
         step = next(b for b in worksheet["problems"][0]["solution"]["document"] if b["kind"] == "step")
@@ -85,6 +85,18 @@ class DeskTests(unittest.TestCase):
         code, out = self.run_desk("export", identifier, "pdf")
         self.assertEqual(code, 0, out)
         self.assertTrue(Path(out.strip()).read_bytes().startswith(b"%PDF"))
+
+    def test_a_worksheet_is_named_by_the_start_of_its_id_or_its_title(self):
+        code, out = self.run_desk("new", "중간고사 3반", "--text", "x+1=2")
+        identifier = json.loads(out)["id"]
+        for name in (identifier[:desk.SHORT_ID], "중간고사 3반", identifier):
+            code, out = self.run_desk("open", name)
+            self.assertEqual(code, 0, out)
+            self.assertIn(f"id {identifier}", out)
+        code, out = self.run_desk("open", "없는 해설지")
+        self.assertEqual(code, 1, out)
+        self.assertIn("맞는 해설지가 없어요", out)
+        self.assertRegex(self.run_desk("list")[1], r"\(1문항, \d{4}-\d{2}-\d{2} \d{2}:\d{2}\)")
 
     def test_a_wrong_formula_written_by_the_agent_is_caught_and_takes_the_approval_off(self):
         identifier, file = self.made()

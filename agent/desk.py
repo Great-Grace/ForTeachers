@@ -3,6 +3,8 @@
 
     list                       the worksheets
     new TITLE [FILE|--text T]  a worksheet, from a file (PDF, image, 한글, Word) or typed problems
+
+ID may be the whole id, its first few characters (as `list` prints them) or the worksheet's exact title.
     open ID                    the whole worksheet as a file to read and edit
     save ID [FILE]             the edited file back; the server re-checks what changed
     read ID                    read the pages into problems        (a job the agent then answers: ./ft next)
@@ -20,6 +22,7 @@ takes the approval off, and only checked explanations are printed. Python's stan
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import mimetypes
 import sys
@@ -38,6 +41,7 @@ UPLOADS = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg",
            ".hwp": "application/x-hwp", ".hwpx": "application/hwp+zip", ".doc": "application/msword",
            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 STATUS = {"approved": "승인", "draft": "초안"}
+SHORT_ID = 8  # characters of an id `list` prints; any unique prefix works
 
 
 class Refused(Exception):
@@ -60,6 +64,33 @@ def call(method: str, path: str, body=None, *, raw: bytes | None = None, headers
             message = text[:300].decode(errors="replace")
         raise Refused(f"{message} ({error.code})") from None
     return json.loads(content) if kind == "application/json" and content else content
+
+
+def resolve(identifier: str) -> str:
+    """The worksheet an ID names: its whole id, a unique start of it, or its exact title. A person types the eight
+    characters `list` prints; an agent may pass the whole id."""
+    rows = call("GET", "/api/worksheets")["worksheets"]
+    if any(row["id"] == identifier for row in rows):
+        return identifier
+    found = [row for row in rows if row["id"].startswith(identifier)] if len(identifier) >= 4 else []
+    found = found or [row for row in rows if row["title"] == identifier]
+    if len(found) == 1:
+        return found[0]["id"]
+    if not found:
+        raise Refused(f"'{identifier}'에 맞는 해설지가 없어요. ./ft list 로 id를 확인해 주세요")
+    names = ", ".join(f"{row['id'][:SHORT_ID]} {row['title']}" for row in found[:5])
+    raise Refused(f"'{identifier}'에 맞는 해설지가 여럿이에요({names}). 더 길게 적어 주세요")
+
+
+def local_time(stamp: str) -> str:
+    """A server time (ISO, UTC) as this computer's local time, the way the dashboard shows it."""
+    try:
+        moment = datetime.datetime.fromisoformat(stamp)  # the server writes +00:00, which Python 3.9 reads too
+    except (AttributeError, ValueError):
+        return str(stamp)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=datetime.timezone.utc)  # noqa: UP017 - datetime.UTC needs 3.11; macOS ships 3.9
+    return moment.astimezone().strftime("%Y-%m-%d %H:%M")
 
 
 def folder(identifier: str) -> Path:
@@ -108,7 +139,7 @@ def listing(_args) -> int:
     if not rows:
         print("해설지가 아직 없어요. ./ft new 로 만들 수 있어요.")
     for row in rows:
-        print(f"{row['id']}  {row['title']}  ({row['problemCount']}문항, {row['updatedAt']})")
+        print(f"{row['id'][:SHORT_ID]}  {row['title']}  ({row['problemCount']}문항, {local_time(row['updatedAt'])})")
     return 0
 
 
@@ -251,7 +282,8 @@ def export(args) -> int:
 
 def versions(args) -> int:
     for row in call("GET", f"/api/worksheets/{args.id}/versions")["versions"]:
-        print(json.dumps(row, ensure_ascii=False))
+        print(f"revision {row['revision']}  {local_time(row['updatedAt'])}  "
+              f"{row['problemCount']}문항, 승인 {row['approvedCount']}")
     return 0
 
 
@@ -320,6 +352,8 @@ def main(argv: list[str] | None = None) -> int:
     remover.set_defaults(handler=delete)
     args = parser.parse_args(argv)
     try:
+        if getattr(args, "id", None):
+            args.id = resolve(args.id)
         return args.handler(args)
     except Refused as error:
         print(f"서버가 받지 않았어요: {error}")
