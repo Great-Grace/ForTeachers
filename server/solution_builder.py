@@ -44,6 +44,23 @@ def _as_math(text: str) -> str:
     return text if "$" in text or re.search(r"[가-힣]", text) else f"${text}$"
 
 
+def figure_review(notes: list | None, step_numbers: dict[str, int]) -> list[ProofReviewItem]:
+    """The steps whose lengths the drawn figure does not bear out (ADR-016 B1): measured at the figure's own
+    coordinates, the relation does not hold. The figure may only be drawn in another position, so the teacher
+    compares rather than the run failing."""
+    items = []
+    for note in notes or []:
+        if not isinstance(note, dict) or not note.get("step"):
+            continue
+        number = step_numbers.get(note["step"])
+        where = f"{number}단계" if number else "풀이"
+        items.append(ProofReviewItem(
+            id=f"figure-{note['step']}"[:100],
+            text=(f"{where}의 길이 관계 {_as_math(str(note.get('math') or ''))}가 해설 그림의 좌표에서는 맞지 않습니다"
+                  f"({note.get('figure', '')}). 그림의 배치가 문제와 같은지 확인해 주세요.")[:1000]))
+    return items[:10]
+
+
 def source_review(extracted, unused: list[str] | None = None) -> list[ProofReviewItem]:
     """The conditions the reader took as meant rather than as printed (origin derived: a misprint read as its one
     sensible reading), and the given conditions the released solution never uses (`unused`, fact ids the pipeline
@@ -333,8 +350,9 @@ def build_solution(problem: Problem, frame: str, policy_version: int, source_tex
         reference=SolutionReference(answer=ref_answer, steps=ref_steps),
         proofReview=[ProofReviewItem(id=step["id"], text=f"{n}단계 · {_step_heading(wording, step, n)}: 근거와 논리가 맞다")
                      for n, step in enumerate(path["steps"], 1)] if is_proof else [],
-        sourceReview=source_review(getattr(result, "extracted", None),
-                                   (getattr(result, "provenance", None) or {}).get("unused_conditions")),
+        sourceReview=(source_review(getattr(result, "extracted", None), provenance.get("unused_conditions"))
+                      + figure_review(provenance.get("figure_lengths"),
+                                      {step["id"]: n for n, step in enumerate(path["steps"], 1)}))[:20],
         generationId=getattr(result, "generation_id", None) or None, policyVersion=policy_version,
     )
     figures = captioned(figure_blocks(problem, graph_choice, facts, answer, getattr(result, "illustration", None)),

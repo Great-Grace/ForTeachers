@@ -165,3 +165,14 @@ class SourceReviewTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "source_unconfirmed")
         ticked = [i.model_copy(update={"confirmed": True}) for i in self.solution.sourceReview]
         self.assertEqual(self.edit(status="approved", sourceReview=ticked).status, "approved")
+
+
+class FigureReviewTests(unittest.TestCase):
+    def test_a_step_the_figure_does_not_bear_out_becomes_an_item_to_tick(self):
+        from server.solution_builder import figure_review
+        items = figure_review([{"step": "s2", "math": "AB=5", "figure": "4 ≠ 5"}, "junk"], {"s1": 1, "s2": 2})
+        self.assertEqual([item.id for item in items], ["figure-s2"])
+        self.assertIn("2단계", items[0].text)
+        self.assertIn("$AB=5$", items[0].text)
+        self.assertFalse(items[0].confirmed)
+        self.assertEqual(figure_review(None, {}), [])

@@ -319,6 +319,16 @@ class OpenPathTests(unittest.TestCase):
         self.assertEqual([(r.status, r.evidence) for r in reports if r.target == "s0" and r.kind == "identity"],
                          [("unsupported", LENGTH_OPEN)])
 
+    def test_a_length_relation_the_drawn_figure_does_not_bear_out_is_noted_for_review(self):
+        from open_verification import figure_length_notes
+        coords = {"A": (0.0, 0.0), "B": (4.0, 0.0), "C": (0.0, 3.0)}
+        steps = [("BC^2=AB^2+AC^2=25", "identity"), ("BC=5", "identity"), ("AB=5", "identity"), ("x=2", "transform")]
+        notes = figure_length_notes(coords, path(steps, "5"))
+        self.assertEqual([note["step"] for note in notes], ["s2"])
+        self.assertIn("≠", notes[0]["figure"])
+        # a length to a point the figure does not draw is not measured
+        self.assertEqual(figure_length_notes(coords, path([("AD=7", "identity")], "7")), [])
+
     def test_point_names_come_from_the_problem(self):
         given = several_facts("삼각형 ABC에서 AB=6, BC=8, 각 B는 직각")
         self.assertEqual(point_names(given), {"A", "B", "C"})

@@ -413,6 +413,46 @@ def length_reports(facts: ExtractedFacts, path: GeneratedPath) -> dict[str, tupl
     return verdicts
 
 
+def figure_length_notes(coords: dict[str, tuple[float, float]], path: GeneratedPath) -> list[dict]:
+    """The steps whose length relations do not hold at the drawn figure's own coordinates (ADR-016 B1). Only for
+    review: a figure may be drawn in another admissible position, so this never fails a step."""
+    points = set(coords)
+    notes = []
+    for step in path.steps:
+        if not step.math.strip():
+            continue
+        try:
+            statement = parse_statement(_as_lengths(step.math, points))
+        except MathSyntaxError:
+            continue
+        symbols = {s for clause in statement.clauses for operand in clause.operands
+                   for s in getattr(operand, "free_symbols", set())} - {sympy.pi}
+        if not symbols or not all(str(s).startswith("L_{") for s in symbols):
+            continue
+        values = {}
+        for symbol in symbols:
+            ends = [end.replace("1", "'") for end in re.findall(r"[A-Z]1*", str(symbol)[3:-1])]
+            if len(ends) != 2 or not set(ends) <= points:
+                break
+            (x0, y0), (x1, y1) = coords[ends[0]], coords[ends[1]]
+            values[symbol] = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        else:
+            try:
+                for clause in statement.clauses:
+                    if set(clause.ops) != {"="}:
+                        continue
+                    numbers = [float(sympy.sympify(operand).subs(values).evalf()) for operand in clause.operands]
+                    off = next(((a, b) for a, b in itertools.pairwise(numbers)
+                                if abs(a - b) > 1e-6 * max(1.0, abs(a), abs(b))), None)
+                    if off:
+                        notes.append({"step": step.id, "math": step.math,
+                                      "figure": f"{off[0]:.4g} ≠ {off[1]:.4g}"})
+                        break
+            except (TypeError, ValueError, AttributeError):
+                continue
+    return notes
+
+
 DROPPED = "Solutions differ from the previous step's math: {values} is missing here. If it is discarded on purpose, " \
           "label this step reasoning and give the reason in the claim"
 
