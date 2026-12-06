@@ -234,6 +234,7 @@ def verify_open_path(facts: ExtractedFacts, path: GeneratedPath, independent_ans
     if source and answer.strip().lower() != "proof":
         jobs.append(["in_domain", [source, answer]])
         owners.append((path.id, "domain"))
+    lengths = length_reports(facts, path)
     results = bounded(jobs) if jobs else []
     if results is None and len(jobs) > 1:
         # One slow integral timed the whole batch out and every check of a correct path became "timed out"
@@ -268,13 +269,15 @@ def verify_open_path(facts: ExtractedFacts, path: GeneratedPath, independent_ans
                                                              and r.evidence.startswith("Formula is false"))]
                     report(target, kind, "pass", VALUE_HOLDS)
                 continue
+            if kind == "identity" and result[0] == "fail" and target in lengths:
+                # AB = 2*AM = 8 and PQ^2 = OQ^2 - OP^2 read as products of capitals are false identities; read as
+                # lengths of the figure they are decided against the lengths known so far (ADR-016 B1)
+                report(target, kind, *lengths[target])
+                continue
             if kind == "identity" and result[0] == "fail" and _assigns_value(extra[0]):
                 # r = 3 or S = 48*pi names a value; it is a definition the CAS cannot judge, and the final answer is
                 # checked independently (models label such steps identity, 2026-10-21)
                 report(target, kind, "unsupported", "A value assignment is not auto-checked")
-                continue
-            if kind == "identity" and result[0] == "fail" and _point_names_only(extra[0]):
-                report(target, kind, "unsupported", "A relation between lengths in the figure is not auto-checked")
                 continue
             if kind == "identity_as_transform":
                 last = reports[-1] if reports else None
@@ -284,11 +287,130 @@ def verify_open_path(facts: ExtractedFacts, path: GeneratedPath, independent_ans
                                               OPEN_VERSION)
                 continue
             report(target, kind, *_status(kind, result))
+    # A step not labelled identity is decided on its lengths too: AM = AB/2 = 13 with AB = 24 given is a slip
+    # whatever its label, and one whose lengths all agree is checked, not only "verbal reasoning"
+    identities = {step.id for step in path.steps if any(check.kind == "identity" for check in step.checks)}
+    for target, (status, evidence) in lengths.items():
+        if target not in identities and status in ("pass", "fail"):
+            report(target, "value", status, evidence)
     _note_path(facts, path, answer, reports, unshown)
     if any(r.status == "fail" for r in reports):
         return reports, "contradiction"
     agreed = any(r.kind == "independent_answer" and r.status == "pass" for r in reports)
     return reports, "cross_checked" if agreed else "needs_review"
+
+
+# ---- lengths in the figure (ADR-016 B1)
+# Two capitals that are both points of the figure (AB, PF') are one length, AB = BA; written as one subscripted name
+# for the grammar. The lengths the problem gives and the steps find make an environment: a relation whose lengths are
+# all known is decided (a slip fails), a length equal to a number is learned, and one left unknown stays unchecked.
+_LENGTH = re.compile(r"(?<![A-Za-z0-9_'{])((?:[A-Z]'*){2})(?![A-Za-z0-9_'(}])")
+_CAPITALS = re.compile(r"(?<![A-Za-z])((?:[A-Z]'*)+)(?![a-z])")
+LENGTHS_AGREE = "The lengths agree with the lengths given and found before (the figure's own values substituted)"
+LENGTH_LEARNED = "A length is found here; later steps are checked against it"
+LENGTH_OPEN = "A relation between lengths the problem and earlier steps do not fix is not auto-checked"
+
+
+def point_names(facts: ExtractedFacts, path: GeneratedPath | None = None) -> set[str]:
+    """The points the problem names (A, B, F'), read from its facts' keys, values and quoted evidence, and from
+    the path's step claims (a midpoint M the solution introduces)."""
+    names: set[str] = set()
+    texts = [facts.goal] + [str(part) for fact in facts.facts for part in (fact.key, fact.value, fact.evidence)]
+    texts += [step.claim for step in (path.steps if path else [])]
+    for text in texts:
+        for run in _CAPITALS.findall(text):
+            names.update(re.findall(r"[A-Z]'*", run))
+    return names
+
+
+def _length_name(pair: str) -> str:
+    ends = sorted(re.findall(r"[A-Z]'*", pair))
+    return "L_{" + "".join(end.replace("'", "1") for end in ends) + "}"
+
+
+def _as_lengths(math: str, points: set[str]) -> str:
+    """The formula with each two-point name written as one length symbol; with no points known, any two capitals."""
+    def rewrite(match: re.Match) -> str:
+        ends = re.findall(r"[A-Z]'*", match.group(1))
+        return _length_name(match.group(1)) if not points or set(ends) <= points else match.group(1)
+    return _LENGTH.sub(rewrite, math)
+
+
+def _quantity(symbol) -> bool:
+    """A length symbol, or one capital (a point's angle or an area named by a capital)."""
+    return str(symbol).startswith("L_") or re.fullmatch(r"[A-Z]'*", str(symbol)) is not None
+
+
+def _learn(statement_text: str, points: set[str], known: dict) -> tuple[str, str] | None:
+    """Read one formula against the known lengths, learning what it fixes. None when it is not about lengths only;
+    otherwise (status, evidence): fail on a slip, pass when every length in it was known and it holds, unsupported
+    when it only fixes new lengths or leaves some unknown."""
+    try:
+        statement = parse_statement(_as_lengths(statement_text, points))
+    except MathSyntaxError:
+        return None
+    operands = [operand for clause in statement.clauses for operand in clause.operands]
+    symbols = {s for operand in operands for s in getattr(operand, "free_symbols", set())} - {sympy.pi}
+    if not symbols or not all(_quantity(s) for s in symbols):
+        return None
+    if any(getattr(operand, "atoms", None) and operand.atoms(sympy.core.function.AppliedUndef) for operand in operands):
+        return None  # E(2X+1) is an expectation, not a length
+    learned = unresolved = False
+    try:
+        for clause in statement.clauses:
+            if set(clause.ops) != {"="}:
+                unresolved = True
+                continue
+            operands = [sympy.sympify(operand).subs(known) for operand in clause.operands]
+            numbers = [operand for operand in operands if not operand.free_symbols]
+            for a, b in itertools.pairwise(numbers):
+                if sympy.simplify(a - b) != 0:
+                    return "fail", f"Lengths disagree: {a} != {b} with the lengths known so far"
+            value = numbers[0] if numbers else None
+            for operand in operands:
+                if not operand.free_symbols:
+                    continue
+                if value is None or len(operand.free_symbols) != 1:
+                    unresolved = True
+                    continue
+                (symbol,) = operand.free_symbols
+                found = [root for root in sympy.solve(sympy.Eq(operand, value), symbol)
+                         if root.is_real and root.is_positive]
+                if len(found) != 1:
+                    unresolved = True
+                    continue
+                known[symbol] = found[0]
+                learned = True
+    except (TypeError, ValueError, AttributeError, NotImplementedError):
+        return None
+    if unresolved:
+        return "unsupported", LENGTH_OPEN
+    return ("unsupported", LENGTH_LEARNED) if learned else ("pass", LENGTHS_AGREE)
+
+
+def _given_lengths(facts: ExtractedFacts, points: set[str]) -> dict:
+    """Lengths the problem gives: a fact AB = 24, or a fact keyed by a two-point name with a number."""
+    known: dict = {}
+    for fact in facts.facts:
+        key = str(fact.key).strip()
+        if _LENGTH.fullmatch(key) and isinstance(fact.value, (int, float)) and not isinstance(fact.value, bool):
+            known[sympy.Symbol(_length_name(key))] = sympy.nsimplify(fact.value)
+        elif isinstance(fact.value, str):
+            _learn(fact.value, points, known)
+    return known
+
+
+def length_reports(facts: ExtractedFacts, path: GeneratedPath) -> dict[str, tuple[str, str]]:
+    """Each step's verdict on its lengths, steps read in order so a length found in one is known in the next."""
+    points = point_names(facts, path)
+    known = _given_lengths(facts, points)
+    verdicts: dict[str, tuple[str, str]] = {}
+    for step in path.steps:
+        if step.math.strip():
+            verdict = _learn(step.math, points, known)
+            if verdict is not None:
+                verdicts[step.id] = verdict
+    return verdicts
 
 
 DROPPED = "Solutions differ from the previous step's math: {values} is missing here. If it is discarded on purpose, " \
@@ -348,13 +470,6 @@ def _assigns_value(math: str) -> bool:
     def letters(expr):
         return {str(symbol) for symbol in getattr(expr, "free_symbols", {1})} - {"pi", "e"}
 
-    # AB = 2*AM = 2*4 = 8, PF' = 10 - PF = 10 - 3 = 7: a length worked out from other lengths found or given
-    # before. Only point names (capitals, primed or not) may stand in the middle; the numbers still have to agree.
-    # Both were refused as false identities and cost an explore repair each (live run I, 2026-12-06).
-    named = [n for n in numbers if letters(n)]
-    if named and numbers[:len(named)] == named and len(numbers) > len(named) and all(
-            re.fullmatch(r"(?:[A-Z]'*){1,2}", name) for expr in (left, *named) for name in letters(expr)):
-        numbers = numbers[len(named):]
     if not letters(left) or not numbers or any(letters(n) for n in numbers):
         return False
     if len(numbers) == 1:
@@ -364,27 +479,6 @@ def _assigns_value(math: str) -> bool:
             for factor in sympy.Mul.make_args(rest))
     try:
         return all(sympy.simplify(a - b) == 0 for a, b in itertools.pairwise(numbers))
-    except (TypeError, ValueError, AttributeError):
-        return False
-
-
-def _point_names_only(math: str) -> bool:
-    """A relation whose every letter is a point name: PQ^2 = OQ^2 - OP^2, AB/2 = 12, CN = 5. Segment names parse
-    as products of their capitals, so the CAS can only call such a relation a false identity; what it states is a
-    fact of the figure (Pythagoras, a midpoint), checked as reasoning is. Six of eight explore rejections in live
-    run J (2026-12-06) were these. Any lowercase letter (x, a, r) keeps the formula algebra."""
-    try:
-        statement = parse_statement(math)
-    except MathSyntaxError:
-        return False
-    names = {str(symbol) for clause in statement.clauses for operand in clause.operands
-             for symbol in getattr(operand, "free_symbols", set())} - {"pi"}
-    if not names or not all(re.fullmatch(r"(?:[A-Z]'*){1,2}", name) for name in names):
-        return False
-    try:  # the arithmetic between two numbers is still checked: AB/2 = 24/2 = 13 is a slip, not a figure fact
-        return all(sympy.simplify(a - b) == 0 for clause in statement.clauses
-                   for a, b in itertools.pairwise(clause.operands)
-                   if set(clause.ops) == {"="} and not getattr(a, "free_symbols", 1) and not getattr(b, "free_symbols", 1))
     except (TypeError, ValueError, AttributeError):
         return False
 

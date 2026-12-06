@@ -16,7 +16,14 @@ from contracts import (
 from open_checks import bounded, check_statement, same_answer
 from open_math import MathSyntaxError, parse_statement, to_latex
 from open_stages import OpenStages
-from open_verification import normalize_moves, unused_conditions, verify_open_path
+from open_verification import (
+    LENGTH_LEARNED,
+    LENGTH_OPEN,
+    normalize_moves,
+    point_names,
+    unused_conditions,
+    verify_open_path,
+)
 
 
 class GrammarTests(unittest.TestCase):
@@ -290,6 +297,35 @@ class OpenPathTests(unittest.TestCase):
             _, level = verify_open_path(facts("r=3"), path([(math, "identity")], "9"), "9")
             self.assertEqual(level, "contradiction", math)
 
+
+    def test_lengths_of_the_figure_are_decided_against_the_lengths_given_and_found(self):
+        # ADR-016 B1: AB is one length (AB = BA); the problem's lengths and the steps' found lengths are substituted
+        given = several_facts("BA=24", "OA=13", "M은 현 AB의 중점")
+        steps = [("AM=AB/2=12", "identity"), ("OM^2=OA^2-AM^2=25", "identity"), ("OM=5", "identity"),
+                 ("AB=2*AM", "identity")]
+        reports, level = verify_open_path(given, path(steps, "5"), "5")
+        self.assertNotEqual(level, "contradiction", reports)
+        verdicts = {r.target: (r.status, r.evidence) for r in reports if r.kind == "identity"}
+        self.assertEqual(verdicts["s0"], ("unsupported", LENGTH_LEARNED), reports)
+        self.assertEqual(verdicts["s1"], ("unsupported", LENGTH_LEARNED))
+        self.assertEqual(verdicts["s2"][0], "pass")
+        self.assertEqual(verdicts["s3"][0], "pass")
+        # a slip fails whatever the step is labelled
+        for kind in ("identity", "reasoning"):
+            reports, level = verify_open_path(given, path([("AM=AB/2=13", kind)], "13"), "13")
+            self.assertEqual(level, "contradiction", (kind, reports))
+        # a relation whose lengths are not all fixed stays unchecked
+        reports, level = verify_open_path(given, path([("PQ^2=OQ^2-OP^2", "identity")], "5"), "5")
+        self.assertEqual([(r.status, r.evidence) for r in reports if r.target == "s0" and r.kind == "identity"],
+                         [("unsupported", LENGTH_OPEN)])
+
+    def test_point_names_come_from_the_problem(self):
+        given = several_facts("삼각형 ABC에서 AB=6, BC=8, 각 B는 직각")
+        self.assertEqual(point_names(given), {"A", "B", "C"})
+        reports, level = verify_open_path(given, path([("AC^2=AB^2+BC^2=100", "identity"), ("AC=10", "identity")],
+                                                      "10"), "10")
+        self.assertNotEqual(level, "contradiction", reports)
+        self.assertEqual([r.status for r in reports if r.target == "s1" and r.kind == "identity"], ["pass"])
 
     def test_a_timed_out_check_is_unsupported_for_every_owner_shape(self):
         # identity owners carry the step's math as a third field; the timeout branch must still unpack them
