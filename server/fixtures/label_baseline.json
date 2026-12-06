@@ -115,7 +115,7 @@
 "crowded": 0,
 "dropped": 0,
 "far_names": 1,
-"ink_hits": 6,
+"ink_hits": 0,
 "outside": 0,
 "overlap_mm2": 0.0
 },
@@ -283,7 +283,7 @@
 "crowded": 0,
 "dropped": 0,
 "far_names": 1,
-"ink_hits": 6,
+"ink_hits": 0,
 "outside": 0,
 "overlap_mm2": 0.0
 },
@@ -459,7 +459,7 @@
 "crowded": 0,
 "dropped": 0,
 "far_names": 2,
-"ink_hits": 13,
+"ink_hits": 0,
 "outside": 0,
 "overlap_mm2": 0.0
 },
@@ -907,7 +907,7 @@
 "crowded": 0,
 "dropped": 0,
 "far_names": 2,
-"ink_hits": 13,
+"ink_hits": 0,
 "outside": 0,
 "overlap_mm2": 0.0
 },

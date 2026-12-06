@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MathText, RichText } from "./DocBlocks";
-import { isValidMath, mathMarkup, mathSegments, mathSpeech } from "./math";
+import { endsInDigit, isValidMath, mathMarkup, mathSegments, mathSpeech } from "./math";
 
 describe("inline math", () => {
   it("splits prose and $math$ segments with stable offsets", () => {
@@ -96,5 +96,17 @@ describe("rendered math in the accessibility tree", () => {
     expect(mathSpeech("\\sqrt{3} \\times \\dfrac{1}{2}")).toBe("√(3) × (1)/(2)");
     expect(mathSpeech("\\boxed{(가)}")).toBe("(가)");
     expect(mathSpeech("{}_{5}\\mathrm{C}_{2} = 10")).toBe("_5C_2 = 10");
+  });
+});
+
+describe("조사 앞 간격", () => {
+  it("숫자로 끝나는 수식 뒤에만 조사와 띄운다", () => {
+    expect(endsInDigit("x=8")).toBe(true);
+    expect(endsInDigit("\\overline{CH}")).toBe(false);
+    expect(endsInDigit("\\frac{2}{3}")).toBe(false);
+    const gapped = renderToStaticMarkup(createElement(RichText, { text: "따라서 $x=8$이다." }));
+    const flush = renderToStaticMarkup(createElement(RichText, { text: "$\\overline{CH}$가 수직이다." }));
+    expect(gapped).toContain("before-hangul");
+    expect(flush).not.toContain("before-hangul");
   });
 });

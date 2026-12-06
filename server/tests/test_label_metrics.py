@@ -2,7 +2,7 @@
 
 The corpus is every scene drawn in live runs F-J (2026-12-05~06), the chord on y = x that run K dropped on the repository's own test problems, plus a
 synthetic crowd of curves at the origin and the 20 figure-theme cases (experiments/live_eval/figure_theme). After an intended improvement, record the new numbers with
-`server/.venv/bin/python -m server.test_label_metrics --write`.
+`server/.venv/bin/python -m server.tests.test_label_metrics --write`.
 """
 
 import json
@@ -22,6 +22,8 @@ OVERALL = ("ink_hits", "far_names", "crowded")      # never worse summed over th
 
 def _measure_all() -> dict:
     corpus = json.loads(CORPUS.read_text(encoding="utf-8"))
+    # The first layout of a process loads the fonts (about a second); the time asked of a scene is its own
+    measured(SceneSpec.model_validate(corpus[0]["spec"]))
     return {item["id"]: measured(SceneSpec.model_validate(item["spec"]))[1] for item in corpus}
 
 

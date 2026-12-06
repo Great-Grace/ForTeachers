@@ -406,6 +406,14 @@ def _draw_scene(spec: SceneSpec, frame: int | None,
     point_jobs = _draw_points(canvas, spec, points)
     _place_labels(canvas, length_jobs, curve_jobs, angle_jobs, point_jobs, origin)
     canvas.out.append("})")
+    left, right = canvas.placer.grow
+    if left or right:
+        # A name stands past the canvas's edge (label_placing.GROW_MM): the drawing grows to hold it, the figure moved
+        # right by what grew on the left
+        opening = canvas.out.index(f"box(width: {mm(canvas.width)}, height: {mm(canvas.height)}, {{")
+        canvas.out[opening] = (f"box(width: {mm(canvas.width + left + right)}, height: {mm(canvas.height)}, "
+                               f"place(dx: {mm(left)}, box(width: {mm(canvas.width)}, height: {mm(canvas.height)}, {{")
+        canvas.out[-1] = "})))"
     return _layout(canvas, spec, points, _captioned("\n".join(canvas.out), spec, frame))
 
 
@@ -429,8 +437,9 @@ def _layout(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot], drawing: s
                                     for point in spec.points if canvas.shown(point)),
                        circles=tuple(placer.circles),
                        shaded=tuple(tuple(polygon) for polygon in placer.shaded),
-                       width=canvas.width, height=canvas.height,
-                       strokes=tuple((stroke.owner, tuple(stroke.points)) for stroke in canvas.strokes))
+                       width=canvas.width + placer.grow[1], height=canvas.height,
+                       strokes=tuple((stroke.owner, tuple(stroke.points)) for stroke in canvas.strokes),
+                       left=placer.grow[0])
 
 
 def frame_caption(spec: SceneSpec) -> str:
