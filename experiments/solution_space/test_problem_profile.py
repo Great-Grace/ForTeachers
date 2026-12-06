@@ -436,5 +436,19 @@ class SingleTryTests(unittest.TestCase):
         self.assertEqual(len(provider_calls), 1)
 
 
+class PathBudgetTests(unittest.TestCase):
+    """ADR-016 B3: a standard explanation asks for one path; a second only when the teacher's methods choose."""
+
+    def test_standard_asks_for_one_path_unless_a_teacher_method_can_choose(self):
+        from problem_profile import path_budget, solve_plan
+        plain = {"must_use": [], "must_not_use": [], "move_preferences": {}}
+        self.assertEqual(path_budget(solve_plan("standard"), plain), 1)
+        self.assertEqual(path_budget(solve_plan("short"), {**plain, "must_use": ["vertex_form"]}), 1)
+        for teacher in ({"must_use": ["vertex_form"]}, {"must_not_use": ["derivative"]},
+                        {"move_preferences": {"vertex_form": 2}}):
+            self.assertEqual(path_budget(solve_plan("standard"), {**plain, **teacher}), 2, teacher)
+        self.assertEqual(path_budget(solve_plan("deep"), plain), 3)
+
+
 if __name__ == "__main__":
     unittest.main()
