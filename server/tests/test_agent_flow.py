@@ -9,10 +9,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from server.test_harness import Remote
 from server.testing import RunningServer, terminal
+from server.tests.test_harness import Remote
 
-_spec = importlib.util.spec_from_file_location("ft_worker", Path(__file__).parent.parent / "agent" / "worker.py")
+_spec = importlib.util.spec_from_file_location("ft_worker", Path(__file__).parents[2] / "agent" / "worker.py")
 worker = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(worker)
 

@@ -84,7 +84,7 @@ class FigureBlockTests(unittest.TestCase):
         from server.docx_export import build_docx
         from server.models import DocBlock
         from server.pdf_export import build_pdf
-        from server.test_docx_export import golden_worksheet
+        from server.tests.test_docx_export import golden_worksheet
         worksheet = golden_worksheet("standard", 1)
         problem = worksheet.problems[0]
         solution = problem.solution.model_copy(update={"document": [*problem.solution.document,
@@ -181,7 +181,7 @@ class SceneFigureTests(unittest.TestCase):
         from server.harness import _figures
         from server.hwpx_export import build_hwpx
         from server.pdf_export import build_pdf
-        from server.test_docx_export import golden_worksheet
+        from server.tests.test_docx_export import golden_worksheet
         worksheet = golden_worksheet("standard", 1)
         problem = worksheet.problems[0]
         figures = _figures(problem, None, {}, "5", TRIANGLE_SCENE)
@@ -201,7 +201,7 @@ class SceneFigureTests(unittest.TestCase):
     def test_without_a_scene_a_problem_that_needed_its_figure_shows_it_again(self):
         from server.harness import _figures
         from server.stage_contracts import Asset, SourceRef
-        from server.test_docx_export import golden_worksheet
+        from server.tests.test_docx_export import golden_worksheet
         problem = golden_worksheet("standard", 1).problems[0]
         asset = Asset(id="a1", problemId=problem.id, contentHash="sha256:" + "0" * 64, mediaType="image/png",
                       source=SourceRef(sourceId="s", documentHash="sha256:" + "1" * 64, page=1, crop=(0.1, 0.1, 0.5, 0.5)))

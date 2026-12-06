@@ -551,7 +551,7 @@ STAGE_ORDER = ("transcribe", *PROBLEM_STAGES, "revise")
 
 
 # API list prices in USD per million tokens, the same as the engine's ledger.PRICES (anthropic-standard-2026-10-21;
-# server/test_agent_flow.py keeps the two equal). A subscription does not bill these, and how it counts a model's
+# server/tests/test_agent_flow.py keeps the two equal). A subscription does not bill these, and how it counts a model's
 # tokens against its limit is not published; the prices are only the nearest public weight of one model against
 # another (Haiku 5.5 is a twentieth of Sonnet 5.5).
 PRICES = {"haiku": {"input": 0.10, "cached": 0.01, "write": 0.125, "output": 0.50},

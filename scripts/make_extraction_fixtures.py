@@ -1,4 +1,4 @@
-"""Regenerate the upload-extraction fixtures from public cases (server/testdata).
+"""Regenerate the upload-extraction fixtures from public cases (server/tests/testdata).
 
 Usage: server/.venv/bin/python scripts/make_extraction_fixtures.py
 
@@ -20,7 +20,7 @@ from server.models import Problem, Worksheet
 from server.pdf_export import build_pdf, font_paths, string
 
 CASES = ROOT / "experiments/live_eval/cases.json"
-OUT = ROOT / "server/testdata"
+OUT = ROOT / "server/tests/testdata"
 CHOICES = ["10", "1", "6", "36", "70"]
 SPARSE_TITLE = "마지막 문항이 오른쪽 열에만 있는 평가"
 SPARSE_IDS = ["lin-E", "quad-E", "ineq-E", "vtx-E", "sph-M", "mid-M"]

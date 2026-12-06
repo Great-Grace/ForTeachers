@@ -6,7 +6,7 @@ from unittest.mock import patch
 from server.docx_export import build_docx
 from server.pandoc_math import _TYPST_CODE, batch_omml, batch_typst, pandoc
 from server.pdf_export import build_pdf
-from server.test_docx_export import golden_worksheet
+from server.tests.test_docx_export import golden_worksheet
 
 FORMULAS = [r"4^{x} - 5 \cdot 2^{x} + 4 = 0", r"x + \left(x - 1\right) = 7", r"x \in \mathbb{R}"]
 

@@ -24,7 +24,7 @@ from server.export_document import (
 )
 from server.models import APIError
 from server.pdf_export import TEMPLATE, build_pdf, math_markup, typst_source
-from server.test_docx_export import draft_only_text, golden_worksheet, partial_worksheet, squashed
+from server.tests.test_docx_export import draft_only_text, golden_worksheet, partial_worksheet, squashed
 
 
 def pdf_text(data: bytes) -> list[str]:

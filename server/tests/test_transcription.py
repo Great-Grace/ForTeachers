@@ -456,7 +456,7 @@ class AnchoredReadingTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def _upload_and_read(self, browser):
-        from server.test_upload_text_layer import MATH_PAGE, _hwp_like_pdf
+        from server.tests.test_upload_text_layer import MATH_PAGE, _hwp_like_pdf
         ws = browser.request("POST", f"/api/worksheets/{browser.worksheet()['id']}/source", raw=_hwp_like_pdf([MATH_PAGE]),
                              headers={"Content-Type": "application/pdf", "X-File-Name": "exam.pdf"}).data
         self.assertEqual([(p["number"], p["text"], p["expectedChoices"]) for p in ws["problems"]],

@@ -1241,6 +1241,6 @@ reason pick the kind; the teacher sees only the kind's badge and a 해요체 rea
   the editor's reason appear while the rest are made (UC-E10). Reload, 작업 중단 and the final card keep them.
 - No English on screen: verifier evidence is translated (`presentation.check_message`) or replaced by its status's
   sentence; checks stored with "(원인: …)" lose it on screen (`SolutionReview`); a generator message that is not
-  Korean prose falls back to the kind's sentence. `server/test_reasons.py` guards every path.
+  Korean prose falls back to the kind's sentence. `server/tests/test_reasons.py` guards every path.
 - Problems are named "미적분 24번" when `Problem.subject` holds the elective section: rail, grid, focus heading, delete
   dialog, frame notices, job card, version and conflict comparisons, and the server's job summary.

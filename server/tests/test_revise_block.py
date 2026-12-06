@@ -9,10 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from server.harness import LiveHarness
-from server.test_harness import Remote
 from server.testing import Browser, RunningServer, terminal
+from server.tests.test_harness import Remote
 
-sys.path.append(str(Path(__file__).parent.parent / "engine"))
+sys.path.append(str(Path(__file__).parents[2] / "engine"))
 from providers import OpenAIResponsesProvider
 
 

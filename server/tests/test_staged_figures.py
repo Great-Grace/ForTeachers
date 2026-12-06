@@ -16,7 +16,7 @@ from server.harness import _figures, scene_figure_blocks
 from server.hwpx_export import build_hwpx
 from server.models import Solution, Step, Worksheet
 from server.pdf_export import typst_source
-from server.test_docx_export import golden_worksheet
+from server.tests.test_docx_export import golden_worksheet
 
 STAGES = [{"stepId": "", "caption": "주어진 삼각형"},
           {"stepId": "s1", "caption": "변을 그린다"},

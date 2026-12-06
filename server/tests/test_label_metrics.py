@@ -13,7 +13,7 @@ from pathlib import Path
 from server.label_metrics import measured, total
 from server.scene_spec import SceneSpec
 
-FIXTURES = Path(__file__).resolve().parent / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 CORPUS = FIXTURES / "label_corpus.json"
 BASELINE = FIXTURES / "label_baseline.json"
 PER_SCENE = ("overlap_mm2", "dropped", "outside")   # never worse in any one scene

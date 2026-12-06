@@ -12,7 +12,7 @@ from server.docx_export import build_docx, document_xml
 from server.export_document import Choices, DataTable, Figure, Para, Run
 from server.models import APIError, Problem, Solution, Worksheet
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -268,7 +268,7 @@ class DocxExportTests(unittest.TestCase):
     def test_word_prints_a_boxed_hangul_blank_as_an_equation_border_and_keeps_the_jamo(self):
         # Given: the problem text and step formula of server/test_pdf_export.py HANGUL_QUESTION (lazy import: that
         # module imports this one)
-        from server.test_pdf_export import hangul_worksheet
+        from server.tests.test_pdf_export import hangul_worksheet
         # When
         data = build_docx(hangul_worksheet(), "teacher")
         xml = part(data, "word/document.xml")

@@ -57,7 +57,7 @@ describe("Hangul inside math", () => {
     }
   });
 
-  it("is valid in a formula field (the page prints it: server/test_pdf_export.py HangulInMathTests)", () => {
+  it("is valid in a formula field (the page prints it: server/tests/test_pdf_export.py HangulInMathTests)", () => {
     expect(isValidMath("x=\\boxed{(나)}")).toBe(true);
     expect(isValidMath("\\text{ㄱ, ㄴ}")).toBe(true);
   });

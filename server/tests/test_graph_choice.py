@@ -12,8 +12,8 @@ from unittest.mock import MagicMock, patch
 from server.config import Config
 from server.harness import GenerationInput, LiveHarness
 from server.models import GraphChoice, GraphChoiceShape, Problem, User
-from server.test_figure_facts import RecordingGenerator, _make_png
 from server.testing import RunningServer, draft, terminal
+from server.tests.test_figure_facts import RecordingGenerator, _make_png
 from server.worksheets import reconcile_solution
 
 SQUARE = {"start": "zero", "end_vs_start": "higher", "monotonic": "increasing", "concavity": ["up"]}

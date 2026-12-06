@@ -14,7 +14,7 @@ from server.hwpx_export import build_hwpx
 from server.models import Asset, SourceRef, Worksheet
 from server.pdf_export import build_pdf
 from server.pdf_figures import PRINT_DPI, print_ready
-from server.test_docx_export import golden_worksheet
+from server.tests.test_docx_export import golden_worksheet
 
 IMAGE_XOBJECT = re.compile(rb"/Subtype\s*/Image")
 

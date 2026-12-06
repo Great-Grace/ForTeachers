@@ -13,10 +13,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from server.test_agent_flow import Scripted, worker
 from server.testing import RunningServer
+from server.tests.test_agent_flow import Scripted, worker
 
-AGENT = Path(__file__).parent.parent / "agent"
+AGENT = Path(__file__).parents[2] / "agent"
 sys.path.insert(0, str(AGENT))
 _spec = importlib.util.spec_from_file_location("ft_desk", AGENT / "desk.py")
 desk = importlib.util.module_from_spec(_spec)
