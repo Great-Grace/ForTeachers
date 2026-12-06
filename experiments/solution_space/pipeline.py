@@ -66,7 +66,7 @@ from method_levels import (
     method_reports,
 )
 from open_stages import OpenStages, read_paths, still_eligible
-from open_verification import normalize_moves, unused_conditions
+from open_verification import figure_length_notes, normalize_moves, unused_conditions
 from page_transcription import PageTranscription
 from policy import compile_policy, prompt_policy, select_path
 from problem_profile import at_least_xhigh, requested_depth, solve_plan, standardness
@@ -80,6 +80,7 @@ from scene import (
     salvage_scene,
     wants_drawing,
 )
+from scene_geometry import _coords
 from scene_schema import MAX_LISTED_FUNCTIONS, point_names, with_listed_functions
 from stage_execution import REVISE_TIMEOUT, StageExecution, StageRuntime
 from stage_execution import PipelineStop as PipelineStop  # noqa: PLC0414 - explicit re-export
@@ -179,12 +180,15 @@ def _graph_scene(selected, facts, problem_text: str, *, has_image: bool) -> dict
     return graph_scene(texts, [step.math or "" for step in selected.steps], problem_text, has_image=has_image)
 
 
-def _note_scene(provenance: dict, scene: dict | None) -> None:
-    """What the run says about its drawing: drawn (with what was fixed or dropped on the way) or not needed."""
+def _note_scene(provenance: dict, scene: dict | None, path=None) -> None:
+    """What the run says about its drawing: drawn (with what was fixed or dropped on the way) or not needed, and
+    the steps whose lengths the drawn figure does not bear out (for the teacher to look at, never a failure)."""
     provenance["illustration"] = "drawn" if scene else "not_needed"
     if scene:
         provenance["illustration_fixed"] = scene.get("auto_fixed") or []
         provenance["illustration_dropped"] = scene.get("dropped") or []
+        if path is not None and (notes := figure_length_notes(_coords(scene), path)):
+            provenance["figure_lengths"] = notes
 
 
 def _scene_checks(selected, facts, problem_text: str, steps: list[str], *, frame: str, max_frames: int):
@@ -552,7 +556,7 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
                 scene = None
             if scene:
                 result.provenance["illustration_source"] = "graph"
-                _note_scene(result.provenance, scene)
+                _note_scene(result.provenance, scene, selected)
                 return scene
         if runtime["calls"] >= getattr(self, "call_limit", 10) - 1:
             result.provenance["illustration"] = "skipped_call_limit"
@@ -566,7 +570,7 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
         except PipelineStop as stop:
             result.provenance["illustration"] = stop.code or stop.state
             return None
-        _note_scene(result.provenance, scene)
+        _note_scene(result.provenance, scene, selected)
         return scene
 
     def generate(self, request: GenerationRequest) -> GenerationResult:
