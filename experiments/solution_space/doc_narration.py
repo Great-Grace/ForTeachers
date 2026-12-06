@@ -21,6 +21,9 @@ from prose_checks import (
     text_problems,
 )
 from stage_contract_adapter import STRING
+from style_features import FEATURES, valid_rules
+from style_features import instructions as style_instructions
+from style_features import problems as style_problems
 
 FRAMES = ("standard", "lesson", "mistakes")
 CATEGORIES = ("concept", "condition", "case", "direction", "reading", "arithmetic")
@@ -84,14 +87,15 @@ SUMMARY_LIMIT = 120
 def frame_instructions(frame: str) -> str:
     common = (
         "title is a Korean noun phrase of at most 30 characters (spaces count) naming the approach, no English words, math only inside $...$. "
-        "each step heading is one Korean sentence in the -다 register saying what the step does, math only inside $...$. "
-        "ALL Korean prose (title excepted) uses the plain -다 register (…이다, …한다, …므로), never 합니다/하세요/요. "
+        "each step heading is one Korean sentence in the document's register saying what the step does, math only inside $...$. "
+        "ALL Korean prose (title excepted) uses the one register plan_instructions names (the plain -다 register unless "
+        "the teacher chose another). "
         "Do not address the student (너, 여러분). "
         "Use a connective (이때/따라서/즉/한편) only to join a reason to what follows from it, never the same one twice in a row. "
         "Mark cases (i), (ii). "
         "Skip mechanical arithmetic and show the key transformation. "
         "concept states the core concept and key idea for this problem. "
-        "teacher_points gives 1-2 instructional sentences for teachers in -다 register (e.g. ~하도록 지도한다; empty string if none). "
+        "teacher_points gives 1-2 instructional sentences for teachers in the document's register (e.g. ~하도록 지도한다; empty string if none). "
         "In mistakes, wrong_math is a common incorrect mathematical statement made by students "
         "in the open grammar without $ delimiters, math only and no words (empty string if none). "
         "It may be a true calculation applied to the wrong quantities. "
@@ -141,7 +145,7 @@ def frame_instructions(frame: str) -> str:
         "name quantities in words (밑넓이, 옆넓이, 둘레) and show the numbers. "
         # Shown where a solution is listed by one line; the headings of folded steps are empty, so joining the first
         # two headings gave lines such as "풀이 1 → 풀이 2" (2026-11-16)
-        "summary is exactly one Korean sentence in the -다 register, about 40-80 characters, saying how this solution "
+        "summary is exactly one Korean sentence in the document's register, about 40-80 characters, saying how this solution "
         "gets from the given conditions to the answer (which idea or method is applied to what, in order). It names "
         "the approach, not the result: it never gives the final answer and never restates the problem. No formula is "
         "needed; a formula, if any, is inside $...$ like everywhere else, and a number in plain words must come from "
@@ -396,6 +400,8 @@ def plan_instructions(plan: dict) -> str:
         n = budget.get(name, 0)
         return f"{n} sentence" if n == 1 else f"{n} sentences"
     parts = [f"Explanation depth {plan['depth']}: follow explanation_plan, which overrides any length in frame_instructions."]
+    # The teacher's approved style (ADR-016 A): the register is always named, plain -다 by default
+    parts.append("Style: " + "; ".join(style_instructions(plan.get("style"))) + ".")
     parts.append("concept must be the empty string." if plan["concept"] == "omit"
                  else f"concept: {allotted('concept', plan['concept'])}.")
     if budget is None:
@@ -613,14 +619,14 @@ def _repair_structure(output: dict, selected, densities: dict[str, str] | None) 
             mistake["text"] = _name_earlier_steps(mistake.get("text"), upto)
 
 
-def _normalize_output(output: dict) -> dict[str, list[str]]:
+def _normalize_output(output: dict, plain: bool = True) -> dict[str, list[str]]:
     """Prose fields made regular in place (x² -> $x^2$, $<=$ -> $\\le$, k=3 -> $k=3$), so what is checked is what is
     stored. Returns, by normalized text, the formulas that were written without dollars."""
     repaired: dict[str, list[str]] = {}
 
     def regular(text):
         found: list[str] = []
-        text = normalize_prose(text, found)
+        text = normalize_prose(text, found, plain)
         if found:
             repaired.setdefault(text, []).extend(found)
         return text
@@ -691,6 +697,24 @@ class _Checking:
     first_said: dict[str, str] = field(default_factory=dict)  # normalized sentence -> the block that said it first
     student_sentences: int = 0
 
+    @property
+    def rules(self) -> dict:
+        return valid_rules(self.plan.get("style"))
+
+    def style(self, label: str, text: str, full: bool = True) -> list[str]:
+        """What breaks the teacher's style in one block: the register always, the other rules (sentence length,
+        connectives) only in blocks of several sentences (`full`). The plain -다 register keeps its own check."""
+        rules = self.rules
+        if rules.get("register", "da") == "da":
+            found = register_problems(label, text)
+            others = {name: rule for name, rule in rules.items() if name != "register"}
+            if full:
+                for name, rule in others.items():
+                    found += FEATURES[name].problems(label, text, rule)
+            return found
+        return style_problems(label, text, rules) if full else FEATURES["register"].problems(label, text,
+                                                                                             rules["register"])
+
     def add_text(self, label: str, text: str, seen: str) -> None:
         found, new_jobs, new_owners = text_problems(label, text, seen, self.source_text, self.repaired.get(text, ()))
         self.problems.extend(found)
@@ -720,13 +744,13 @@ def _check_step(doc: _Checking, index: int, row: dict) -> None:
         problems.append(f"{step_id}: empty heading")
     else:
         doc.add_text(f"{row['source_step_id']} heading", heading, seen)
-        problems.extend(register_problems(f"{row['source_step_id']} heading", heading))
+        problems.extend(doc.style(f"{row['source_step_id']} heading", heading, full=False))
 
     text = row.get("explanation")
     if not isinstance(text, str) or not text.strip():
         raise ContractError("Empty explanation")
     doc.add_text(row["source_step_id"], text, seen)
-    problems.extend(register_problems(row["source_step_id"], text))
+    problems.extend(doc.style(row["source_step_id"], text))
     # A formula the page cannot print is not shown below the prose, so saying it there is no repeat
     repeats = _formula_repeats(text, selected.steps[index].math) if formula_shown(selected.steps[index].math) else []
     for segment in repeats:
@@ -774,7 +798,7 @@ def _check_concept(doc: _Checking, seen_all: str, step_texts: list[tuple[str, st
         if not low <= count <= high:
             problems.append(f"concept: expected {low}-{high} sentences, got {count}")
         doc.add_text("concept", concept, seen_all)
-        problems.extend(register_problems("concept", concept))
+        problems.extend(doc.style("concept", concept))
         problems.extend(_restatements("concept", concept, doc.source_text, step_texts))
         answer = answer_text(doc.selected.final_answer)
         if answer.strip().lower() != "proof":
@@ -833,7 +857,7 @@ def _check_mistakes(doc: _Checking, seen_all: str) -> list:
             doc.owners.append((f"mistake[{i}]", wrong_math.strip(), "wrong_math"))
         if isinstance(m.get("text"), str) and m["text"].strip():
             doc.add_text(f"mistake[{i}]", m["text"], seen_all)
-            problems.extend(register_problems(f"mistake[{i}]", m["text"]))
+            problems.extend(doc.style(f"mistake[{i}]", m["text"]))
     return mistakes
 
 
@@ -848,7 +872,7 @@ def _check_planned_block(doc: _Checking, name: str, seen_all: str, step_texts: l
         doc.problems.append(f"{name}: required for this problem")
     if isinstance(text, str) and text.strip():
         doc.add_text(name, text, seen_all)
-        doc.problems.extend(register_problems(name, text))
+        doc.problems.extend(doc.style(name, text))
         if step_texts is not None:
             doc.problems.extend(_restatements(name, text, doc.source_text, step_texts))
     return text
@@ -863,7 +887,7 @@ def _check_summary(doc: _Checking, seen_all: str) -> str:
     if summary:
         found, summary_jobs, summary_owners = text_problems("summary", summary, seen_all, doc.source_text,
                                                             doc.repaired.get(doc.output.get("summary"), ()))
-        found += register_problems("summary", summary)
+        found += doc.style("summary", summary, full=False)
         if (found or _sentence_count(summary) != 1 or len(MATH_SEGMENT.sub(r"\1", summary)) > SUMMARY_LIMIT
                 or any(not word.isupper() for word in re.findall(r"[A-Za-z]{2,}", MATH_SEGMENT.sub("", summary)))):
             summary = ""
@@ -887,7 +911,7 @@ def _check_alternative(doc: _Checking, alternative) -> str:
                 doc.problems.append(f"alternative: expected {low}-{high} sentences, got {count}")
             # Its formulas are checked against its own verified steps
             doc.add_text("alternative", alt_text, " ".join(f"{s.claim} {s.math}" for s in alternative.steps))
-            doc.problems.extend(register_problems("alternative", alt_text))
+            doc.problems.extend(doc.style("alternative", alt_text))
     return alt_text
 
 
@@ -959,10 +983,11 @@ def validate_document(output: dict, selected, source_text: str = "", frame: str 
     items = output.get("steps")
     if not isinstance(items, list) or [s.get("source_step_id") for s in items] != [s.id for s in selected.steps]:
         raise ContractError("Narration step omission, duplication or reordering")
-    repaired = _normalize_output(output)
+    plan = plan or legacy_plan(frame)
+    # -니다 is rewritten as -다 only for a document in the plain register; a teacher's -습니다 style keeps it
+    repaired = _normalize_output(output, valid_rules(plan.get("style")).get("register", "da") == "da")
     _drop_repeats(output)
 
-    plan = plan or legacy_plan(frame)
     limits = plan.get("hard") or {"concept": plan["concept"], "full": plan["full"], "brief": plan["brief"]}
     checking = _Checking(output, selected, source_text, frame, densities, plan, limits, repaired)
 

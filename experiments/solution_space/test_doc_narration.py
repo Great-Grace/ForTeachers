@@ -22,6 +22,7 @@ from doc_narration import (
     NARRATE_DOC_SCHEMA,
     explanation_plan,
     frame_instructions,
+    legacy_plan,
     plan_instructions,
     step_densities,
     unfold_reason,
@@ -379,6 +380,31 @@ class DocNarrationTests(unittest.TestCase):
         with self.assertRaises(ContractError) as caught:
             validate_document(doc, PATH, SOURCE, "standard")
         self.assertTrue(any("use the plain -다 register" in d for d in caught.exception.details))
+
+    def test_a_teacher_s_formal_register_is_kept_asked_for_and_checked(self):
+        # ADR-016 A: an approved -습니다 style is named in the plan's instructions, not rewritten as -다, and a
+        # sentence left in -다 is what is wrong
+        plan = {**legacy_plan("standard"), "style": {"register": "hamnida"}}
+        formal = make_doc("standard", concept="이 문제는 등식의 성질을 이용하여 일차방정식을 해결하는 문제입니다.",
+                          steps=[{"source_step_id": "s1", "heading": "상수항을 이항합니다.",
+                                  "explanation": "양변에서 3을 빼서 상수항을 없앱니다."}],
+                          check="$x=4$를 원래 방정식에 대입하여 확인합니다.",
+                          teacher_points="이항할 때 부호 처리에 주의하도록 지도합니다.")
+        validated = validate_document(formal, PATH, SOURCE, "standard", plan=plan)
+        self.assertIn("상수항을 없앱니다.", str(validated))
+        with self.assertRaises(ContractError) as caught:
+            validate_document(make_doc("standard"), PATH, SOURCE, "standard", plan=plan)
+        self.assertTrue(any("concept: end every sentence in -습니다체" in d for d in caught.exception.details))
+        self.assertIn("-습니다 register", plan_instructions({**explanation_plan(PATH, "standard", "standard", {"s1": "full"}),
+                                                            "style": {"register": "hamnida"}}))
+        self.assertIn("plain -다 register", plan_instructions(explanation_plan(PATH, "standard", "standard", {"s1": "full"})))
+
+    def test_a_sentence_length_rule_is_held_in_blocks_of_several_sentences(self):
+        long = "등식의 양변에서 같은 수를 빼도 등식이 그대로 성립한다는 성질을 이용해 상수항을 우변으로 옮겨 정리한다."
+        plan = {**legacy_plan("lesson"), "style": {"sentence_length": {"max": 20}}}
+        with self.assertRaises(ContractError) as caught:
+            validate_document(make_doc("lesson", concept=f"{long} {long}"), PATH, SOURCE, "lesson", plan=plan)
+        self.assertTrue(any(d.startswith("concept: sentences run about") for d in caught.exception.details))
 
     def test_raw_math_in_prose_gets_its_dollars_and_is_checked(self):
         # Given: prose containing a formula outside $...$

@@ -7,6 +7,7 @@ feedback event and approves it at once; the inferred granularity proposal waits 
 
 from __future__ import annotations
 
+import json
 import statistics
 import uuid
 from typing import TYPE_CHECKING
@@ -74,6 +75,20 @@ def _verified(result, path: dict) -> bool:
     return bool(mine) and all(c.get("status") == "pass" for c in mine)
 
 
+def _described_rules(rules) -> list[str]:
+    """The approved rules of prose as the screen lists them."""
+    from style_features import REGISTER_NAMES, valid_rules
+    described = []
+    for name, rule in valid_rules(rules).items():
+        if name == "register":
+            described.append(f"문체: {REGISTER_NAMES[rule]}")
+        elif name == "sentence_length":
+            described.append(f"문장 길이: {rule.get('max', rule.get('min'))}자 {'안팎 이하' if 'max' in rule else '안팎 이상'}")
+        elif name == "connectives":
+            described.append(f"연결어: {'적게' if rule == 'fewer' else '이어 쓰기'}")
+    return described
+
+
 class Style:
     def __init__(self, db: Database, store, worksheets: Worksheets):
         self.db, self.store, self.worksheets = db, store, worksheets
@@ -96,6 +111,7 @@ class Style:
                 "emphasis": list(policy.get("emphasis") or []), "instructions": policy.get("raw_instructions", ""),
                 "methods": methods,
             },
+            "styleRules": _described_rules(policy.get("style_rules")),
             "methodCatalog": [{"id": m["id"], "name": m["name"], "hint": m.get("hint", "")} for m in method_catalog()
                               if m["id"] not in ROUTINE_MOVES and m["id"] not in aliases],
             "versions": [{"version": v["version"], "createdAt": v["created_at"], "source": v["source"]}
@@ -161,19 +177,25 @@ class Style:
             events = list_events(self.db.connection, user.id, created)
             dismissed = {r["proposal"] for r in self.db.connection.execute(
                 "SELECT proposal FROM style_dismissals WHERE owner=?", (user.id,))}
-        ratios = []
+        ratios, edits = [], []
         for event in events:
             payload = event["payload"]
             if event["kind"] == "block_edited" and payload.get("kind") in PROSE_KINDS:
                 before, after = (payload.get("before") or {}).get("body") or "", (payload.get("after") or {}).get("body") or ""
                 if before.strip():
                     ratios.append(len(after) / len(before))
+                    edits.append((before, after))
             elif event["kind"] == "assist_accepted":
                 instruction = payload.get("instruction") or ""
                 if any(word in instruction for word in SHORTER_WORDS):
                     ratios.append(0.5)
                 elif any(word in instruction for word in LONGER_WORDS):
                     ratios.append(2.0)
+        found = self._granularity_proposal(policy, ratios, dismissed)
+        return found + self._style_proposals(policy, edits, dismissed)
+
+    def _granularity_proposal(self, policy: dict, ratios: list[float], dismissed: set[str]) -> list[dict]:
+        version = policy["version"]
         if len(ratios) < PROPOSAL_MIN_EDITS:
             return []
         median = statistics.median(ratios)
@@ -194,6 +216,22 @@ class Style:
         detail += f" 설명 세밀도를 '{label}'{_ro(label)} 바꾸면 다음 해설부터 적용돼요."
         return [{"id": proposal_id, "kind": "granularity", "title": title, "detail": detail, "target": target}]
 
+    @staticmethod
+    def _style_proposals(policy: dict, edits: list[tuple[str, str]], dismissed: set[str]) -> list[dict]:
+        """Rules of prose the teacher's edits keep making (ADR-016 A): measured by the same features the narrate
+        stage is then checked with, each shown with the sentences it was learned from."""
+        from style_features import Edit, proposals
+        found = []
+        for proposal in proposals([Edit(before, after) for before, after in edits], policy.get("style_rules") or {}):
+            target = json.dumps(proposal["rule"], ensure_ascii=False, sort_keys=True)
+            proposal_id = f"style:{policy['version']}:{proposal['feature']}:{target}"[:200]
+            if proposal_id in dismissed:
+                continue
+            found.append({"id": proposal_id, "kind": "style", "title": proposal["title"],
+                          "detail": proposal["detail"] + " 반영하면 다음 해설부터 적용되고, 판본 기록에서 되돌릴 수 있어요.",
+                          "target": target, "feature": proposal["feature"], "evidence": proposal["evidence"]})
+        return found
+
     def _proposal(self, user: User, proposal_id: str) -> tuple[dict, dict]:
         policy = self.store.get_policy(user.id)
         proposal = next((p for p in self._proposals(user, policy) if p["id"] == proposal_id), None)
@@ -203,7 +241,12 @@ class Style:
 
     def approve_proposal(self, user: User, proposal_id: str) -> dict:
         policy, proposal = self._proposal(user, proposal_id)
-        self._save(user, policy["version"], {"granularity": proposal["target"]}, "proposal")
+        if proposal["kind"] == "style":
+            from style_features import valid_rules
+            rules = {**valid_rules(policy.get("style_rules")), proposal["feature"]: json.loads(proposal["target"])}
+            self._save(user, policy["version"], {"style_rules": valid_rules(rules)}, "proposal")
+        else:
+            self._save(user, policy["version"], {"granularity": proposal["target"]}, "proposal")
         return self.view(user)
 
     def dismiss_proposal(self, user: User, proposal_id: str) -> dict:

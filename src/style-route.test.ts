@@ -33,7 +33,7 @@ beforeEach(() => {
   api.getWorksheets.mockResolvedValue({ worksheets: [] });
   api.getStyle.mockResolvedValue({
     policy: { version: 1, granularity: "normal", emphasis: [], instructions: "", methods: {} },
-    methodCatalog: [], versions: [{ version: 1, createdAt: "2026-11-01T00:00:00Z", source: "initial" }], proposals: [],
+    methodCatalog: [], versions: [{ version: 1, createdAt: "2026-11-01T00:00:00Z", source: "initial" }], proposals: [], styleRules: [],
   });
   container = document.createElement("div");
   document.body.appendChild(container);

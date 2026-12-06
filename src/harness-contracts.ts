@@ -343,7 +343,13 @@ export const styleSchema = z.object({
   /** Newest first. */
   versions: z.array(z.object({ version: z.number().int().nonnegative(), createdAt: z.string(), source: styleVersionSourceSchema })),
   /** Against the current version, dismissed ones left out. */
-  proposals: z.array(z.object({ id: z.string(), kind: z.string(), title: z.string(), detail: z.string(), target: z.string() })),
+  proposals: z.array(z.object({
+    id: z.string(), kind: z.string(), title: z.string(), detail: z.string(), target: z.string(),
+    /** A rule of prose (ADR-016 A) shows the edited sentences it was learned from. */
+    evidence: z.array(z.object({ before: z.string(), after: z.string() })).default([]),
+  })),
+  /** The approved rules of prose, as sentences; they change through proposals and roll back with the versions. */
+  styleRules: z.array(z.string()).default([]),
 });
 /** What PUT /api/style takes: the whole policy, pinned to the version the teacher was looking at. */
 export const styleInputSchema = stylePolicySchema.omit({ version: true }).extend({ expectedVersion: z.number().int().nonnegative() });

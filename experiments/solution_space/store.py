@@ -19,11 +19,12 @@ from store_feedback import StoreFeedback, _now, _version
 from store_feedback import (
     StoreValidationError as StoreValidationError,  # noqa: PLC0414 - explicit re-export
 )
+from style_features import valid_rules
 
 # Who made a policy version (ADR-012): the first snapshot, the style screen, a method choice on a solution,
 # an approved inferred proposal, or a rollback
 POLICY_SOURCES = frozenset({"initial", "settings", "method", "proposal", "rollback"})
-EDITABLE_POLICY_KEYS = frozenset({"granularity", "emphasis", "raw_instructions", "move_preferences"})
+EDITABLE_POLICY_KEYS = frozenset({"granularity", "emphasis", "raw_instructions", "move_preferences", "style_rules"})
 GRANULARITIES = frozenset({"coarse", "normal", "fine"})
 
 
@@ -165,6 +166,8 @@ class RunStore(StoreFeedback):
             raise StoreValidationError("emphasis must be a list of strings")
         if "raw_instructions" in changes and not isinstance(changes["raw_instructions"], str):
             raise StoreValidationError("raw_instructions must be a string")
+        if "style_rules" in changes and changes["style_rules"] != valid_rules(changes["style_rules"]):
+            raise StoreValidationError("style_rules holds only the rules style_features knows")
         if "move_preferences" in changes:
             if not isinstance(changes["move_preferences"], dict):
                 raise StoreValidationError("move_preferences must be an object")

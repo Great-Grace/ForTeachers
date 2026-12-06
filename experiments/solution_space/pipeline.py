@@ -795,6 +795,10 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
         run.explanation = explanation = plan_explanation(
             selected, eligible, run.pre, run.audience, run.ingested.text, request.direction.get("frame", "standard"),
             depth)
+        if run.compiled.get("style_rules"):
+            # The teacher's approved style rules travel in the plan: the narrate prompt names them and the check
+            # holds the explanation to them (ADR-016 A)
+            explanation.plan["style"] = run.compiled["style_rules"]
         result.provenance["step_density"] = explanation.densities
         result.provenance["profile"]["explanation_plan"] = explanation.plan
 
