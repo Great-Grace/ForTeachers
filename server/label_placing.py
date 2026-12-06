@@ -64,9 +64,10 @@ class SceneLayout:
     points: tuple[tuple[str, tuple[float, float]], ...]
     circles: tuple[tuple[float, float, float], ...]
     shaded: tuple[tuple[tuple[float, float], ...], ...]
-    width: float
+    width: float  # the right edge, grown past the canvas when a name stands there
     height: float
     strokes: tuple[tuple[str, tuple[tuple[float, float], ...]], ...] = ()  # every drawn line (owner, samples in mm)
+    left: float = 0.0  # the drawing's left edge is at -left (a name standing past the canvas's left edge)
 
 
 class Stroke:
@@ -188,6 +189,11 @@ LEADER_ANCHORS = (0.5, 0.35, 0.65, 0.25, 0.75)  # where on its segment a leader 
 LEADER_BESIDE_MM, LEADER_BESIDE_SAMPLES = 4.0, 24  # crossing a stroke straight passes 4 mm of it in about 16 samples
 LEADER_SHIFTS = (0.0, -10.0, 10.0)  # a slanted leader, when a straight one runs beside an axis (live run K)
 ON_STROKE_MM = 0.3  # a segment whose ends and middle are this close to another stroke lies on it
+# A point name may stand past the canvas's left or right edge by this much, the drawing growing to hold it: a long
+# coordinate name (A(2√5/5, 2√5/5)) found no spot beside its dot inside 64 mm and sat across the y-axis far from it
+# (live run L, 2026-12-06). Each millimetre outside costs, so the canvas grows only when no spot inside is as good.
+GROW_MM = 12.0
+W_GROW = 1.5
 W_LEADER_OFF_MIDDLE = 20  # a leader from off the middle, against one from the middle (0.25 off costs 5)
 LEADER_ALONG_SAMPLES = 4  # leader samples (0.5 mm apart) beside one stroke: more runs along it, fewer cross it
 
@@ -253,6 +259,7 @@ class _Placer:
         self.dropped: list[tuple[str, str]] = []
         self.notes: list[tuple[str, str]] = []
         self.requests: list[_Request] = []
+        self.grow: tuple[float, float] = (0.0, 0.0)  # mm the drawing extends past its left and right edges
         self._grid: _Grid | None = None
 
     # ---- what the drawing asks for
@@ -349,10 +356,15 @@ class _Placer:
     def solve(self) -> None:
         """Choose every collected label's spot together and write them out."""
         requests, self.requests = self.requests, []
-        if not requests:
-            return
-        obstacles = list(self.labels)
-        chosen = _choose(requests, obstacles)
+        if requests:
+            obstacles = list(self.labels)
+            self._write(requests, _choose(requests, obstacles), obstacles)
+        # a later frame of a staged scene puts its names back in the full figure's boxes, past the edge as there
+        boxes = [label.box for label in self.labels]
+        # how far the drawing grows to the left and right to hold the names placed past its edges
+        self.grow = (max([0.0, *(-box[0] for box in boxes)]), max([0.0, *(box[2] - self.width for box in boxes)]))
+
+    def _write(self, requests: list[_Request], chosen: dict[int, int | None], obstacles: list[PlacedLabel]) -> None:
         for request in requests:
             index = chosen.get(id(request))
             if index is None and request.crowd:
@@ -455,9 +467,9 @@ class _Placer:
 
     def _name_cost(self, box: tuple[float, float, float, float], name: str,
                    dot: tuple[float, float, float, float] | None) -> float:
-        if not _inside(box, self.width, self.height):
+        if box[1] < 0 or box[3] > self.height or box[0] < -GROW_MM or box[2] > self.width + GROW_MM:
             return INF
-        cost = self._dots_cost(box, skip=name)
+        cost = self._dots_cost(box, skip=name) + W_GROW * (max(0.0, -box[0]) + max(0.0, box[2] - self.width))
         if cost == INF:
             return INF
         if dot is not None:

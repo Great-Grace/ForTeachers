@@ -60,7 +60,7 @@ def measure(layout: SceneLayout, millis: float = 0.0) -> LabelMetrics:
     far = sum(1 for label in labels if label.kind == "point" and label.owner in dots
               and math.dist(((label.box[0] + label.box[2]) / 2, (label.box[1] + label.box[3]) / 2),
                             dots[label.owner]) > FAR_NAME_MM)
-    outside = sum(1 for label in labels if label.box[0] < 0 or label.box[1] < 0
+    outside = sum(1 for label in labels if label.box[0] < -layout.left or label.box[1] < 0
                   or label.box[2] > layout.width or label.box[3] > layout.height)
     return LabelMetrics(round(overlap, 2), ink, len(layout.dropped), len(layout.notes), far, outside, round(millis, 1))
 

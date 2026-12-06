@@ -41,8 +41,13 @@ from server.typst_text import string as string  # noqa: PLC0414 - explicit re-ex
 TEMPLATE = Path(__file__).with_name("pdf_template.typ")
 
 
-# A Hangul particle set flush against inline math reads as part of it ("$8$이다" as "80이다"): keep a hair space.
+# A Hangul particle set flush against inline math that ends in a digit reads as part of it ("$8$이다" as "80이다"):
+# keep a hair space there. After a letter or a bar ("$\\overline{CH}$가") the space read as a word space.
 PARTICLE_GAP = "#h(0.2em)"
+
+
+def _ends_in_digit(math: str) -> bool:
+    return bool(re.search(r"[0-9]\s*$", math))
 
 
 def _hangul_first(text: str) -> bool:
@@ -58,7 +63,7 @@ def plain_markup(text: str) -> str:
             parts.append(f"${value}$")
         else:
             parts.append((PARTICLE_GAP if after_math and _hangul_first(value) else "") + f"#{string(value)}")
-        after_math = kind == "math"
+        after_math = kind == "math" and _ends_in_digit(value)
     return "".join(parts)
 
 
@@ -97,11 +102,12 @@ def runs_markup(runs: list[Run], display: bool = False) -> str:
         gap = PARTICLE_GAP if after_math and not display and _hangul_first(run.text) and not run.formula else ""
         if run.formula:
             parts.append(math_markup(run, display))
-            after_math = True
+            after_math = _ends_in_digit(run.text or "")
             continue
         text = plain_markup(run.text) if run.text else ""
         parts.append(f'{gap}#text(weight: "semibold")[{text}]' if run.bold else gap + text)
-        after_math = text.endswith("$")
+        pieces = [(kind, value) for kind, value in segments(run.text or "") if value]
+        after_math = bool(pieces) and pieces[-1][0] == "math" and _ends_in_digit(pieces[-1][1])
     return "".join(parts)
 
 

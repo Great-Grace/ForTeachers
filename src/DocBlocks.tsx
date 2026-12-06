@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Diagram, Problem } from "./harness-contracts";
 import { CATEGORY_LABELS, diagramAlt, layoutProblem } from "./doc-blocks";
 import type { Edition } from "./doc-blocks";
-import { mathMarkup, mathSegments, mathSpeech } from "./math";
+import { endsInDigit, mathMarkup, mathSegments, mathSpeech } from "./math";
 import { renderDiagram } from "./saas";
 import { Notice } from "./ui";
 import "./styles/doc-blocks.css";
@@ -25,15 +25,16 @@ export function MathText({ value }: { readonly value: string }) {
   }
 }
 
-/** Prose with $inline LaTeX$; a segment KaTeX cannot parse is shown as written. A particle set flush against the
- * math ("$2x=8$이다") can read as another number ("80이다"), so math followed by a Hangul syllable gets a small gap. */
+/** Prose with $inline LaTeX$; a segment KaTeX cannot parse is shown as written. A particle set flush against math
+ * that ends in a digit ("$2x=8$이다") can read as another number ("80이다"), so only that math gets a small gap
+ * before a Hangul syllable; after a letter or a bar ("$\overline{CH}$가") the gap read as a word space. */
 export function RichText({ text }: { readonly text: string }) {
   const segments = mathSegments(text);
   return <>{segments.map((segment, index) => {
     const key = segment.start;
     if (!segment.math) return <span key={key}>{segment.value}</span>;
     const next = segments[index + 1];
-    const beforeHangul = Boolean(next && !next.math && /^[가-힣]/.test(next.value));
+    const beforeHangul = Boolean(next && !next.math && /^[가-힣]/.test(next.value) && endsInDigit(segment.value));
     try {
       // biome-ignore lint/security/noDangerouslySetInnerHtml: KaTeX renderToString 출력(trust:false, throwOnError)이다.
       return <span key={key} className={beforeHangul ? "math-inline before-hangul" : "math-inline"} role="math" aria-label={mathSpeech(segment.value)} dangerouslySetInnerHTML={{ __html: mathMarkup(segment.value, false) }} />;

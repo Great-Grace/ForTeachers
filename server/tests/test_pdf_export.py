@@ -23,7 +23,7 @@ from server.export_document import (
     worksheet_items,
 )
 from server.models import APIError
-from server.pdf_export import TEMPLATE, build_pdf, math_markup, typst_source
+from server.pdf_export import PARTICLE_GAP, TEMPLATE, build_pdf, math_markup, runs_markup, typst_source
 from server.tests.test_docx_export import draft_only_text, golden_worksheet, partial_worksheet, squashed
 
 
@@ -221,6 +221,14 @@ class PdfExportTests(unittest.TestCase):
 
 QUESTION = ("다음 조건을 만족시키는 함수의 개수는? [3점]\n(가) $f(1)=2$\n(나) $f(2)=3$\n$x^2+1=0$\n"
             "① $1$  ② $2$  ③ $3$  ④ $4$  ⑤ $5$")
+
+
+class ParticleGapTests(unittest.TestCase):
+    def test_a_particle_keeps_a_hair_space_only_after_math_ending_in_a_digit(self):
+        # "$8$이다" can read as "80이다"; "$\\overline{CH}$가" cannot, and a space there reads as a word space
+        self.assertIn(PARTICLE_GAP, runs_markup(rich("따라서 $x=8$이다.")))
+        self.assertNotIn(PARTICLE_GAP, runs_markup(rich("$\\overline{CH}$가 $\\overline{AB}$에 수직이다.")))
+        self.assertNotIn(PARTICLE_GAP, runs_markup(rich("$\\frac{2}{3}$이다.")))
 
 
 class ClosingFormulaTests(unittest.TestCase):

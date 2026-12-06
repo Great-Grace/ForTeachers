@@ -88,3 +88,9 @@ export function mathSpeech(latex: string): string {
     .replace(/-/g, "−");
   return text.replace(/\s+/g, " ").trim();
 }
+
+/** Math whose last character, as written, is a digit: the one a following Hangul particle can be misread with
+ * ("$8$이다" as "80이다"), so only it gets a gap before the particle (src/DocBlocks.tsx, server/pdf_export.py). */
+export function endsInDigit(math: string): boolean {
+  return /[0-9]\s*$/.test(math);
+}
