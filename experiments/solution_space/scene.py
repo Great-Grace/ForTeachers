@@ -9,6 +9,7 @@ lengths hold. A scene that fails any check is sent back with the reasons, and is
 
 from __future__ import annotations
 
+import math
 import re
 
 from contracts import ContractError
@@ -21,7 +22,7 @@ from scene_checks import (
     _value_display_issues,
 )
 from scene_construct import with_constructions
-from scene_geometry import _coords
+from scene_geometry import _close, _coords, _stage
 from scene_geometry import _function as _function  # noqa: PLC0414 - explicit re-export
 from scene_geometry import _number as _number  # noqa: PLC0414 - explicit re-export
 from scene_geometry import known_functions as known_functions  # noqa: PLC0414 - explicit re-export
@@ -37,6 +38,7 @@ from scene_schema import STAGE_SCHEMA as STAGE_SCHEMA  # noqa: PLC0414 - explici
 from scene_schema import wants_drawing as wants_drawing  # noqa: PLC0414 - explicit re-export
 from scene_stages import _merge_stage, _stage_issues
 from scene_steps import (
+    _math_exprs,
     _stage_text,
 )
 from scene_ties import _spoken_by_steps
@@ -212,6 +214,22 @@ def _prune_untied(output: dict, steps: list[str], given: str, step_ids: list[str
     return output, notes
 
 
+def _printed_step_lengths(output: dict, stage_math: dict[int, str]) -> tuple[dict, list[str]]:
+    """A stage whose step computes a length that exactly one of its new segments has, left without a label: the
+    value is printed on it here instead of a figure call being spent to add it (live run K: CH = √3)."""
+    points, notes = _coords(output), []
+    segments = [dict(s) for s in output.get("segments") or []]
+    for k, text in stage_math.items():
+        for value, expr in _math_exprs(text):
+            carrying = [s for s in segments if _stage(s) == k and {s.get("from"), s.get("to")} <= points.keys()
+                        and _close(math.dist(points[s["from"]], points[s["to"]]), value)]
+            if len(carrying) == 1 and not str(carrying[0].get("length") or "").strip():
+                carrying[0]["length"] = expr
+                notes.append(f"printed {expr} on segment {carrying[0]['from']}{carrying[0]['to']}, the length its step "
+                             "computes")
+    return ({**output, "segments": segments}, notes) if notes else (output, [])
+
+
 def _stage_math(stages: list, step_ids: list[str] | None, step_math: list[str] | None) -> dict[int, str]:
     """The math of the step each stage after 0 shows, for the stages whose step is known."""
     found = {}
@@ -279,15 +297,21 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
         return None
     max_frames = stage_cap(frame, max_frames)
     output, construction_issues = with_constructions(output)
+    if construction_issues:
+        # A point that cannot be built cannot be drawn: the drawing checks below would only report its empty y
+        raise _rejected("Scene does not match its own coordinates", construction_issues)
     output, origin_fixes = _without_bare_origin(output, [*(steps or []), given])
     output, directrix_fixes = _without_directrix_ends(output, [*(steps or []), given])
     output, conic_indexes, conic_issues, conic_fixes = _placed_on_conics(output, conics, given, steps)
     output, fixes = _auto_fix(output, max_frames)
+    if step_math is not None and isinstance(output.get("stages"), list):
+        output, length_fixes = _printed_step_lengths(output, _stage_math(output["stages"], step_ids, step_math))
+        fixes = [*fixes, *length_fixes]
     notes: list[str] = []
     steps = _text_steps(steps)
     if steps is not None and drop_untied:
         output, notes = _prune_untied(output, steps, given, step_ids)
-    issues: list[str] = [*construction_issues, *conic_issues]
+    issues: list[str] = list(conic_issues)
     points, curves, aux = _element_issues(output, functions, conic_indexes, issues)
     issues.extend(_stage_issues(output, steps, step_ids, max_frames))
     issues.extend(_radius_issues(output))

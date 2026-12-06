@@ -14574,5 +14574,87 @@
 "segments": [],
 "stages": []
 }
+},
+{
+"id": "K:fig-ellipse-line:2",
+"spec": {
+"schemaVersion": "3",
+"kind": "scene",
+"caption": "타원과 직선의 교점",
+"axes": true,
+"stages": [
+{
+"stepId": "",
+"caption": ""
+},
+{
+"stepId": "s2",
+"caption": "교점 A, B"
+},
+{
+"stepId": "s3",
+"caption": "선분 AB"
+}
+],
+"frame": 2,
+"points": [
+{
+"name": "A",
+"x": "2*sqrt(5)/5",
+"y": "2*sqrt(5)/5",
+"aux": false,
+"showCoordinates": true,
+"stage": 1
+},
+{
+"name": "B",
+"x": "-2*sqrt(5)/5",
+"y": "-2*sqrt(5)/5",
+"aux": false,
+"showCoordinates": true,
+"stage": 1
+}
+],
+"segments": [
+{
+"a": "A",
+"b": "B",
+"aux": false,
+"length": "4*sqrt(10)/5",
+"stage": 2
+}
+],
+"polygons": [],
+"circles": [],
+"curves": [
+{
+"expr": "x",
+"start": "-2",
+"end": "2",
+"label": "y=x",
+"aux": false,
+"stage": 0
+}
+],
+"conics": [
+{
+"kind": "ellipse",
+"h": "0",
+"k": "0",
+"a": "2",
+"b": "1",
+"p": "1",
+"axis": "x",
+"reach": "",
+"asymptotes": false,
+"directrix": false,
+"aux": false,
+"stage": 0
+}
+],
+"regions": [],
+"marks": [],
+"aux": []
+}
 }
 ]

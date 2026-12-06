@@ -24,12 +24,18 @@ from contracts import CheckReport, ExtractedFacts, GeneratedPath
 PREMISES = frozenset({"right_angle", "similar"})
 
 
-def _checked_subject(check, math: str) -> str:
-    """What a check is judged on: the step's math, or the premise or answer its parameters name."""
+def _checked_subject(check, math: str, premises: frozenset[str] = frozenset()) -> str:
+    """What a check is judged on: the step's math, or the premise or answer its parameters name. A premise is named
+    by a parameter whose value is the premise ({"math": "right_angle"}, {"statement": "right_angle"}) or whose key is
+    ({"similar": true}); a premise check that names none, on a problem with one premise (`premises`), is about that
+    one (live run K, 2026-12-06)."""
     parameters = check.parameters if isinstance(check.parameters, dict) else {}
     if check.kind == "premise" and math not in PREMISES:
-        named = parameters.get("math") if parameters.get("math") in PREMISES else next(
-            (key for key, value in parameters.items() if key in PREMISES and value in (True, "true")), None)
+        named = next((value for value in parameters.values() if isinstance(value, str) and value in PREMISES), None)
+        named = named or next((key for key, value in parameters.items() if key in PREMISES and value in (True, "true")),
+                              None)
+        if named is None and not parameters and len(premises) == 1:
+            (named,) = premises
         return named or math
     if check.kind == "answer" and isinstance(parameters.get("answer"), str):
         return parameters["answer"]
@@ -148,7 +154,7 @@ def verify_path(facts: ExtractedFacts, path: GeneratedPath) -> list[CheckReport]
                 # up, and the value an answer check states. Either is then checked against the facts as if written
                 # in the math. Anything else is ignored. Refusing them cost three explore repairs on correct paths
                 # (live runs I and J, 2026-12-06).
-                _check_math(check.kind, _checked_subject(check, step.math), problem)
+                _check_math(check.kind, _checked_subject(check, step.math, PREMISES & set(problem.required)), problem)
                 if check.kind == "answer" and "answer" in check.parameters and not _same_answer(
                     _read_answer(check.parameters["answer"], problem), problem.answer
                 ):

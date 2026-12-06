@@ -84,7 +84,7 @@ ILLUSTRATE_TASK = (
     "build holds exactly: midpoint(A, B); divide(A, B, m, n) (internal division m:n); foot(P, A, B) (foot of the "
     "perpendicular from P to line AB); meet(A, B, C, D) (lines AB and CD); polar(A, r, t) (r from A at t degrees from "
     "the positive x-axis, e.g. B polar(A, 5, 0) and C polar(A, 3, 60) for AB=5, AC=3, angle A=60); rotate(P, C, t); "
-    "reflect(P, A, B) (in line AB); circle_line(O, r, A, B, k) (k-th point, 1 or 2 by x, where line AB meets the circle "
+    "reflect(P, A, B) (in line AB), reflect(P, M) (in point M); circle_line(O, r, A, B, k) (k-th point, 1 or 2 by x, where line AB meets the circle "
     "centred O with radius r); on(k, a) (the point of curve k at x=a; on(k, a, -1) the lower one on a conic); focus(k, "
     "i), vertex(k, i), centre(k) (i-th focus or vertex of conic curve k: 1 on the positive side of its axis, (5, 0) for "
     "x^2/9-y^2/16=1, 2 on the negative side; name each focus as the problem does, so a printed PF is the distance to "

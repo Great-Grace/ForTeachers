@@ -11,7 +11,7 @@ before the scene is checked, so the condition holds by construction:
     meet(A, B, C, D)          where lines AB and CD meet
     polar(A, r, t)            r from A in direction t degrees (counter-clockwise from the positive x-axis)
     rotate(P, C, t)           P turned t degrees about C
-    reflect(P, A, B)          P mirrored in line AB
+    reflect(P, A, B)          P mirrored in line AB; reflect(P, M) P mirrored in the point M
     circle_line(O, r, A, B, k) the k-th (1 or 2, by x then y) point where line AB meets the circle centred O, radius r
     on(k, a)                  the point of curve k (index into curves) at x = a; on(k, a, -1) the lower one on a conic
     focus(k, i), vertex(k, i) the i-th (1 or 2) focus or vertex of the conic curve k
@@ -41,7 +41,7 @@ from conics import ConicError, read_conic
 from scene_geometry import _function
 
 CALL = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$")
-WORDS = {"midpoint": 2, "divide": 4, "foot": 3, "meet": 4, "polar": 3, "rotate": 3, "reflect": 3,
+WORDS = {"midpoint": 2, "divide": 4, "foot": 3, "meet": 4, "polar": 3, "rotate": 3, "reflect": (2, 3),
          "circle_line": 5, "on": (2, 3), "focus": (1, 2), "vertex": (1, 2), "centre": 1, "center": 1,
          "directrix_foot": 2, "on_circle": 3, "circle_circle": 5, "tangent_point": 4, "shift": 3, "scale": 3,
          "divide_out": 4, "centroid": 3, "incenter": 3, "circumcenter": 3, "orthocenter": 3, "curve_meet": 3}
@@ -141,6 +141,11 @@ def _build(word: str, args: list[str], get, output: dict) -> tuple[sp.Expr, sp.E
                 cy + (px - cx) * sp.sin(t) + (py - cy) * sp.cos(t))
     if word == "reflect":
         p = sp.Point(*get(args[0]))
+        if len(args) == 2 or get(args[1]) == get(args[2]):
+            # A line through one point twice is that point: reflect(B, M, M) meant the point symmetric to B about M,
+            # the fourth vertex of a parallelogram (live run K)
+            centre = sp.Point(*get(args[1]))
+            return 2 * centre.x - p.x, 2 * centre.y - p.y
         foot = _line(get(args[1]), get(args[2])).projection(p)
         return 2 * foot.x - p.x, 2 * foot.y - p.y
     if word == "circle_line":

@@ -193,5 +193,36 @@ class LiveRunITests(unittest.TestCase):
         self.assertIn(("A", "G", 1), [(s["from"], s["to"], s.get("stage")) for s in checked["segments"]])
 
 
+class LiveRunKTests(unittest.TestCase):
+    """What live run K (2026-12-06) sent back."""
+
+    def test_a_point_mirrored_in_a_point(self):
+        found = coordinates(scene([point("A", "1", "1"), point("C", "6", "5"), point("B", "5", "2"),
+                                   point("M", "midpoint(A, C)"), point("D", "reflect(B, M)"), point("E", "reflect(B, M, M)")]))
+        self.assertEqual(found["D"], ("2", "4"))
+        self.assertEqual(found["E"], ("2", "4"))  # a line through M twice is the point M
+
+    def test_a_point_that_cannot_be_built_is_reported_before_the_drawing_checks(self):
+        output = scene([point("A", "0", "0"), point("B", "1", "0"), point("D", "rotate(B, Z, 90)")],
+                       segments=[{"from": "A", "to": "B", "aux": False, "length": ""}])
+        with self.assertRaises(ContractError) as raised:
+            check_scene(output, given="선분 AB")
+        self.assertEqual(raised.exception.details, ["point D: rotate(B, Z, 90) cannot be built: there is no point Z"])
+
+    def test_the_length_a_step_computes_is_printed_on_its_one_new_segment(self):
+        staged = lambda item, k: {**item, "stage": k}
+        output = scene([staged(point("A", "0", "0"), 0), staged(point("B", "polar(A, 4, 0)"), 0),
+                        staged(point("C", "polar(A, 2, 60)"), 0), staged({**point("H", "foot(C, A, B)"), "aux": True}, 1)],
+                       segments=[staged({"from": "A", "to": "B", "aux": False, "length": "4"}, 0),
+                                 staged({"from": "A", "to": "C", "aux": False, "length": "2"}, 0),
+                                 staged({"from": "C", "to": "H", "aux": True, "length": ""}, 1)],
+                       marks=[staged({"kind": "right_angle", "vertex": "H", "from": "C", "to": "B", "value": ""}, 1)],
+                       stages=[{"caption": "", "stepId": ""}, {"caption": "높이 CH", "stepId": "s1"}])
+        checked = check_scene(output, steps=["수선의 발 H에서 CH의 길이를 구한다"], step_ids=["s1"],
+                              step_math=["CH=sqrt(2^2-1^2)=sqrt(3)"], given="삼각형 ABC에서 AB=4, AC=2")
+        self.assertEqual(next(s for s in checked["segments"] if s["from"] == "C")["length"], "sqrt(3)")
+        self.assertTrue(any("printed sqrt(3) on segment CH" in note for note in checked["auto_fixed"]))
+
+
 if __name__ == "__main__":
     unittest.main()

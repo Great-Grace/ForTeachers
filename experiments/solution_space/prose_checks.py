@@ -345,13 +345,27 @@ def _rounded_values(texts: list[str]) -> set[str]:
     return out
 
 
+DEGREES = re.compile(r"(\d+(?:\.\d+)?)\s*(?:°|\^\\circ|\^\{\\circ\})")
+
+
+def angle_closure(text: str) -> set[str]:
+    """The angles a sentence may name without a formula, given the angles stated: what is left of a right angle, a
+    straight angle or a triangle (∠A = 60° and a right angle at H make ∠C = 30°; live run K, 2026-12-06)."""
+    angles = {float(a) for a in DEGREES.findall(text)}
+    if "직각" in text or "perp" in text:
+        angles.add(90.0)
+    found = {90 - a for a in angles} | {180 - a for a in angles}
+    found |= {180 - a - b for a in angles for b in angles}
+    return {f"{v:g}" for v in found if v > 0}
+
+
 def text_problems(label: str, text: str, seen: str, source_text: str = "",
                   repaired: tuple | list = ()) -> tuple[list[str], list, list]:
     """`repaired` are the formulas of this text that were written without dollars: their numbers stay under the prose
     rule, so putting them in dollars lets through no number the sentence could not have said."""
     problems, jobs, owners = [], [], []
     prose = MATH_SEGMENT.sub(" ", text)
-    allowed = set(re.findall(r"\d+(?:\.\d+)?", f"{seen} {source_text}"))
+    allowed = set(re.findall(r"\d+(?:\.\d+)?", f"{seen} {source_text}")) | angle_closure(f"{seen} {source_text}")
 
     approximations: set[str] | None = None
 

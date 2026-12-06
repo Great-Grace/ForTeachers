@@ -104,11 +104,12 @@ class StageTuningTests(unittest.TestCase):
         self.assertLessEqual(len(fixed["stages"]), 2)
         self.assertTrue(any("at most 2 frames" in note for note in notes))
 
-    def test_a_stage_must_print_the_radius_its_step_computes(self):
-        found = " | ".join(reasons(radius_value_missing(), steps=["반지름 OE의 길이를 구한다."],
-                                   given="반지름이 2인 원", step_ids=["s1"], step_math=["r=1"]))
-        self.assertIn("computes 1", found)
-        self.assertIn("does not print 1", found)
+    def test_the_radius_a_step_computes_is_printed_on_its_one_unlabelled_segment(self):
+        # Before live run K the scene was sent back for it; the value and the segment are known, so it is printed here
+        checked = check_scene(radius_value_missing(), steps=["반지름 OE의 길이를 구한다."],
+                              given="반지름이 2인 원", step_ids=["s1"], step_math=["r=1"])
+        self.assertTrue(any(note.startswith("printed 1 on segment") for note in checked["auto_fixed"]),
+                        checked["auto_fixed"])
 
     def test_a_stage_must_mark_the_angle_its_step_computes(self):
         found = " | ".join(reasons(angle_value_missing(), steps=["각 C가 45도임을 확인하고 점 D를 잡는다."],
@@ -164,9 +165,12 @@ class StageTuningTests(unittest.TestCase):
         output = scene(
             caption="원의 반지름",
             stages=[{"stepId": "", "caption": "주어진 원"}, {"stepId": "s1", "caption": "반지름"}],
-            points=[point("A", "0", "0"), {**point("B", "4", "2*sqrt(3)"), "stage": 1}],
-            segments=[{"from": "A", "to": "B", "aux": True, "length": "", "stage": 1}])
-        found = " | ".join(reasons(output, steps=["반지름 AB를 구한다."], given="원", step_ids=["s1"],
+            points=[point("A", "0", "0"), {**point("B", "4", "2*sqrt(3)"), "stage": 1},
+                    {**point("C", "-4", "2*sqrt(3)"), "stage": 1}],
+            # two segments as long as the value: which one the step means is the model's to say
+            segments=[{"from": "A", "to": "B", "aux": True, "length": "", "stage": 1},
+                      {"from": "A", "to": "C", "aux": True, "length": "", "stage": 1}])
+        found = " | ".join(reasons(output, steps=["반지름 AB, AC를 구한다."], given="원", step_ids=["s1"],
                                    step_math=["r=2*sqrt(7)"]))
         self.assertIn("2√7", found)
 

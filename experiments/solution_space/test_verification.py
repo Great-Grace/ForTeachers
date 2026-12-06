@@ -174,6 +174,21 @@ class MathVerificationTests(unittest.TestCase):
         similar = facts("similarity", known_length=4, scale_factor="3/2", similar=True)
         self.assert_rejected(similar, path(similar, "6", "similarity", ("premise", "x:4=3:2", {"right_angle": True})))
 
+    def test_a_premise_named_under_any_key_or_the_only_premise_of_the_problem(self):
+        # live run K (2026-12-06): {"statement": "right_angle"} and a premise check naming nothing on a similarity
+        # problem each cost an explore repair
+        source = facts("pythagorean", a=2, b=3, right_angle=True)
+        self.assert_verified(source, path(source, "sqrt(13)", "pythagorean",
+                                          ("premise", "c^2=2^2+3^2", {"statement": "right_angle"}),
+                                          ("value", "sqrt(2^2+3^2)=sqrt(13)", {})))
+        similar = facts("similarity", known_length=7, scale_factor="2/3", similar=True)
+        self.assert_verified(similar, path(similar, "14/3", "similarity", ("premise", "x/7=2/3", {}),
+                                           ("value", "7*2/3=14/3", {})))
+        not_similar = facts("similarity", known_length=7, scale_factor="2/3", similar=False)
+        self.assert_rejected(not_similar, path(not_similar, "14/3", "similarity", ("premise", "x/7=2/3", {})))
+        self.assert_rejected(source, path(source, "sqrt(13)", "pythagorean",
+                                          ("premise", "c^2=2^2+3^2", {"statement": "similar"})))
+
     def test_unrelated_or_invented_check_sources_fail(self):
         source = facts("linear_equation", expression="2*x-8", relation="=", unrelated="42")
         candidate = path(source, ["4"], "equation")

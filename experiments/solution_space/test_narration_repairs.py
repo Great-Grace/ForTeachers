@@ -105,6 +105,12 @@ class NotationTests(unittest.TestCase):
             self.assertFalse(shown_as_written(segment), segment)
         self.assertTrue(any("outside the formula grammar" in p for p in problems_of("이때 $f(sqrt(k,3))$를 쓴다.")))
 
+    def test_an_angle_left_by_a_right_angle_or_a_triangle_may_be_said(self):
+        # live run K (2026-12-06): "나머지 각 C는 30°" beside ∠A = 60° and ∠H = 90° cost a narration call
+        seen = "삼각형 AHC는 ∠H=90°, ∠A=60°인 직각삼각형"
+        self.assertEqual(problems_of("각 A가 60°이므로 나머지 각 C는 30°이다.", seen=seen), [])
+        self.assertTrue(any("prose numbers ['45']" in p for p in problems_of("나머지 각은 45°이다.", seen=seen)))
+
     def test_notation_may_hold_only_numbers_the_sentence_could_say(self):
         text = r"따라서 $P(A\cap B)=\frac{5}{12}$이다."
         self.assertTrue(any("numbers ['12']" in p for p in problems_of(text)))

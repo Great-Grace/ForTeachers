@@ -127,6 +127,21 @@ def _math_forms(text: str) -> list[tuple[float, str]]:
     return forms
 
 
+def _math_exprs(text: str) -> list[tuple[float, str]]:
+    """The values a step's math computes, each with its expression in the grammar (`CH=sqrt(3)` -> (1.732, sqrt(3)))."""
+    found: list[tuple[float, str]] = []
+    try:
+        clauses = parse_statement(text).clauses if isinstance(text, str) and text else []
+    except (MathSyntaxError, IndexError):
+        return found
+    for clause in clauses:
+        for operand in clause.operands:
+            value = _closed_value(operand)
+            if value is not None and not any(_close(value, seen) for seen, _ in found):
+                found.append((value, str(operand)))
+    return found
+
+
 def _math_values(text: str) -> list[float]:
     return [value for value, _form in _math_forms(text)]
 
