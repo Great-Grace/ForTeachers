@@ -87,7 +87,7 @@ existing ID factory; serializing and reading those explicit IDs preserves them.
 `harness-contracts.schema.json` is generated from
 `TypeAdapter(StageArtifact | Worksheet).json_schema()`. Its `examples` contain a
 complete authored four-block artifact with passage/choice/asset relationships
-and a minimal legacy worksheet. `server.test_stage_contracts` validates these
+and a minimal legacy worksheet. `server.tests.test_stage_contracts` validates these
 with the real Pydantic parser and JSON Schema validator; `saas.test.ts` parses
 the same examples with Zod and checks the same semantic fingerprint.
 
@@ -102,7 +102,7 @@ identity or check authority.
 Exact checks:
 
 ```sh
-uv run --project server python -m unittest server.test_stage_contracts
+uv run --project server python -m unittest server.tests.test_stage_contracts
 pnpm test -- saas.test.ts
 PYTHONPATH=engine uv run --project server python -m unittest test_stage_contracts test_ingestion test_providers test_pipeline_budget test_verification
 pnpm lint
