@@ -44,7 +44,7 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-for _path in (ROOT / "experiments/solution_space", ROOT, HERE):
+for _path in (ROOT / "engine", ROOT, HERE):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 

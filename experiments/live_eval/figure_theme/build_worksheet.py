@@ -20,8 +20,8 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-if str(ROOT / "experiments/solution_space") not in sys.path:
-    sys.path.append(str(ROOT / "experiments/solution_space"))
+if str(ROOT / "engine") not in sys.path:
+    sys.path.append(str(ROOT / "engine"))
 
 from server.diagrams import render
 from server.export_document import (

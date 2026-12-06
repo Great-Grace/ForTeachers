@@ -62,7 +62,7 @@ ForTeachers는 여러 선생님이 가입해 쓰는 호스팅 서비스였고, �
 
 ## 검증
 
-- 오프라인: `experiments/solution_space/test_agent_provider.py`(대기열, 시간 제한, 답 해독),
+- 오프라인: `engine/test_agent_provider.py`(대기열, 시간 제한, 답 해독),
   `server/test_agent_flow.py`(경로와 토큰, 작업 흐름), `bash scripts/verify.sh`.
 - 화면: `bash scripts/e2e.sh`(유즈케이스 카탈로그, 에이전트 연결 안내 포함).
 - 실제 에이전트로 만든 해설의 정답률과 품질은 아직 재지 않았다.

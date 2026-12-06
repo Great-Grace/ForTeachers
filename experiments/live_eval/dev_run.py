@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-for path in (ROOT / "experiments/solution_space", ROOT, HERE):
+for path in (ROOT / "engine", ROOT, HERE):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 

@@ -26,7 +26,7 @@ QA_source/
 .harness/tasks/*hard-eval*
 
 # Private CSAT benchmark (reads references/_eval; contains reference material)
-experiments/solution_space/test_csat_killer_benchmark.py
+engine/test_csat_killer_benchmark.py
 
 # Antigravity (Gemini) outputs may transcribe reference material; only task specs are tracked
 .harness/research/*

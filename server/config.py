@@ -33,7 +33,7 @@ class Config:
     max_jobs: int = 16
     event_timeout: float = 25
     # Who does the model work (ADR-015). "agent": the teacher's own agent answers each stage through the broker
-    # (experiments/solution_space/agent_provider.py), nothing is billed by this program. "anthropic" / "openai":
+    # (engine/agent_provider.py), nothing is billed by this program. "anthropic" / "openai":
     # the API with the teacher's own key, under the monthly cap below.
     provider: str = "agent"
     # The fixed stage routes (ADR-009). Under "agent" they are hints the worker maps to the models it has.
@@ -45,7 +45,7 @@ class Config:
     # The port the dashboard is opened on when it differs from `port` (a container's published port).
     published_port: int | None = None
     # Experimental: label each solution step's methods with a separate model call and reject paths that use a
-    # method the audience has not learned (experiments/solution_space/method_levels.py).
+    # method the audience has not learned (engine/method_levels.py).
     method_check: bool = False
 
     @classmethod

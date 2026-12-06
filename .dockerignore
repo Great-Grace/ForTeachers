@@ -10,14 +10,14 @@
 !public
 !src
 !server
-!experiments/solution_space
+!engine
 server/.venv
 server/data
 server/testdata
 server/test_*.py
 server/.pytest_cache
-experiments/solution_space/out
-experiments/solution_space/test_*.py
+engine/out
+engine/test_*.py
 **/__pycache__
 **/.DS_Store
 src/**/*.test.ts

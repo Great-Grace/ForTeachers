@@ -12,7 +12,7 @@ from server.harness import LiveHarness
 from server.test_harness import Remote
 from server.testing import Browser, RunningServer, terminal
 
-sys.path.append(str(Path(__file__).parent.parent / "experiments" / "solution_space"))
+sys.path.append(str(Path(__file__).parent.parent / "engine"))
 from providers import OpenAIResponsesProvider
 
 

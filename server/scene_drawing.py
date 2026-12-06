@@ -1,6 +1,6 @@
 """Explanation drawings (F8): a checked coordinate scene drawn as one Typst box, like the function graphs (F4).
 
-The scene was checked against its own coordinates by the illustrate stage (experiments/solution_space/scene.py); here
+The scene was checked against its own coordinates by the illustrate stage (engine/scene.py); here
 it is only drawn. Names, numbers and formulas are rendered through the same safe label path as the graphs, never as
 raw markup. Geometry keeps one scale for both axes so angles and lengths look as they are; a graph may stretch.
 """

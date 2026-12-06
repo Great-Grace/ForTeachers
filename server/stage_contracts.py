@@ -1,5 +1,5 @@
 """The stage artifact contracts (problem content, blocks, sources, checks) live with the engine in
-experiments/solution_space/artifact_contracts.py, which writes them; the server reads them from there."""
+engine/artifact_contracts.py, which writes them; the server reads them from there."""
 
 from __future__ import annotations
 

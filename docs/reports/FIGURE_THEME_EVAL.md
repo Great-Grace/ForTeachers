@@ -66,7 +66,7 @@
 |---|---:|---|
 | 그림 사실의 귀속 오류(직각 표시를 다른 각으로 읽음) | 1 (미출력으로 이어짐) | 판독 프롬프트 `page_transcription.TRANSCRIBE_TASK`의 `figure_facts` 문장 규칙 + 그림 사실-본문 대조 검사 부재 |
 | 본문의 선분 이름 띄어쓰기(`A B`, `B C`) | 9 | `doc_narration` 문장 검사(선분 이름 정규화) |
-| 그림에만 있는 점 이름(보조점 M, 원의 중심 C1~C3, P·Q) | 5 | `solution_space/scene.py`(이름-본문 연결) + `ILLUSTRATE_TASK` |
+| 그림에만 있는 점 이름(보조점 M, 원의 중심 C1~C3, P·Q) | 5 | `engine/scene.py`(이름-본문 연결) + `ILLUSTRATE_TASK` |
 | 식만 있는 단계(제목·본문 없음) | 9 | `doc_narration` 단계 문장 배분 |
 | 그림이 없는 해설(색칠이 핵심인 문항 포함) | 2 | `harness._figures`·탐색 `wants_drawing` 판단 |
 | 그림 라벨 오표기(대각선에 √2) | 1 | 장면 검사는 좌표만 보므로 라벨 값-도형 대조 없음 |

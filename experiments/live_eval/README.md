@@ -86,11 +86,11 @@ python experiments/live_eval/record_fixtures.py \
 ### 2. 회귀 테스트 실행 (Replay)
 ```bash
 # 공개 픽스처 재생
-python -m unittest experiments/solution_space/test_replay_regression.py
+python -m unittest engine/test_replay_regression.py
 
 # 저장소에 없는 자기 픽스처도 함께 재생할 경우
 FORTEACHERS_PRIVATE_REPLAY=<path/to/replay.jsonl> \
-python -m unittest experiments/solution_space/test_replay_regression.py
+python -m unittest engine/test_replay_regression.py
 ```
 
 

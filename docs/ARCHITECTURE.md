@@ -11,8 +11,8 @@
 | 컨테이너 | `Dockerfile`, `compose.yaml` | 대시보드 번들(`dist`), 서버, 문서 도구(pandoc 3.9.0.2, Typst, LibreOffice + H2Orestart, PaddleOCR 레이아웃 모델, 글꼴). `127.0.0.1:8030`에만 포트를 연다. 데이터는 `./data`를 `/data`로 마운트한다 |
 | 대시보드 | `src/` | React 18 + Vite. 문항 확인, 양식·대상, 해설 편집·승인, 내보내기. 에이전트 연결 상태 표시(`src/AgentStatus.tsx`) |
 | 서버 | `server/` | Python 3.12, 표준 라이브러리 `http.server` + SQLite. 경로표 `routes.py`, 작업 `jobs.py`, 생성 연결 `harness.py`, 내보내기(`pdf_export.py`, `docx_export.py`, `hwpx_export.py`) |
-| 생성 엔진 | `experiments/solution_space/` | 단계 실행(`pipeline.py`, `stage_execution.py`), CAS 검산(`open_checks.py`, `open_verification.py`), 단계별 모델 배치(`routing.py`). 서버가 그대로 가져다 쓴다 |
-| 에이전트 대기열 | `experiments/solution_space/agent_provider.py` | `AgentProvider`(엔진이 부르는 공급자)와 `AgentBroker`(메모리 안 요청 대기열) |
+| 생성 엔진 | `engine/` | 단계 실행(`pipeline.py`, `stage_execution.py`), CAS 검산(`open_checks.py`, `open_verification.py`), 단계별 모델 배치(`routing.py`). 서버가 그대로 가져다 쓴다 |
+| 에이전트 대기열 | `engine/agent_provider.py` | `AgentProvider`(엔진이 부르는 공급자)와 `AgentBroker`(메모리 안 요청 대기열) |
 | 작업자 | `agent/worker.py` | 호스트에서 도는 표준 라이브러리 Python. 요청을 받아 `claude -p`나 `codex exec`로 답하거나(`run`), 에이전트가 손으로 답하도록 파일로 내려놓는다(`next`, `answer`) |
 | 스킬 | `skills/forteachers/SKILL.md`, `AGENTS.md` | 셸을 쓰는 에이전트가 직접 답할 때 따르는 지침 |
 
@@ -158,7 +158,7 @@ git에서 제외된다.
 ## 6. 검증
 
 - `bash scripts/verify.sh`: ruff, tsc, biome, vitest, vite build, 서버 unittest, 엔진·평가 도구 unittest. 모델
-  호출은 없다. 에이전트 경로는 `experiments/solution_space/test_agent_provider.py`와 `server/test_agent_flow.py`가
+  호출은 없다. 에이전트 경로는 `engine/test_agent_provider.py`와 `server/test_agent_flow.py`가
   다룬다.
 - `bash scripts/e2e.sh`: 유즈케이스마다 오프라인 서버(`scripts/offline_server.py`, 실제 앱 + 결정적 가짜
   생성기)를 띄워 브라우저로 돌린다. 기준은 `docs/product/USE_CASES.md`.
