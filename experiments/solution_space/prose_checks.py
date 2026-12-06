@@ -156,11 +156,11 @@ def _as_latex(inner: str) -> str:
     return _NAME_WORD.sub(lambda m: _TEX_GREEK.get(m.group(1) or m.group(2), "\\" + (m.group(1) or "")), inner)
 
 
-def normalize_prose(text: str, repaired: list[str] | None = None) -> str:
+def normalize_prose(text: str, repaired: list[str] | None = None, plain: bool = True) -> str:
     r"""Model habits made regular before checking: x² in prose becomes $x^2$ (a unit such as cm² stays as text), a
     bare operator in dollars becomes its LaTeX name ($<=$ -> $\le$), a formula left in the sentence gets its dollars
     (k=3이 되어 -> $k=3$이 되어; each one is appended to `repaired`), and notation the grammar cannot read is written
-    as the LaTeX it is shown in."""
+    as the LaTeX it is shown in. `plain` rewrites a polite -니다 ending as -다 (the default register)."""
     if not isinstance(text, str):
         return text
     parts = re.split(r"(\$[^$]{1,400}\$)", text)
@@ -177,7 +177,7 @@ def normalize_prose(text: str, repaired: list[str] | None = None) -> str:
         inner = parts[index][1:-1]
         if inner.strip() not in BARE_OPERATOR.values():
             parts[index] = f"${_as_latex(inner)}$"
-    return plain_register("".join(parts))
+    return plain_register("".join(parts)) if plain else "".join(parts)
 
 
 # The polite -니다 ending at the end of a sentence, rewritten in the plain -다 register the explanation uses: it was

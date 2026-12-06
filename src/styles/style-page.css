@@ -53,3 +53,7 @@
 .style-version-now { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--accent-text); }
 .style-version-time { grid-column: 1; color: var(--ink-2); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
 .style-version .button { grid-column: 2; grid-row: 1 / span 2; }
+.style-evidence, .style-rules { margin: 0; padding-inline-start: var(--space-4); color: var(--ink-2); }
+.style-evidence-before { text-decoration: line-through; }
+.style-evidence-after { color: var(--ink); }
+.style-rules-heading { margin: var(--space-3) 0 0; font-size: inherit; }

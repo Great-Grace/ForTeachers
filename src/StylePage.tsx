@@ -234,11 +234,18 @@ export function StylePage({ focusPage = true }: {
       {style.proposals.length ? <ul className="style-proposals">{style.proposals.map((item) => <li key={item.id} className="style-proposal">
         <strong>{item.title}</strong>
         <p>{item.detail}</p>
+        {item.evidence.length ? <ul className="style-evidence" aria-label="고치신 문장">{item.evidence.map((pair) => <li key={`${pair.before}→${pair.after}`}>
+          <span className="style-evidence-before">{pair.before}</span> → <span className="style-evidence-after">{pair.after}</span>
+        </li>)}</ul> : null}
         <div className="cluster">
           <Button disabled={busy !== null} onClick={() => void act("proposal", () => approveStyleProposal(item.id), "제안을 반영했어요. 다음 해설부터 적용돼요.")}>반영</Button>
           <Button variant="quiet" disabled={busy !== null} onClick={() => void act("proposal", () => dismissStyleProposal(item.id), "제안을 넘겼어요.")}>넘기기</Button>
         </div>
       </li>)}</ul> : <p className="account-hint">해설을 고친 흐름에서 스타일을 바꾸자는 제안이 생기면 여기에 보여 드려요.</p>}
+      {style.styleRules.length ? <>
+        <h3 className="style-rules-heading">적용 중인 문장 규칙</h3>
+        <ul className="style-rules">{style.styleRules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+      </> : null}
     </section>
 
     <section className="account-section" aria-labelledby="style-versions">

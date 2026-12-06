@@ -23,7 +23,8 @@ const style: Style = {
     { version: 2, createdAt: "2026-11-02T01:00:00Z", source: "settings" },
     { version: 1, createdAt: "2026-11-01T01:00:00Z", source: "initial" },
   ],
-  proposals: [{ id: "prop-1", kind: "granularity", title: "설명을 더 간단히 할까요?", detail: "최근 고친 해설이 짧아졌어요.", target: "coarse" }],
+  proposals: [{ id: "prop-1", kind: "granularity", title: "설명을 더 간단히 할까요?", detail: "최근 고친 해설이 짧아졌어요.", target: "coarse", evidence: [] }],
+  styleRules: [],
 };
 
 let root: Root;
@@ -161,6 +162,28 @@ describe("내 해설 스타일 페이지", () => {
     expect(container.querySelector(".style-proposal")).toBeNull();
     expect(element<HTMLInputElement>('.segmented[aria-label="설명 세밀도"] input:checked').parentElement?.textContent).toBe("간단히");
     expect(element(".toast").textContent).toContain("제안을 반영했어요");
+  });
+
+  it("문장 규칙 제안은 고치신 문장을 보여 주고, 반영하면 적용 중인 규칙에 오른다", async () => {
+    await act(async () => root.unmount());
+    const proposal = {
+      id: "style:3:register:\"hamnida\"", kind: "style", title: "해설 문체를 -습니다체로 바꿔 볼까요?",
+      detail: "최근 문장 끝을 고친 5건 대부분이 -습니다체였어요.", target: "\"hamnida\"", feature: "register",
+      evidence: [{ before: "양변에서 3을 뺀다.", after: "양변에서 3을 뺍니다." }],
+    };
+    api.getStyle.mockResolvedValueOnce({ ...structuredClone(style), proposals: [proposal] });
+    api.approveStyleProposal.mockResolvedValueOnce({ ...structuredClone(style), proposals: [], styleRules: ["문체: -습니다체"] });
+    root = createRoot(container);
+    await act(async () => root.render(createElement(StylePage, { focusPage: false })));
+    await settle();
+    expect(container.querySelector(".style-rules")).toBeNull();
+    const pair = element('.style-evidence[aria-label="고치신 문장"] li');
+    expect(pair.querySelector(".style-evidence-before")?.textContent).toBe("양변에서 3을 뺀다.");
+    expect(pair.querySelector(".style-evidence-after")?.textContent).toBe("양변에서 3을 뺍니다.");
+    await click(button("반영", element(".style-proposal")));
+    await settle();
+    expect(api.approveStyleProposal).toHaveBeenCalledWith(proposal.id);
+    expect([...container.querySelectorAll(".style-rules li")].map((node) => node.textContent)).toEqual(["문체: -습니다체"]);
   });
 
   it("불러오지 못하면 그 사실만 알린다", async () => {

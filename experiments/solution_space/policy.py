@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 from contracts import ContractError, ExtractedFacts, GeneratedPath, GenerationRequest
+from style_features import valid_rules
 
 
 def compile_policy(request: GenerationRequest, facts: ExtractedFacts, policy: dict, examples: list[dict]) -> dict:
@@ -21,6 +22,8 @@ def compile_policy(request: GenerationRequest, facts: ExtractedFacts, policy: di
         "must_use": sorted(set(policy.get("must_use", [])) | set(direction.get("must_use", []))),
         "must_not_use": sorted(set(policy.get("must_not_use", [])) | set(direction.get("must_not_use", []))),
         "move_preferences": deepcopy(policy.get("move_preferences", {})),
+        # the rules of prose the teacher approved (ADR-016 A); the narrate stage is told and checked by them
+        "style_rules": valid_rules(policy.get("style_rules")),
         "free_text": direction.get("free_text", ""), "examples": [], "active_rule_ids": [],
     }
     if any(not isinstance(v, list) or any(not isinstance(s, str) for s in v)
