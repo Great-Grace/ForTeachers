@@ -22,7 +22,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "experiments/solution_space")]
+sys.path[:0] = [str(ROOT), str(ROOT / "engine")]
 from server.app import Application, HTTPServer
 from server.config import Config
 from server.diagrams import DiagramSpec, FunctionPlot, PlotPoint

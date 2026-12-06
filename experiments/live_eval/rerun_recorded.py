@@ -71,7 +71,7 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-for _path in (ROOT / "experiments/solution_space", ROOT, HERE):
+for _path in (ROOT / "engine", ROOT, HERE):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
@@ -674,7 +674,7 @@ def code_hash() -> str:
     """Every source file the numbers depend on: the engine, the server and this folder's two modules."""
     digest = hashlib.sha256(f"schema {SCHEMA}".encode())
     # The engine folder can hold a virtualenv of its own: its thousands of files are not our code
-    engine = [path for path in (ROOT / "experiments/solution_space").rglob("*") if ".venv" not in path.parts]
+    engine = [path for path in (ROOT / "engine").rglob("*") if ".venv" not in path.parts]
     files = [*sorted(path for path in engine if path.suffix == ".py"),
              *sorted(path for path in engine if path.suffix == ".json"),
              *sorted(path for path in (ROOT / "server").rglob("*.py") if ".venv" not in path.parts),

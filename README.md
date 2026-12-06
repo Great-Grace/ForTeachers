@@ -210,7 +210,7 @@ FORTEACHERS_PROVIDER=anthropic ANTHROPIC_API_KEY=... ./ft server
 | `skills/forteachers/SKILL.md`, `AGENTS.md` | 에이전트가 직접 답할 때 따르는 지침 |
 | `src/` | 대시보드(React 18 + Vite, TypeScript) |
 | `server/` | Python 3.12 서버(표준 라이브러리 HTTP + SQLite): 해설지, 작업(`jobs.py`), 생성 연결(`harness.py`), 에이전트 경로(`routes.py`), 편집 재검산, 내보내기(PDF·Word·HWPX), 스타일 |
-| `experiments/solution_space/` | 생성 엔진: 단계, CAS 검산, 교육과정·방법 목록, 그림 장면, 에이전트 대기열(`agent_provider.py`) |
+| `engine/` | 생성 엔진: 단계, CAS 검산, 교육과정·방법 목록, 그림 장면, 에이전트 대기열(`agent_provider.py`) |
 | `experiments/live_eval/`, `experiments/golden/` | 실제 모델 평가 도구와 무료 재생 회귀, 검수용 골든셋 |
 | `e2e/` | 유즈케이스 E2E(`docs/product/USE_CASES.md` 기준) |
 | `scripts/` | `verify.sh`(단일 검증), `e2e.sh`, `offline_server.py`, 모델 없는 스모크(`smoke_client.py`, `docker_smoke.sh`) |

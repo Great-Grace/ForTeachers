@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "solution_space"))
+sys.path.insert(0, str(HERE.parents[1] / "engine"))
 sys.path.insert(0, str(HERE.parents[1]))
 
 import sympy as sp

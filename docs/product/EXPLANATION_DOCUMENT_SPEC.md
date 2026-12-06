@@ -67,7 +67,7 @@
 
 - `Solution`에 `blocks: list[Block]`를 추가하고, 문서 렌더링과 내보내기는 `blocks`만 읽는다.
 - 기존 필드(`title`, `summary`, `steps`, `finalAnswer`, `checks`)는 한 버전 동안 유지한다. 저장된 옛 해설은 읽을 때 `steps`→`step`, `finalAnswer`→`answer`, `checks`→`teacher_note`로 변환한다. 저장 파일은 다시 쓰지 않는다.
-- 해설 단계(narrate) 출력 스키마를 블록 단위로 넓힌다: `concept`, 단계별 `explanation`, `mistakes[{step_id, text}]`, `teacher_points`. 지금 `NARRATE_SCHEMA`(`experiments/solution_space/contracts.py`)는 단계별 설명만 받는다.
+- 해설 단계(narrate) 출력 스키마를 블록 단위로 넓힌다: `concept`, 단계별 `explanation`, `mistakes[{step_id, text}]`, `teacher_points`. 지금 `NARRATE_SCHEMA`(`engine/contracts.py`)는 단계별 설명만 받는다.
 - `check`의 대입 확인은 모델 호출 없이 서버에서 만든다(방정식·부등식의 답을 원래 식에 대입). 계산할 수 없는 유형은 모델 문장을 쓴다.
 - `alternative`는 경로 생성과 검증을 한 번 더 해야 하므로 호출이 늘어난다. 1차 구현에서 제외하고, 비용을 실측한 뒤 별도로 결정한다.
 - `alternative`를 빼면 호출 수는 늘지 않는다. 나머지 블록은 기존 해설 단계 1회 호출에서 함께 받는다. 출력이 길어지므로 비용 변화는 실측으로 확인한다.

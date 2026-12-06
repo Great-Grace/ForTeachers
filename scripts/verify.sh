@@ -22,7 +22,7 @@ step "5/7 vite build"
 step "6/7 server unittest"
 "$PY" -m unittest discover -s server -t .
 step "7/7 experiments unittest"
-(cd experiments/solution_space && "../../$PY" -m unittest discover -p "test_*.py")
+(cd engine && "../$PY" -m unittest discover -p "test_*.py")
 (cd experiments/live_eval && "../../$PY" -m unittest discover -p "test_[cgr]*.py")
 "$PY" -m unittest discover -s experiments/golden -t experiments/golden -p "test_*.py"
 

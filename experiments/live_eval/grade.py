@@ -10,7 +10,7 @@ import sympy as sp
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "experiments/solution_space"))
+sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(1, str(ROOT))
 from open_checks import same_answer, solution_set
 from run_records import runs_by_job

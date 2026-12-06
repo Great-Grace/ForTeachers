@@ -8,7 +8,7 @@ import sympy as sp
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent / "solution_space"))
+sys.path.insert(0, str(HERE.parents[1] / "engine"))
 sys.path.insert(0, str(HERE.parents[1]))
 
 from construct import ConstructionError, angle, build, length, to_scene_points

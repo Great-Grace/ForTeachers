@@ -46,7 +46,7 @@ COPY server/pyproject.toml server/uv.lock server/
 RUN cd server && uv sync --frozen --no-dev && rm -rf /root/.cache/uv
 
 COPY server server
-COPY experiments/solution_space experiments/solution_space
+COPY engine engine
 COPY --from=web /app/dist dist
 
 ENV FORTEACHERS_HOST=0.0.0.0 \

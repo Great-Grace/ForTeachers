@@ -104,7 +104,7 @@ Exact checks:
 ```sh
 uv run --project server python -m unittest server.test_stage_contracts
 pnpm test -- saas.test.ts
-PYTHONPATH=experiments/solution_space uv run --project server python -m unittest test_stage_contracts test_ingestion test_providers test_pipeline_budget test_verification
+PYTHONPATH=engine uv run --project server python -m unittest test_stage_contracts test_ingestion test_providers test_pipeline_budget test_verification
 pnpm lint
 uv run --project server ruff check server
 uv run --project server basedpyright
