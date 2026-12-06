@@ -97,6 +97,18 @@ class DocNarrationTests(unittest.TestCase):
         # A complete relation and a negative number are not fragments.
         validate_document(make_doc("standard", concept="$-2$를 더하면 $2*x=8$이 된다."), PATH, SOURCE, "standard")
 
+    def test_a_step_narrated_twice_is_sent_back_with_its_reason(self):
+        # live run L (2026-12-06): step s2 narrated twice came back with no reason and cost a second repair
+        doc = make_doc("standard")
+        doc["steps"] = [doc["steps"][0], {**doc["steps"][0], "explanation": "음수 해는 버린다."}]
+        with self.assertRaises(ContractError) as caught:
+            validate_document(doc, PATH, SOURCE, "standard")
+        self.assertIn("step s1: narrated 2 times", " | ".join(caught.exception.details))
+        doc["steps"] = []
+        with self.assertRaises(ContractError) as caught:
+            validate_document(doc, PATH, SOURCE, "standard")
+        self.assertIn("step s1: missing", " | ".join(caught.exception.details))
+
     def test_formula_check_timeout_is_not_a_pass(self):
         # Given: the CAS child process times out (bounded returns None)
         with patch("doc_narration.bounded", return_value=None), patch("open_stages.bounded", return_value=None):

@@ -145,10 +145,13 @@ def verify_path(facts: ExtractedFacts, path: GeneratedPath) -> list[CheckReport]
             continue
         for check in step.checks:
             try:
-                if (not check.source_fact_ids or not set(check.source_fact_ids) <= by_id.keys()
-                        or not required_ids <= set(check.source_fact_ids)):
-                    raise InvalidMath("Check source facts are missing, invented, or unrelated; "
-                                      f"each check must cite all of {sorted(required_ids)}")
+                # Each check cites the facts it uses; the path's checks together cite every required fact (below).
+                # The math is checked against all the facts either way, so citing a subset loosens nothing. Asking
+                # every check to cite all of them cost explore repairs on correct paths (live runs K and L,
+                # 2026-12-06) and differed from the open checker (open_verification).
+                if not check.source_fact_ids or not set(check.source_fact_ids) <= by_id.keys():
+                    raise InvalidMath("Check source facts are missing or invented; cite the ids of the facts the "
+                                      "check uses")
                 # Parameters may only name what a check is about, never decide it: the premise a premise check
                 # names ({"math": "right_angle"}, {"similar": true}) while the step's math is the equation it sets
                 # up, and the value an answer check states. Either is then checked against the facts as if written
@@ -175,6 +178,10 @@ def verify_path(facts: ExtractedFacts, path: GeneratedPath) -> list[CheckReport]
                 report(step.id, check.kind, "unsupported", str(exc))
             except (InvalidMath, ValueError, TypeError, NotImplementedError) as exc:
                 report(step.id, check.kind, "fail", str(exc))
+    uncited = required_ids - {fact_id for step in path.steps for check in step.checks for fact_id in check.source_fact_ids}
+    if uncited:
+        report(path.id, "sources", "fail", f"No check cites the required facts {sorted(uncited)}; cite each in the "
+                                           "check of the step that uses it")
     try:
         if not _same_answer(_read_answer(path.final_answer, problem), problem.answer):
             raise InvalidMath("Final answer disagrees with independently computed source answer")

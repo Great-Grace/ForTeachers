@@ -974,6 +974,25 @@ def _shown_mistakes(mistakes: list, frame: str, plan: dict, selected) -> list:
     return mistakes
 
 
+def step_order_problems(items, selected) -> list[str]:
+    """Why the narrated steps do not follow the solution one to one, in words a repair can act on. Live run L
+    (2026-12-06) narrated step s2 twice and was sent back with no reason, then spent another repair."""
+    expected = [step.id for step in selected.steps]
+    if not isinstance(items, list):
+        return [f"steps: a list with one entry per solution step, in order: {', '.join(expected)}"]
+    given = [item.get("source_step_id") if isinstance(item, dict) else None for item in items]
+    if given == expected:
+        return []
+    problems = [f"step {step_id}: narrated {given.count(step_id)} times; narrate it once, and put anything more "
+                f"about it in that one explanation" for step_id in dict.fromkeys(given) if given.count(step_id) > 1]
+    problems += [f"step {step_id}: missing" for step_id in expected if step_id not in given]
+    problems += [f"step {step_id!r}: not a step of this solution" for step_id in dict.fromkeys(given)
+                 if step_id not in expected]
+    if not problems:
+        problems.append(f"steps: follow the solution's order {', '.join(expected)}")
+    return [*problems, f"steps: exactly one entry per solution step, in order: {', '.join(expected)}"]
+
+
 def validate_document(output: dict, selected, source_text: str = "", frame: str = "standard",
                       densities: dict[str, str] | None = None, plan: dict | None = None,
                       alternative=None) -> tuple[list, dict]:
@@ -981,8 +1000,9 @@ def validate_document(output: dict, selected, source_text: str = "", frame: str 
         raise ContractError("Invalid narration document format")
     _repair_structure(output, selected, densities)
     items = output.get("steps")
-    if not isinstance(items, list) or [s.get("source_step_id") for s in items] != [s.id for s in selected.steps]:
-        raise ContractError("Narration step omission, duplication or reordering")
+    order = step_order_problems(items, selected)
+    if order:
+        raise _rejected("Narration step omission, duplication or reordering", order)
     plan = plan or legacy_plan(frame)
     # -니다 is rewritten as -다 only for a document in the plain register; a teacher's -습니다 style keeps it
     repaired = _normalize_output(output, valid_rules(plan.get("style")).get("register", "da") == "da")
