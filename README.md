@@ -5,7 +5,7 @@
 모델 작업은 선생님이 이미 구독하는 AI(Claude Code, Codex 등)가 맡고, 이 프로그램은 그 답을 CAS(sympy) 검산과
 독립 풀이로 확인해 통과한 것만 해설지에 넣습니다. 계정도, 로그인도, 우리 쪽 서버도 없습니다.
 
-현재 판은 v0.1.0입니다. 바뀐 점은 [CHANGELOG](CHANGELOG.md)에 있습니다.
+현재 판은 v0.2.0입니다. 바뀐 점은 [CHANGELOG](CHANGELOG.md)에 있습니다.
 
 ## 빠른 시작
 
