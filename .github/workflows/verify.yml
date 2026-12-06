@@ -27,7 +27,8 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes no floating major tag (v10): its full release is pinned
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: pnpm install --frozen-lockfile
       - run: uv sync --project server
       - run: bash scripts/verify.sh
