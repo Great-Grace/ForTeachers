@@ -7,6 +7,7 @@ the placer knows nothing of the scene model, only boxes, strokes and gaps.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -26,9 +27,15 @@ NAME_SIGHT_STOP_MM = 0.8  # a name's sight line to its dot stops this short of i
 
 
 def _estimate(text: str) -> tuple[float, float]:
-    """A label's rough size in mm (8 pt): fractions stand taller."""
-    tall = "/" in text or "sqrt" in text
-    return max(2.0, 1.75 * len(text.replace("sqrt", "√"))), 5.5 if tall else 3.2
+    """A label's size in mm (8 pt) as it is printed, not as it is typed: `*` is not printed, sqrt(10) is a radical
+    over 10, a fraction is as wide as its wider part and two lines tall, and = + - stand between spaces. Counting typed characters made
+    4*sqrt(10)/5 twice its printed width, and it found no spot (live run J, 2026-12-06)."""
+    shown = re.sub(r"sqrt\(([^()]*)\)", r"√\1", text).replace("*", "").replace(" ", "")
+    if "/" in shown:
+        top, bottom = shown.split("/", 1)
+        return max(2.0, 1.75 * max(len(top.strip("()")), len(bottom.strip("()"))) + 0.6), 5.5
+    spaced = sum(shown.count(op) for op in "=<>+") + shown[1:].count("-")  # binary operators get spaces
+    return max(2.0, 1.75 * len(shown) + 1.2 * spaced), 3.6 if "√" in shown else 3.2
 
 
 @dataclass(frozen=True)
@@ -58,6 +65,7 @@ class SceneLayout:
     shaded: tuple[tuple[tuple[float, float], ...], ...]
     width: float
     height: float
+    strokes: tuple[tuple[str, tuple[tuple[float, float], ...]], ...] = ()  # every drawn line (owner, samples in mm)
 
 
 class Stroke:
@@ -158,8 +166,69 @@ def _in_polygon(point: tuple[float, float], polygon: list[tuple[float, float]]) 
     return inside
 
 
+INF = math.inf
+# One cost scale for every candidate spot. A label that would read as another part of the figure is never placed
+# there (INF): over a dot, nearer another segment or dot than its own, across its own line, off the sheet, on another
+# label. Everything else is a price, so a crowded figure gets its least bad spot instead of losing the label.
+W_DISTANCE = 0.5      # per millimetre farther than the nearest spot
+W_DIRECTION = 2.0     # up to twice this when the spot points away from the label's preferred side
+W_INK = 1.0           # per stroke sample within INK_GAP_MM of the box (the stroke grazes the label)
+W_INK_INSIDE = 30.0   # per stroke sample through a point name (other labels are never placed across a stroke)
+INK_THROUGH_MM = 0.2  # a stroke this near a box runs through it, as server/label_metrics.py counts it
+W_DOT = 40.0          # a dot just outside the box, within DOT_GAP_MM
+W_SIGHT = 40.0        # a line between a point's name and its dot
+W_FACE = 60.0         # a length inside a shaded face it bounds, or inside a circle it is not part of
+W_LEADER = 20.0       # a length outside the figure on a leader
+W_LEADER_CROSS = 15.0  # per stroke sample a leader runs through
+REPAIR_PASSES = 6
+DROP = 1000.0         # a label left out, against which every spot's price is weighed
+GRID_MM = 1.0
+LEADER_ALONG_SAMPLES = 4  # leader samples (0.5 mm apart) beside one stroke: more runs along it, fewer cross it
+
+
+class _Grid:
+    """Stroke samples bucketed by millimetre cell, so a box asks only the samples near it."""
+
+    def __init__(self, strokes: list[Stroke]):
+        self.cells: dict[tuple[int, int], list[tuple[str, float, float]]] = {}
+        for stroke in strokes:
+            for x, y in stroke.points:
+                self.cells.setdefault((int(x // GRID_MM), int(y // GRID_MM)), []).append((stroke.owner, x, y))
+
+    def near(self, box: tuple[float, float, float, float], gap: float):
+        for i in range(int((box[0] - gap) // GRID_MM), int((box[2] + gap) // GRID_MM) + 1):
+            for j in range(int((box[1] - gap) // GRID_MM), int((box[3] + gap) // GRID_MM) + 1):
+                for owner, x, y in self.cells.get((i, j), ()):
+                    distance = _point_box_gap(x, y, box)
+                    if distance < gap:
+                        yield owner, x, y, distance
+
+
+@dataclass
+class _Candidate:
+    box: tuple[float, float, float, float]
+    cost: float
+    leader: tuple[tuple[float, float], ...] = ()
+
+
+@dataclass
+class _Request:
+    kind: str
+    owner: str
+    text: str
+    content: str
+    key: tuple[str, str, str]
+    candidates: list[_Candidate]
+    order: int
+    failure: str                       # why it is left out when no spot is possible
+    line: tuple[tuple[float, float], tuple[float, float]] | None = None  # a length's segment
+    crowd: bool = False                # a point name is drawn crowded rather than left out
+
+
 class _Placer:
-    """Places labels so each length stays beside its own segment and no label lands on another."""
+    """Collects every label's candidate spots with their costs, then chooses one spot per label for the whole figure:
+    the most constrained label first, then passes that move a label to a cheaper free spot or move one blocking label
+    aside. Deterministic: candidates keep their order and ties go to the earlier one."""
 
     def __init__(self, width: float, height: float, strokes: list[Stroke], centre: tuple[float, float],
                  fixed: dict[tuple[str, str, str], tuple[tuple[float, float, float, float], str | None]]
@@ -177,32 +246,320 @@ class _Placer:
         self.leaders: list[str] = []
         self.dropped: list[tuple[str, str]] = []
         self.notes: list[tuple[str, str]] = []
+        self.requests: list[_Request] = []
+        self._grid: _Grid | None = None
+
+    # ---- what the drawing asks for
 
     def reserve(self, kind: str, owner: str, centre: tuple[float, float], size: tuple[float, float]) -> None:
         """Record a label drawn at a fixed spot so nothing else is placed over it."""
         self.labels.append(PlacedLabel(kind, owner, "", _box(centre, size)))
 
-    def _ink_near(self, box: tuple[float, float, float, float], gap: float, *, skip: set[str] | None = None,
-                  only: str | None = None) -> bool:
-        skipped = skip or set()
-        for stroke in self.strokes:
-            if stroke.owner in skipped or (only is not None and stroke.owner != only):
-                continue
-            if _box_gap(box, stroke.bbox) >= gap:
-                continue
-            if any(_point_box_gap(x, y, box) < gap for x, y in stroke.points):
-                return True
-        return False
+    def length(self, name: str, a: tuple[float, float], b: tuple[float, float], text: str):
+        """A length beside its own segment; on a line another length shares, only from its middle. With no spot
+        beside it, outside the figure on a leader."""
+        size, content, key = _estimate(text), _label(text), ("length", name, text)
+        if self.fixed is not None:
+            return self._fixed(key, text, "length", content)
+        # A shorter length drawn over this line leaves the same stroke: it is not an obstacle, it is this line.
+        family = {f"segment:{other}" for other, segment in self.segments.items()
+                  if other == name or _same_line(segment, (a, b))}
+        shared = any(other != name and _collinear_inside((c, d), (a, b)) for other, (c, d) in self.segments.items())
+        normal = _unit((-(b[1] - a[1]), b[0] - a[0]))
+        outward = self._outward(a, b, normal)
+        candidates = []
+        for centre, gap, along, side in _beside_spots(a, b, normal, outward, shared):
+            box = _box(centre, size)
+            cost = self._length_cost(box, name, family)
+            if cost < INF:
+                cost += W_DISTANCE * ((gap - 1.8) + abs(along - 0.5) * math.dist(a, b) * 0.3) + (side != outward)
+            candidates.append(_Candidate(box, cost))
+        candidates += self._leader_candidates(name, a, b, size, family)
+        self._ask("length", name, text, content, key, candidates,
+                  f"length {name}: no room beside the segment or around the figure", line=(a, b))
+        return None
 
-    def _crowded(self, box: tuple[float, float, float, float], skip: set[str], own: str | None = None) -> bool:
-        """Whether this box covers another label, a point dot, or a stroke (its own stroke only when `own` is on it)."""
-        if any(_box_gap(box, label.box) < LABEL_GAP_MM for label in self.labels):
-            return True
-        if any(_box_gap(box, dot) < DOT_GAP_MM for dot in self.dots.values()):
-            return True
-        if self._ink_near(box, INK_GAP_MM, skip=skip):
-            return True
-        return own is not None and self._ink_near(box, OWN_GAP_MM, only=own)
+    def angle(self, vertex: str, at: tuple[float, float], mid: float, value: str, owner: str, sweep: float = 0.6):
+        """An angle's value inside the angle, along its bisector or a little to either side."""
+        size, content, key = _estimate(value + "°"), _label(f"{value}°"), ("angle", vertex, value)
+        if self.fixed is not None:
+            return self._fixed(key, value + "°", "angle", content)
+        candidates = []
+        for radius in (5.0, 6.0, 7.0, 8.2, 9.6, 11.2, 13.0):
+            for turn in (0.0, 0.3, -0.3, 0.6, -0.6, 0.85, -0.85):
+                direction = mid + turn * abs(sweep) / 2
+                box = _box((at[0] + radius * math.cos(direction), at[1] + radius * math.sin(direction)), size)
+                cost = self._angle_cost(box, owner, at)
+                if cost < INF:
+                    cost += W_DISTANCE * (radius - 5.0) + abs(turn) * 2
+                candidates.append(_Candidate(box, cost))
+        self._ask("angle", vertex, value + "°", content, key, candidates,
+                  f"angle at {vertex}: no free spot inside the angle")
+        return None
+
+    def point(self, name: str, at: tuple[float, float], text: str, colour: str,
+              direction: tuple[float, float], size: tuple[float, float]) -> None:
+        """A point name around its dot, on the side its lines leave open."""
+        content = f"text(fill: rgb(\"{colour}\"), {_string(text)})"
+        key = ("point", name, text)
+        if self.fixed is not None:
+            self._fixed(key, text, "point", content)
+            return
+        self._name("point", name, text, content, key, at, direction, size)
+
+    def origin(self, at: tuple[float, float]) -> None:
+        """The origin's O, placed like a point name: on the side the axes and curves through it leave open. A fixed
+        spot put it on the line y=x through the origin (live run I, 2026-12-06)."""
+        key = ("axis", "origin", "O")
+        if self.fixed is not None:
+            if key in self.fixed:
+                self._fixed(key, "O", "axis", 'text("O")')
+            return
+        self._name("axis", "origin", "O", 'text("O")', key, at, (-0.7, 0.7), (2.0, 3.2), dot=None)
+
+    def curve(self, index: int, visible: list[tuple[float, float]], text: str):
+        """A curve label along the curve, beside it and away from named points."""
+        size, content, key = _estimate(text), _label(text), ("curve", f"curve:{index}", text)
+        if self.fixed is not None:
+            return self._fixed(key, text, "curve", content)
+        own = f"curve:{index}"
+        candidates = []
+        for rank, fraction in enumerate((0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88)):
+            k = min(len(visible) - 1, max(0, round(fraction * (len(visible) - 1))))
+            x, y = visible[k]
+            before, after = visible[max(0, k - 2)], visible[min(len(visible) - 1, k + 2)]
+            nx, ny = _unit((-(after[1] - before[1]), after[0] - before[0]))
+            for gap in (2.2, 3.4, 5.0, 7.2, 10.0):
+                for side in (1, -1):
+                    box = _box((x + nx * side * gap, y + ny * side * gap), size)
+                    cost = self._curve_cost(box, own)
+                    if cost < INF:
+                        cost += W_DISTANCE * (gap - 2.2) + 0.4 * rank
+                    candidates.append(_Candidate(box, cost))
+        self._ask("curve", own, text, content, key, candidates, f"curve {index}: no free spot along the curve")
+        return None
+
+    def solve(self) -> None:
+        """Choose every collected label's spot together and write them out."""
+        requests, self.requests = self.requests, []
+        if not requests:
+            return
+        obstacles = list(self.labels)
+        chosen = _choose(requests, obstacles)
+        for request in requests:
+            index = chosen.get(id(request))
+            if index is None and request.crowd:
+                index = self._crowded_spot(request, requests, chosen, obstacles)
+                chosen[id(request)] = index
+                self.notes.append((request.text, f"point {request.owner}: no spot clear of the other labels"))
+            if index is None:
+                self.dropped.append((request.text, request.failure))
+                continue
+            candidate = request.candidates[index]
+            line = None
+            if candidate.leader:
+                start, end = candidate.leader[0], candidate.leader[-1]
+                line = (f"place(line(start: ({start[0]:.2f}mm, {start[1]:.2f}mm), "
+                        f"end: ({end[0]:.2f}mm, {end[1]:.2f}mm), stroke: 0.4pt + rgb(\"#777777\")))")
+                self.leaders.append(line)
+                self.strokes.append(Stroke(f"leader:{request.owner}", list(candidate.leader)))
+            self._add(request.kind, request.owner, request.content, candidate.box, bool(candidate.leader),
+                      request.key, line)
+
+    # ---- costs of one spot, before the other labels are known
+
+    def _grid_now(self) -> _Grid:
+        if self._grid is None:
+            self._grid = _Grid(self.strokes)
+        return self._grid
+
+    def _ink(self, box: tuple[float, float, float, float], skip: set[str], through: float = INF) -> float:
+        """The price of the strokes near a box. A stroke through a length, angle or curve label reads as crossing it
+        out (INF); a point name is never left out, so for it a stroke through costs `through` per sample and the
+        name goes where it is crossed least."""
+        cost = 0.0
+        for owner, _, _, distance in self._grid_now().near(box, INK_GAP_MM):
+            if owner in skip:
+                continue
+            if distance < INK_THROUGH_MM:  # printed glyphs reach a little past the estimated box
+                if through == INF:
+                    return INF
+                cost += through
+            else:
+                cost += W_INK
+        return cost
+
+    def _touches(self, box: tuple[float, float, float, float], owner: str, gap: float) -> bool:
+        return any(found == owner for found, _, _, _ in self._grid_now().near(box, gap))
+
+    def _dots_cost(self, box: tuple[float, float, float, float], skip: str | None = None) -> float:
+        cost = 0.0
+        for owner, dot in self.dots.items():
+            if owner == skip:
+                continue
+            gap = _box_gap(box, dot)
+            if gap == 0.0:
+                return INF  # a label over a dot reads as that point's
+            if gap < DOT_GAP_MM:
+                cost += W_DOT
+        return cost
+
+    def _length_cost(self, box: tuple[float, float, float, float], name: str, family: set[str]) -> float:
+        if not _inside(box, self.width, self.height) or not self._nearest_own(box, name):
+            return INF
+        if self._touches(box, f"segment:{name}", OWN_GAP_MM):
+            return INF  # beside its segment, never on it
+        cost = self._dots_cost(box)
+        if cost < INF:
+            cost += self._ink(box, family)
+            cost += W_FACE * (self._inside_shaded(box, name) + self._inside_foreign_circle(box, name))
+        return cost
+
+    def _angle_cost(self, box: tuple[float, float, float, float], owner: str, vertex: tuple[float, float]) -> float:
+        if not _inside(box, self.width, self.height) or self._touches(box, owner, OWN_GAP_MM):
+            return INF
+        if self._crossed_to(_box_centre(box), vertex, owner):
+            return INF  # past a side of the figure the value reads as another vertex's angle (60° by C, run H)
+        cost = self._dots_cost(box)
+        return cost + self._ink(box, {owner}) if cost < INF else INF
+
+    def _crossed_to(self, centre: tuple[float, float], target: tuple[float, float], own: str) -> bool:
+        """Whether a stroke other than `own` crosses the line from a label to what it names. The line stops short of
+        its target, where strokes through that point pass: a circumcircle through an angle's vertex dropped 120°."""
+        length = math.dist(centre, target)
+        if length <= NAME_SIGHT_STOP_MM:
+            return False
+        t = 1 - NAME_SIGHT_STOP_MM / length
+        target = (centre[0] + (target[0] - centre[0]) * t, centre[1] + (target[1] - centre[1]) * t)
+        span = (min(centre[0], target[0]), min(centre[1], target[1]),
+                max(centre[0], target[0]), max(centre[1], target[1]))
+        return any(_crosses(centre, target, a, b) for stroke in self.strokes
+                   if stroke.owner != own and _box_gap(stroke.bbox, span) == 0.0
+                   for a, b in pairwise(stroke.points))
+
+    def _curve_cost(self, box: tuple[float, float, float, float], own: str) -> float:
+        if not _inside(box, self.width, self.height) or self._touches(box, own, OWN_GAP_MM):
+            return INF
+        if any(_box_gap(box, dot) < CURVE_POINT_GAP_MM for dot in self.dots.values()):
+            return INF  # a curve label never lands by a named point
+        if not self._nearest_is_own(box, own):
+            return INF
+        return self._ink(box, {own})
+
+    def _name_cost(self, box: tuple[float, float, float, float], name: str,
+                   dot: tuple[float, float, float, float] | None) -> float:
+        if not _inside(box, self.width, self.height):
+            return INF
+        cost = self._dots_cost(box, skip=name)
+        if cost == INF:
+            return INF
+        if dot is not None:
+            # nearer its own dot than any other: B(7, 0) and D(8, 0) had their names between them, each beside the
+            # other's dot, and read swapped (2026-12-05)
+            if not all(_box_gap(box, other) > _box_gap(box, dot) for owner, other in self.dots.items()
+                       if owner != name):
+                return INF
+            # no line between the name and its dot: A(-2, -6) sat above the x-axis, its dot below (2026-12-05)
+            if self._sight_blocked(_box_centre(box), _box_centre(dot)):
+                cost += W_SIGHT
+        return cost + self._ink(box, set(), through=W_INK_INSIDE)
+
+    def _sight_blocked(self, centre: tuple[float, float], dot: tuple[float, float]) -> bool:
+        """Whether a stroke crosses the line from a name to its dot; it stops short of the dot, where the point's own
+        lines pass."""
+        length = math.dist(centre, dot)
+        if length <= NAME_SIGHT_STOP_MM:
+            return False
+        t = 1 - NAME_SIGHT_STOP_MM / length
+        near = (centre[0] + (dot[0] - centre[0]) * t, centre[1] + (dot[1] - centre[1]) * t)
+        box = (min(centre[0], near[0]), min(centre[1], near[1]), max(centre[0], near[0]), max(centre[1], near[1]))
+        return any(_point_segment_gap((x, y), centre, near) < 0.3 for _, x, y, _ in self._grid_now().near(box, 0.3))
+
+    def _name(self, kind: str, name: str, text: str, content: str, key: tuple[str, str, str],
+              at: tuple[float, float], direction: tuple[float, float], size: tuple[float, float],
+              dot: tuple[float, float, float, float] | None | str = "own") -> None:
+        own_dot = self.dots.get(name) if dot == "own" else None
+        preferred = self._open_direction(at, direction)
+        candidates = []
+        for _, gap, centre in _name_spots(at, preferred, size):
+            box = _box(centre, size)
+            cost = self._name_cost(box, name, own_dot)
+            if cost < INF:
+                away = _unit((centre[0] - at[0], centre[1] - at[1]))
+                cost += W_DISTANCE * 2 * (gap - 2.8) + W_DIRECTION * (1 - away[0] * preferred[0] - away[1] * preferred[1])
+            candidates.append(_Candidate(box, cost))
+        self._ask(kind, name, text, content, key, candidates, f"point {name}: no spot", crowd=True)
+
+    def _open_direction(self, at: tuple[float, float], fallback: tuple[float, float]) -> tuple[float, float]:
+        """The middle of the widest angle the strokes near a point leave empty (its lines' opposite side); the
+        fallback (away from the figure's centre) when nothing passes near."""
+        ring = (at[0] - 4.0, at[1] - 4.0, at[0] + 4.0, at[1] + 4.0)
+        angles = sorted(math.atan2(y - at[1], x - at[0]) for _, x, y, _ in self._grid_now().near(ring, 0.0)
+                        if 1.0 <= math.dist((x, y), at) <= 4.0)
+        if len(angles) < 2:
+            return fallback
+        gaps = [(angles[(k + 1) % len(angles)] - angle) % (2 * math.pi) or 2 * math.pi
+                for k, angle in enumerate(angles)]
+        widest = max(range(len(gaps)), key=lambda k: (round(gaps[k], 3), -k))
+        if gaps[widest] < math.pi / 3:
+            return fallback
+        middle = angles[widest] + gaps[widest] / 2
+        open_side = (math.cos(middle), math.sin(middle))
+        # between two equally open sides, the one away from the figure's centre
+        return _unit((open_side[0] * 2 + fallback[0] * 0.3, open_side[1] * 2 + fallback[1] * 0.3))
+
+    def _leader_candidates(self, name: str, a: tuple[float, float], b: tuple[float, float],
+                           size: tuple[float, float], family: set[str]) -> list[_Candidate]:
+        """Spots outside the figure on each side, tied to the segment's middle by a leader."""
+        anchor = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        along = _unit((b[0] - a[0], b[1] - a[1]))
+        found = []
+        for side in ("top", "bottom", "right", "left"):
+            cx, cy, box = self._outside(anchor, size, side)
+            away = _unit((cx - anchor[0], cy - anchor[1]))
+            if abs(away[0] * along[0] + away[1] * along[1]) > 0.94 or not _inside(box, self.width, self.height, 0.2):
+                continue  # a leader along the line reads as the line itself
+            line = _leader_samples(anchor, box)
+            cost = self._dots_cost(box)
+            if cost == INF:
+                continue
+            near: dict[str, int] = {}
+            for x, y in line:
+                for owner in {found_owner for found_owner, _, _, _ in self._grid_now().near((x, y, x, y), 0.3)}:
+                    near[owner] = near.get(owner, 0) + 1
+            if any(count > LEADER_ALONG_SAMPLES for count in near.values()):
+                continue  # a leader running along a stroke reads as that stroke drawn on (live run H, 2026-12-06)
+            crossed = sum(count for owner, count in near.items() if owner not in family)
+            cost += (W_LEADER + W_DISTANCE * 0.5 * math.dist((cx, cy), anchor) + (0 if side in ("top", "bottom") else 6)
+                     + W_LEADER_CROSS * crossed + self._ink(box, family))
+            found.append(_Candidate(box, cost, tuple(line)))
+        return found
+
+    def _ask(self, kind: str, owner: str, text: str, content: str, key: tuple[str, str, str],
+             candidates: list[_Candidate], failure: str, *, line=None, crowd: bool = False) -> None:
+        self.requests.append(_Request(kind, owner, text, content, key, candidates, len(self.requests), failure,
+                                      line, crowd))
+
+    def _crowded_spot(self, request: _Request, requests: list[_Request], chosen: dict[int, int | None],
+                      obstacles: list[PlacedLabel]) -> int:
+        """A name with no clear spot goes where it covers the least: off the sheet worst, then the area it shares
+        with other labels and dots, then its own cost. Before, a crowded name went to the first spot and covered
+        the chord length 10 (live run H, 2026-12-06)."""
+        boxes = [label.box for label in obstacles] + [
+            other.candidates[chosen[id(other)]].box for other in requests
+            if other is not request and chosen.get(id(other)) is not None]
+        boxes += [dot for owner, dot in self.dots.items() if owner != request.owner]
+
+        def badness(index: int) -> float:
+            box = request.candidates[index].box
+            outside = 0.0 if _inside(box, self.width, self.height) else 1e6
+            covered = sum(_overlap(box, other) for other in boxes)
+            own = request.candidates[index].cost
+            return outside + covered * 100 + (own if own < INF else 500)
+
+        return min(range(len(request.candidates)), key=badness)
+
+    # ---- unchanged geometry of the figure
 
     def _nearest_own(self, box: tuple[float, float, float, float], name: str) -> bool:
         a, b = self.segments[name]
@@ -239,6 +596,22 @@ class _Placer:
                 return True
         return False
 
+    def _nearest_is_own(self, box: tuple[float, float, float, float], own: str) -> bool:
+        """Whether the label's own stroke is nearer to it than every other stroke but the axes, with nothing (an axis
+        included) between the label and its curve: y=e^x was printed under the x-axis and y=1 between the line y=1
+        and the curve (2026-12-05)."""
+        mine = min((_point_box_gap(x, y, box) for stroke in self.strokes if stroke.owner == own
+                    for x, y in stroke.points), default=math.inf)
+        if mine == math.inf:
+            return True
+        if any(owner != own and not owner.startswith("axis:") and distance <= mine
+               for owner, _, _, distance in self._grid_now().near(box, mine + 1e-9)):
+            return False
+        centre = _box_centre(box)
+        nearest = min((point for stroke in self.strokes if stroke.owner == own for point in stroke.points),
+                      key=lambda point: math.dist(point, centre))
+        return not self._crossed_to(centre, nearest, own)
+
     def _fixed(self, key: tuple[str, str, str], text: str, kind: str, content: str) -> PlacedLabel | None:
         """The label at the box the full figure chose for it, or None when it had no place there."""
         if self.fixed is None:
@@ -259,48 +632,11 @@ class _Placer:
         return label
 
     def _outward(self, a: tuple[float, float], b: tuple[float, float], normal: tuple[float, float]) -> int:
-        """The side of a-b (along its normal) a length label tries first: away from the figure's centre, or
-        opposite the label of a length that shares the line, so each reads as its own length."""
+        """The side of a-b (along its normal) a length label prefers: away from the figure's centre."""
         nx, ny = normal
         mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
         lean = (mx - self.centre[0]) * nx + (my - self.centre[1]) * ny
-        outward = (1 if lean >= 0 else -1) if abs(lean) > 1e-9 else (1 if ny < 0 else -1)
-        for other in self.labels:
-            if other.kind != "length" or other.leader or other.owner not in self.segments:
-                continue
-            if not _same_line(self.segments[other.owner], (a, b)):
-                continue
-            cx, cy = (other.box[0] + other.box[2]) / 2, (other.box[1] + other.box[3]) / 2
-            return -1 if (cx - a[0]) * nx + (cy - a[1]) * ny > 0 else 1
-        return outward
-
-    def _beside_free(self, box: tuple[float, float, float, float], name: str, family: set[str]) -> bool:
-        """Whether a length label can sit in this box beside its segment."""
-        if not _inside(box, self.width, self.height):
-            return False
-        if self._crowded(box, family, own=f"segment:{name}") or self._inside_shaded(box, name):
-            return False
-        return not self._inside_foreign_circle(box, name) and self._nearest_own(box, name)
-
-    def length(self, name: str, a: tuple[float, float], b: tuple[float, float], text: str):
-        """A length beside its own segment. On a line another length shares it stays at the middle; with no free
-        spot beside the segment it goes outside on a leader, and with no room there it is left out with a reason."""
-        size = _estimate(text)
-        content = _label(text)
-        key = ("length", name, text)
-        if self.fixed is not None:
-            return self._fixed(key, text, "length", content)
-        # A shorter length drawn over this line leaves the same stroke: it is not an obstacle, it is this line.
-        family = {f"segment:{other}" for other, segment in self.segments.items()
-                  if other == name or _same_line(segment, (a, b))}
-        # On a line another length shares, the label only says the longer length from its middle.
-        shared = any(other != name and _collinear_inside((c, d), (a, b)) for other, (c, d) in self.segments.items())
-        normal = _unit((-(b[1] - a[1]), b[0] - a[0]))
-        for centre in _beside_spots(a, b, normal, self._outward(a, b, normal), shared):
-            box = _box(centre, size)
-            if self._beside_free(box, name, family):
-                return self._add("length", name, content, box, key=key)
-        return self._leader(name, a, b, text, size, content, family, key)
+        return (1 if lean >= 0 else -1) if abs(lean) > 1e-9 else (1 if ny < 0 else -1)
 
     def _outside(self, anchor: tuple[float, float], size: tuple[float, float],
                  side: str) -> tuple[float, float, tuple[float, float, float, float]]:
@@ -314,186 +650,83 @@ class _Placer:
             cx = x0 - LEADER_GAP_MM - half_w if side == "left" else x1 + LEADER_GAP_MM + half_w
         return cx, cy, _box((cx, cy), size)
 
-    def _leader_box_free(self, box: tuple[float, float, float, float]) -> bool:
-        if not _inside(box, self.width, self.height, 0.2):
-            return False
-        if any(_box_gap(box, other.box) < LABEL_GAP_MM for other in self.labels):
-            return False
-        return not any(_box_gap(box, dot) < DOT_GAP_MM for dot in self.dots.values())
 
-    def _leader_line_free(self, line: list[tuple[float, float]], family: set[str]) -> bool:
-        if any(_point_box_gap(x, y, other.box) < 0.4 for x, y in line for other in self.labels):
-            return False  # the leader would run through another label
-        # a leader across the figure reads as another line
-        return not any(_point_box_gap(x, y, stroke.bbox) < 0.3 for x, y in line for stroke in self.strokes
-                       if stroke.owner not in family)
+def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> float:
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
 
-    def _leader(self, name: str, a: tuple[float, float], b: tuple[float, float], text: str,
-                size: tuple[float, float], content: str, family: set[str],
-                key: tuple[str, str, str] = ()):
-        """A label outside the figure, tied to its segment by a leader line; dropped with a reason if there is none."""
-        anchor = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        along = _unit((b[0] - a[0], b[1] - a[1]))
-        best = None
-        for side in ("top", "bottom", "right", "left"):
-            cx, cy, box = self._outside(anchor, size, side)
-            away = _unit((cx - anchor[0], cy - anchor[1]))
-            if abs(away[0] * along[0] + away[1] * along[1]) > 0.94:
-                continue  # a leader along the line reads as the line itself, not as a label for it
-            if not self._leader_box_free(box):
-                continue
-            line = _leader_samples(anchor, box)
-            if not self._leader_line_free(line, family):
-                continue
-            cost = math.dist((cx, cy), anchor) + (0.0 if side in ("top", "bottom") else 6.0)
-            if best is None or cost < best[0]:
-                best = cost, box, line
-        if best is None:
-            self.dropped.append((text, f"length {name}: no room beside the segment or around the figure"))
-            return None
-        _, box, line = best
-        leader_line = (f"place(line(start: ({line[0][0]:.2f}mm, {line[0][1]:.2f}mm), "
-                       f"end: ({line[-1][0]:.2f}mm, {line[-1][1]:.2f}mm), "
-                       f"stroke: 0.4pt + rgb(\"#777777\")))")
-        self.leaders.append(leader_line)
-        self.strokes.append(Stroke(f"leader:{name}", line))
-        return self._add("length", name, content, box, leader=True, key=key, leader_line=leader_line)
 
-    def _curve_free(self, box: tuple[float, float, float, float], index: int) -> bool:
-        """Whether a curve label can sit in this box beside its curve."""
-        if not _inside(box, self.width, self.height):
-            return False
-        if any(_box_gap(box, dot) < CURVE_POINT_GAP_MM for dot in self.dots.values()):
-            return False  # a curve label never lands on a named point
-        if any(_box_gap(box, other.box) < LABEL_GAP_MM for other in self.labels):
-            return False
-        if self._ink_near(box, INK_GAP_MM, skip={f"curve:{index}"}):
-            return False
-        if self._ink_near(box, OWN_GAP_MM, only=f"curve:{index}"):
-            return False  # beside the curve, never across it
-        return self._nearest_is_own(box, f"curve:{index}")
+def _side(line, point) -> float:
+    (a, b) = line
+    return (point[0] - a[0]) * (b[1] - a[1]) - (point[1] - a[1]) * (b[0] - a[0])
 
-    def _nearest_is_own(self, box: tuple[float, float, float, float], own: str) -> bool:
-        """Whether the label's own stroke is nearer to it than every other stroke. Far from its curve a label read
-        as another line's: y=e^x was printed under the x-axis and y=1 between the line y=1 and the curve
-        (2026-12-05)."""
-        def gap(stroke) -> float:
-            return min((_point_box_gap(x, y, box) for x, y in stroke.points), default=math.inf)
-        mine = min((gap(stroke) for stroke in self.strokes if stroke.owner == own), default=math.inf)
-        # the axes are left out of the distances: no one reads y=2x-2 as the x-axis's name, and on a graph whose
-        # y-axis is squeezed every curve runs beside the x-axis, so the tangent line's name found no spot at all
-        if not all(gap(stroke) > mine for stroke in self.strokes
-                   if stroke.owner != own and not stroke.owner.startswith("axis:")):
-            return False
-        # but nothing, an axis included, may lie between the name and its curve: y=e^x sat under the x-axis,
-        # nearest to the curve's tail on the other side of it (2026-12-05)
-        centre = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-        nearest = min((point for stroke in self.strokes if stroke.owner == own for point in stroke.points),
-                      key=lambda point: math.dist(point, centre), default=None)
-        if nearest is None:
+
+def _clash(first: _Request, one: _Candidate, second: _Request, other: _Candidate) -> bool:
+    """Whether two chosen spots read wrongly together: the boxes touch, a leader runs through the other label, or
+    two lengths on one line sit on the same side of it (each must read as its own length)."""
+    if _box_gap(one.box, other.box) < LABEL_GAP_MM:
+        return True
+    for leader, box in ((one.leader, other.box), (other.leader, one.box)):
+        if leader and any(_point_box_gap(x, y, box) < 0.4 for x, y in leader):
             return True
-        return not any(_crosses(centre, nearest, a, b) for stroke in self.strokes if stroke.owner != own
-                       for a, b in pairwise(stroke.points))
+    if (first.kind == second.kind == "length" and first.line and second.line and not one.leader
+            and not other.leader and _same_line(first.line, second.line)):
+        return _side(first.line, _box_centre(one.box)) * _side(first.line, _box_centre(other.box)) >= 0
+    return False
 
-    def curve(self, index: int, visible: list[tuple[float, float]], text: str):
-        """A curve label along the curve, away from named points and other labels (never at its last sample)."""
-        size = _estimate(text)
-        content = _label(text)
-        key = ("curve", f"curve:{index}", text)
-        if self.fixed is not None:
-            return self._fixed(key, text, "curve", content)
-        for fraction in (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88):
-            k = min(len(visible) - 1, max(0, round(fraction * (len(visible) - 1))))
-            x, y = visible[k]
-            before, after = visible[max(0, k - 2)], visible[min(len(visible) - 1, k + 2)]
-            nx, ny = _unit((-(after[1] - before[1]), after[0] - before[0]))
-            for gap in (2.2, 3.4, 5.0, 7.2, 10.0):
-                for side in (1, -1):
-                    box = _box((x + nx * side * gap, y + ny * side * gap), size)
-                    if self._curve_free(box, index):
-                        return self._add("curve", f"curve:{index}", content, box, key=key)
-        self.dropped.append((text, f"curve {index}: no free spot along the curve"))
-        return None
 
-    def angle(self, vertex: str, at: tuple[float, float], mid: float, value: str, owner: str):
-        size = _estimate(value + "°")
-        content = _label(f"{value}°")
-        key = ("angle", vertex, value)
-        if self.fixed is not None:
-            return self._fixed(key, value + "°", "angle", content)
-        for radius in (6.0, 7.5, 9.0):
-            box = _box((at[0] + radius * math.cos(mid), at[1] + radius * math.sin(mid)), size)
-            if _inside(box, self.width, self.height) and not self._crowded(box, {owner}):
-                return self._add("angle", vertex, content, box, key=key)
-        self.dropped.append((value + "°", f"angle at {vertex}: no free spot inside the angle"))
-        return None
+def _choose(requests: list[_Request], obstacles: list[PlacedLabel]) -> dict[int, int | None]:
+    """One candidate per request, or None. The most constrained label is placed first at its cheapest free spot; then
+    each pass moves a label to a cheaper spot, pushing aside the one label in its way when the two together cost
+    less. Every move lowers the total (a label left out costs DROP), so the passes end."""
+    fixed = [_Candidate(label.box, 0.0) for label in obstacles]
+    blank = _Request("axis", "", "", "", (), [], -1, "")
+    open_ = {id(r): [i for i, c in enumerate(r.candidates) if c.cost < INF
+                     and not any(_clash(r, c, blank, f) for f in fixed)] for r in requests}
+    for r in requests:
+        open_[id(r)].sort(key=lambda i, r=r: (r.candidates[i].cost, i))
+    by_id = {id(r): r for r in requests}
+    order = sorted(requests, key=lambda r: (len(open_[id(r)]), r.order))
+    chosen: dict[int, int | None] = {}
 
-    def _name_free(self, box: tuple[float, float, float, float], name: str) -> bool:
-        """Whether a point name can sit in this box: on the sheet, off every label and every other point's dot."""
-        if not _inside(box, self.width, self.height):
-            return False
-        if any(_box_gap(box, label.box) < LABEL_GAP_MM for label in self.labels):
-            return False
-        if any(_box_gap(box, dot) < DOT_GAP_MM for owner, dot in self.dots.items() if owner != name):
-            return False
-        # nearer its own dot than any other: B(7, 0) and D(8, 0) had their names between them, each beside the
-        # other's dot, and read swapped (2026-12-05)
-        own = self.dots.get(name)
-        if own is None:
-            return True
-        if not all(_box_gap(box, dot) > _box_gap(box, own) for owner, dot in self.dots.items() if owner != name):
-            return False
-        # and no line between the name and its dot: A(-2, -6) sat above the x-axis, its dot below (2026-12-05).
-        # The sight line stops short of the dot, where the point's own curves pass.
-        centre = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
-        dot = ((own[0] + own[2]) / 2, (own[1] + own[3]) / 2)
-        length = math.dist(centre, dot)
-        if length <= NAME_SIGHT_STOP_MM:
-            return True
-        t = 1 - NAME_SIGHT_STOP_MM / length
-        near = (centre[0] + (dot[0] - centre[0]) * t, centre[1] + (dot[1] - centre[1]) * t)
-        return not any(_crosses(centre, near, a, b) for stroke in self.strokes for a, b in pairwise(stroke.points))
+    def price(r: _Request, i: int | None) -> float:
+        return DROP if i is None else r.candidates[i].cost
 
-    def _crowding(self, box: tuple[float, float, float, float], name: str) -> float:
-        """How badly a name's box sits where every spot is taken: off the sheet worst, then the area it covers of
-        other labels and dots, then the ink under it. Before, a crowded name went to the first spot and covered the
-        chord length 10 (live run H, 2026-12-06)."""
-        def overlap(a, b) -> float:
-            return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    def blockers(r: _Request, i: int) -> list[int]:
+        c = r.candidates[i]
+        return [q for q, j in chosen.items() if j is not None and q != id(r)
+                and _clash(r, c, by_id[q], by_id[q].candidates[j])]
 
-        outside = 0.0 if _inside(box, self.width, self.height) else 1e6
-        covered = sum(overlap(box, label.box) for label in self.labels)
-        covered += sum(overlap(box, dot) for owner, dot in self.dots.items() if owner != name)
-        ink = sum(1 for stroke in self.strokes for x, y in stroke.points if _point_box_gap(x, y, box) < 0.3)
-        return outside + covered * 100 + ink
+    def best(r: _Request) -> int | None:
+        return next((i for i in open_[id(r)] if not blockers(r, i)), None)
 
-    def point(self, name: str, at: tuple[float, float], text: str, colour: str,
-              direction: tuple[float, float], size: tuple[float, float]) -> None:
-        """A point name around its dot, kept off every other label (the dot stays the point's anchor)."""
-        content = f"text(fill: rgb(\"{colour}\"), {_string(text)})"
-        key = ("point", name, text)
-        if self.fixed is not None:
-            self._fixed(key, text, "point", content)
-            return
-        spots = _name_spots(at, direction, size)
-        best = None
-        for _, _, centre in spots:
-            box = _box(centre, size)
-            if not self._name_free(box, name):
+    for r in order:
+        chosen[id(r)] = best(r)
+    for _ in range(REPAIR_PASSES):
+        changed = False
+        for r in order:
+            here = chosen[id(r)]
+            for i in open_[id(r)]:
+                if price(r, i) >= price(r, here) - 1e-9:
+                    break
+                found = blockers(r, i)
+                if not found:
+                    chosen[id(r)], changed = i, True
+                    break
+                if len(found) != 1:
+                    continue
+                q = by_id[found[0]]
+                held = chosen[id(q)]
+                chosen[id(r)], chosen[id(q)] = i, None
+                moved = best(q)
+                if price(r, i) + price(q, moved) < price(r, here) + price(q, held) - 1e-9:
+                    chosen[id(q)], changed = moved, True
+                    break
+                chosen[id(r)], chosen[id(q)] = here, held
+            if changed and chosen[id(r)] != here:
                 continue
-            ink = sum(1 for stroke in self.strokes for x, y in stroke.points if _point_box_gap(x, y, box) < 0.3)
-            if best is None or ink < best[0]:
-                best = ink, box
-            if ink == 0:
-                break
-        if best is None:  # every spot touches another label: keep the name where it covers the least, record why
-            box = min((_box(centre, size) for _, _, centre in spots), default=_box(at, size),
-                      key=lambda candidate: self._crowding(candidate, name))
-            self.notes.append((text, f"point {name}: no spot clear of the other labels"))
-            self._add("point", name, content, box, key=key)
-            return
-        self._add("point", name, content, best[1], key=key)
-        return
+        if not changed:
+            break
+    return chosen
 
 
 def _beside_spots(a: tuple[float, float], b: tuple[float, float], normal: tuple[float, float], outward: int,
@@ -507,7 +740,7 @@ def _beside_spots(a: tuple[float, float], b: tuple[float, float], normal: tuple[
                 continue
             px, py = a[0] + (b[0] - a[0]) * along, a[1] + (b[1] - a[1]) * along
             for side in (outward, -outward):
-                yield px + normal[0] * side * gap, py + normal[1] * side * gap
+                yield (px + normal[0] * side * gap, py + normal[1] * side * gap), gap, along, side
 
 
 def _leader_samples(anchor: tuple[float, float], box: tuple[float, float, float, float]) -> list[tuple[float, float]]:

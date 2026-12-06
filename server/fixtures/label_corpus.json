@@ -1,0 +1,14578 @@
+[
+{
+"id": "F:fig-area2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "둘러싸인 부분의 넓이",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "4",
+"expr": "x^2 - 4",
+"label": "y=x^2-4",
+"stage": 0,
+"start": "-4"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "-2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "2",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [
+{
+"end": "2",
+"lower": "x^2 - 4",
+"stage": 0,
+"start": "-2",
+"upper": "0"
+}
+],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "F:fig-tangent:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 그래프가 만나는 점",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "3",
+"expr": "x^3 - x",
+"label": "y=x^3-x",
+"stage": 0,
+"start": "-4"
+},
+{
+"aux": false,
+"end": "3",
+"expr": "2*x - 2",
+"label": "y=2x-2",
+"stage": 0,
+"start": "-4"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "-2",
+"y": "-6"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "F:fig-exp-area:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "둘러싸인 부분의 넓이",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "3",
+"expr": "exp(x)",
+"label": "y=exp(x)",
+"stage": 0,
+"start": "-1"
+},
+{
+"aux": false,
+"end": "3",
+"expr": "1",
+"label": "y=1",
+"stage": 0,
+"start": "-1"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "0",
+"y": "1"
+}
+],
+"polygons": [],
+"regions": [
+{
+"end": "2",
+"lower": "1",
+"stage": 0,
+"start": "0",
+"upper": "exp(x)"
+}
+],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "F:pyth-H:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형의 빗변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "3",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "sqrt(13)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "F:mid-H:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분의 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "7"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "9/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "F:sim-H:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "닮음인 두 삼각형의 대응변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "7",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "4"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "8",
+"y": "0"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "38/3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "28/3",
+"y": "8/3"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"D",
+"E",
+"F"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "7",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "E",
+"length": "14/3",
+"stage": 0
+},
+{
+"a": "E",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "F",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "F:geo-H2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "xy평면 위의 교선인 원",
+"circles": [
+{
+"aux": false,
+"center": "C",
+"radius": "sqrt(13)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "2"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "2+sqrt(13)",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "C",
+"aux": false,
+"b": "P",
+"length": "sqrt(13)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "G:fig-hyperbola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점, 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 두 초점",
+"stepId": ""
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "G:fig-hyperbola:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점, 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 두 초점",
+"stepId": ""
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "G:fig-parabola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선 위의 점에서 준선에 내린 수선",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "2",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "3",
+"y": "2*sqrt(6)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "-2",
+"y": "2*sqrt(6)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "H",
+"length": "5",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "G:fig-ellipse:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "G:fig-foot:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형 변의 비와 피타고라스 정리 이용",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+},
+{
+"a": "A",
+"b": "H",
+"kind": "angle",
+"stage": 1,
+"value": "30",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 각",
+"stepId": "s1"
+},
+{
+"caption": "AH의 길이",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "G:fig-foot:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형 변의 비와 피타고라스 정리 이용",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+},
+{
+"a": "A",
+"b": "H",
+"kind": "angle",
+"stage": 1,
+"value": "30",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 각",
+"stepId": "s1"
+},
+{
+"caption": "AH의 길이",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "G:fig-foot:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형 변의 비와 피타고라스 정리 이용",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+},
+{
+"a": "A",
+"b": "H",
+"kind": "angle",
+"stage": 1,
+"value": "30",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 각",
+"stepId": "s1"
+},
+{
+"caption": "AH의 길이",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "G:fig-area1:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "둘러싸인 부분의 넓이",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "5",
+"expr": "x^2 - 2*x",
+"label": "y=x^2-2x",
+"stage": 0,
+"start": "-2"
+},
+{
+"aux": false,
+"end": "5",
+"expr": "x",
+"label": "y=x",
+"stage": 0,
+"start": "-2"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "3",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [
+{
+"end": "3",
+"lower": "x^2 - 2*x",
+"stage": 0,
+"start": "0",
+"upper": "x"
+}
+],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "G:pyth-H:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형과 빗변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "3",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "sqrt(13)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "G:sim-H:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "닮은 두 삼각형의 대응변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "7",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "3*sqrt(3)"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "9",
+"y": "0"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "41/3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "11",
+"y": "2*sqrt(3)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "7",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "E",
+"length": "14/3",
+"stage": 0
+},
+{
+"a": "E",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "F",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "G:mid-H:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분의 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "7"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "5/2",
+"y": "9/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "G:mid-H:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분의 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "7"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "5/2",
+"y": "9/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "G:geo-H2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "xy평면 위의 교선인 원",
+"circles": [
+{
+"aux": false,
+"center": "C",
+"radius": "sqrt(13)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "2"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "2 + sqrt(13)",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "C",
+"aux": false,
+"b": "P",
+"length": "sqrt(13)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "H:fig-parabola2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선과 초점, 점 P",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "y",
+"b": "1",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "4",
+"y": "4"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "1"
+},
+{
+"aux": true,
+"name": "Q",
+"showCoordinates": false,
+"stage": 1,
+"x": "4",
+"y": "1"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "F",
+"aux": true,
+"b": "Q",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "포물선과 점 P",
+"stepId": ""
+},
+{
+"caption": "선분 PF",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "H:fig-parabola2:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선과 초점, 점 P",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "y",
+"b": "1",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "4",
+"y": "4"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "1"
+},
+{
+"aux": true,
+"name": "Q",
+"showCoordinates": false,
+"stage": 1,
+"x": "4",
+"y": "1"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "F",
+"aux": true,
+"b": "Q",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "포물선과 점 P",
+"stepId": ""
+},
+{
+"caption": "선분 PF",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "H:fig-parabola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선 위의 점에서 준선까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "2",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "3",
+"y": "2*sqrt(6)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "-2",
+"y": "2*sqrt(6)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "H",
+"length": "5",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "H:fig-hyperbola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 PF",
+"stepId": ""
+},
+{
+"caption": "PF' 확인",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "H:fig-hyperbola:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 PF",
+"stepId": ""
+},
+{
+"caption": "PF' 확인",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "H:fig-ellipse:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "3",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "7",
+"stage": 1
+},
+{
+"a": "F'",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "다른 초점까지의 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "H:fig-ellipse:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "3",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "7",
+"stage": 1
+},
+{
+"a": "F'",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "다른 초점까지의 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "H:fig-circle-tangent:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 선분 PQ",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "9",
+"expr": "25/4 - 3*x/4",
+"label": "3x+4y=25",
+"stage": 1,
+"start": "0"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "Q",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 반지름",
+"stepId": ""
+},
+{
+"caption": "접선 그리기",
+"stepId": "s1"
+},
+{
+"caption": "점 Q와 선분 PQ",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "H:fig-circle-tangent:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 선분 PQ",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "9",
+"expr": "25/4 - 3*x/4",
+"label": "3x+4y=25",
+"stage": 1,
+"start": "0"
+}
+],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "Q",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 반지름",
+"stepId": ""
+},
+{
+"caption": "접선 그리기",
+"stepId": "s1"
+},
+{
+"caption": "점 Q와 선분 PQ",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "H:fig-circle-tangent:2",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 선분 PQ",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "9",
+"expr": "25/4 - 3*x/4",
+"label": "3x+4y=25",
+"stage": 1,
+"start": "0"
+}
+],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "Q",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 반지름",
+"stepId": ""
+},
+{
+"caption": "접선 그리기",
+"stepId": "s1"
+},
+{
+"caption": "점 Q와 선분 PQ",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "H:fig-foot:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형 ABC와 수선의 발 H",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 삼각형",
+"stepId": ""
+},
+{
+"caption": "수선과 AH",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:fig-foot:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형 ABC와 수선의 발 H",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 삼각형",
+"stepId": ""
+},
+{
+"caption": "수선과 AH",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:fig-chord:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 중심에서 현에 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "B",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "-3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-3"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "-3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선 OM과 반지름",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:fig-chord:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 중심에서 현에 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "B",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "-3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-3"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "-3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선 OM과 반지름",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:mid-M2:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형 ABC",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "13",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "5",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "12",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "밑변 AC 구하기",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "H:mid-M2:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형 ABC",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "13",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "5",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "12",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "밑변 AC 구하기",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "H:mid-H1:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원과 평행한 두 현",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "D",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "N",
+"length": "",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 반현",
+"stepId": "s1"
+},
+{
+"caption": "피타고라스로 거리 계산",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "H:mid-H1:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원과 평행한 두 현",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "D",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "N",
+"length": "",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 반현",
+"stepId": "s1"
+},
+{
+"caption": "피타고라스로 거리 계산",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "H:mid-H1:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원과 평행한 두 현",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "D",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "N",
+"length": "",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 반현",
+"stepId": "s1"
+},
+{
+"caption": "피타고라스로 거리 계산",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "H:mid-H2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 직선과 x축으로 둘러싸인 삼각형",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "4",
+"expr": "2*x + 1",
+"label": "y=2x+1",
+"stage": 0,
+"start": "-1"
+},
+{
+"aux": false,
+"end": "8",
+"expr": "7 - x",
+"label": "y=-x+7",
+"stage": 0,
+"start": "0"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "-1/2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "7",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": true,
+"stage": 0,
+"x": "2",
+"y": "5"
+}
+],
+"polygons": [
+{
+"shade": true,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "15/2",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "H:pyth-M:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형의 세 변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "A",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "C",
+"aux": false,
+"b": "B",
+"length": "5",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "12",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "13",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "H:mid-H:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분 AB와 중점 M",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "7"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "5/2",
+"y": "9/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:mid-H:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분 AB와 중점 M",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "7"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "5/2",
+"y": "9/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:sim-M:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "닮음비를 이용한 비례식 세우기",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "E",
+"b": "F",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "D"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "2*sqrt(3)"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "9",
+"y": "0"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "19",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "37/3",
+"y": "10*sqrt(3)/3"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"D",
+"E",
+"F"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "6",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "E",
+"length": "10",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "H:mid-M:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분 AB와 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-3",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "-1"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "B",
+"length": "5",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s3"
+},
+{
+"caption": "거리 확인",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "H:mid-M:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분 AB와 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-3",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "-1"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "B",
+"length": "5",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s3"
+},
+{
+"caption": "거리 확인",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "H:mid-M:2",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "선분 AB와 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-3",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "-1"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "B",
+"length": "5",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점 표시",
+"stepId": "s3"
+},
+{
+"caption": "거리 확인",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "H:dist-M:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 점 사이의 거리",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-2",
+"y": "3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-5"
+},
+{
+"aux": true,
+"name": "C",
+"showCoordinates": false,
+"stage": 1,
+"x": "4",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": true,
+"b": "C",
+"length": "6",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "B",
+"length": "8",
+"stage": 1
+},
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "10",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "두 점",
+"stepId": ""
+},
+{
+"caption": "직각삼각형 만들기",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:dist-M:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 점 사이의 거리",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-2",
+"y": "3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-5"
+},
+{
+"aux": true,
+"name": "C",
+"showCoordinates": false,
+"stage": 1,
+"x": "4",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": true,
+"b": "C",
+"length": "6",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "B",
+"length": "8",
+"stage": 1
+},
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "10",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "두 점",
+"stepId": ""
+},
+{
+"caption": "직각삼각형 만들기",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "H:geo-H2:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "구와 xy평면의 단면",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(14)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "R",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-1"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "R",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(13)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(13)",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "Q",
+"aux": false,
+"b": "R",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 0
+},
+{
+"a": "H",
+"aux": true,
+"b": "R",
+"length": "sqrt(13)",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "R",
+"length": "sqrt(14)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "S:m2-M2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "둘러싸인 부분의 넓이",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "6",
+"expr": "x^2 - 4*x",
+"label": "y=x^2-4x",
+"stage": 0,
+"start": "-2"
+},
+{
+"aux": false,
+"end": "6",
+"expr": "0",
+"label": "y=0",
+"stage": 0,
+"start": "-2"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "4",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [
+{
+"end": "4",
+"lower": "x^2 - 4*x",
+"stage": 0,
+"start": "0",
+"upper": "0"
+}
+],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "S:m2-H2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "둘러싸인 부분의 넓이",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "2",
+"expr": "x^3 - x",
+"label": "y=x^3-x",
+"stage": 0,
+"start": "-2"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "-1",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": true,
+"stage": 0,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [
+{
+"end": "0",
+"lower": "0",
+"stage": 0,
+"start": "-1",
+"upper": "x^3 - x"
+},
+{
+"end": "1",
+"lower": "x^3 - x",
+"stage": 0,
+"start": "0",
+"upper": "0"
+}
+],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "S:geo-H2:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "구의 단면 직각삼각형",
+"circles": [
+{
+"aux": false,
+"center": "M",
+"radius": "3.74166",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "M",
+"b": "P",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "M",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-1"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(13)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(13)",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "Q",
+"aux": false,
+"b": "P",
+"length": "",
+"stage": 0
+},
+{
+"a": "M",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 0
+},
+{
+"a": "H",
+"aux": true,
+"b": "P",
+"length": "sqrt(13)",
+"stage": 0
+},
+{
+"a": "M",
+"aux": true,
+"b": "P",
+"length": "sqrt(14)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "S:fig-hyperbola:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "두 초점까지의 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "S:fig-hyperbola:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "두 초점까지의 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "S:fig-parabola2:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선의 준선과 PF",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "y",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": true,
+"end": "5",
+"expr": "-1",
+"label": "y=-1",
+"stage": 1,
+"start": "-5"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "1"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "4",
+"y": "4"
+},
+{
+"aux": true,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "4",
+"y": "-1"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "P",
+"aux": true,
+"b": "Q",
+"length": "5",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "포물선과 초점",
+"stepId": ""
+},
+{
+"caption": "준선 그리기",
+"stepId": "t1"
+},
+{
+"caption": "준선까지의 거리",
+"stepId": "t2"
+}
+]
+}
+},
+{
+"id": "S:fig-parabola2:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선의 준선과 PF",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "y",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": true,
+"end": "5",
+"expr": "-1",
+"label": "y=-1",
+"stage": 1,
+"start": "-5"
+}
+],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "1"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "4",
+"y": "4"
+},
+{
+"aux": true,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "4",
+"y": "-1"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "P",
+"aux": true,
+"b": "Q",
+"length": "5",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "포물선과 초점",
+"stepId": ""
+},
+{
+"caption": "준선 그리기",
+"stepId": "t1"
+},
+{
+"caption": "준선까지의 거리",
+"stepId": "t2"
+}
+]
+}
+},
+{
+"id": "S:fig-parabola2:2",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선의 준선과 PF",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "y",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": true,
+"end": "5",
+"expr": "-1",
+"label": "y=-1",
+"stage": 1,
+"start": "-5"
+}
+],
+"frame": 2,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "1"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": true,
+"stage": 0,
+"x": "4",
+"y": "4"
+},
+{
+"aux": true,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "4",
+"y": "-1"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "P",
+"aux": true,
+"b": "Q",
+"length": "5",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "포물선과 초점",
+"stepId": ""
+},
+{
+"caption": "준선 그리기",
+"stepId": "t1"
+},
+{
+"caption": "준선까지의 거리",
+"stepId": "t2"
+}
+]
+}
+},
+{
+"id": "S:fig-ellipse:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "3",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "7",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "타원과 PF",
+"stepId": ""
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "S:fig-ellipse:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "3",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "7",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "타원과 PF",
+"stepId": ""
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-incenter:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형과 내접원",
+"circles": [
+{
+"aux": false,
+"center": "I",
+"radius": "2",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "8",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "6"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "2"
+},
+{
+"aux": true,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "0"
+},
+{
+"aux": true,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "2"
+},
+{
+"aux": true,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "16/5",
+"y": "18/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "8",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "B",
+"length": "6",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "10",
+"stage": 0
+},
+{
+"a": "I",
+"aux": true,
+"b": "D",
+"length": "",
+"stage": 0
+},
+{
+"a": "I",
+"aux": true,
+"b": "E",
+"length": "",
+"stage": 0
+},
+{
+"a": "I",
+"aux": true,
+"b": "F",
+"length": "2",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "I:fig-tangent-ext:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원 밖의 점에서 그은 두 접선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(5)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "-2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "2*sqrt(5)",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "접점의 위치",
+"stepId": "t2"
+},
+{
+"caption": "접선의 길이",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "I:fig-tangent-ext:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원 밖의 점에서 그은 두 접선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(5)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "-2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "2*sqrt(5)",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "접점의 위치",
+"stepId": "t2"
+},
+{
+"caption": "접선의 길이",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "I:fig-tangent-ext:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원 밖의 점에서 그은 두 접선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(5)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "-2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "2*sqrt(5)",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "접점의 위치",
+"stepId": "t2"
+},
+{
+"caption": "접선의 길이",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "I:fig-centroid:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "삼각형의 무게중심과 선분 AG",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "9"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 1,
+"x": "3",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "삼각형 ABC",
+"stepId": ""
+},
+{
+"caption": "무게중심 G",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "I:fig-centroid:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "삼각형의 무게중심과 선분 AG",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "9"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 1,
+"x": "3",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+}
+],
+"stages": [
+{
+"caption": "삼각형 ABC",
+"stepId": ""
+},
+{
+"caption": "무게중심 G",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "I:fig-parallelogram:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "평행사변형과 두 대각선",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "1"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "2"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "5"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "4"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 1
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 1
+},
+{
+"a": "B",
+"aux": true,
+"b": "D",
+"length": "",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 세 꼭짓점",
+"stepId": ""
+},
+{
+"caption": "꼭짓점 D와 두 대각선",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "I:fig-parallelogram:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "평행사변형과 두 대각선",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "1"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "2"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "5"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "4"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 1
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 1
+},
+{
+"a": "B",
+"aux": true,
+"b": "D",
+"length": "",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 세 꼭짓점",
+"stepId": ""
+},
+{
+"caption": "꼭짓점 D와 두 대각선",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "I:fig-two-circles:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 원의 교점과 선분 PQ",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+},
+{
+"aux": false,
+"center": "C",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "-4"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "8",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "두 원과 교점",
+"stepId": ""
+},
+{
+"caption": "선분 PQ의 길이",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "I:fig-two-circles:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 원의 교점과 선분 PQ",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+},
+{
+"aux": false,
+"center": "C",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "-4"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "8",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "두 원과 교점",
+"stepId": ""
+},
+{
+"caption": "선분 PQ의 길이",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "I:fig-ellipse-line:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "타원과 직선의 교점 A, B",
+"circles": [],
+"conics": [
+{
+"a": "2",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": false,
+"end": "2",
+"expr": "x",
+"label": "y=x",
+"stage": 0,
+"start": "-2"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "2*sqrt(5)/5",
+"y": "2*sqrt(5)/5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "-2*sqrt(5)/5",
+"y": "-2*sqrt(5)/5"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4*sqrt(10)/5",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "I:fig-circle-tangent:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 선분 PQ",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "5",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": true,
+"end": "9",
+"expr": "25/4 - 3*x/4",
+"label": "",
+"stage": 1,
+"start": "0"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 점 P",
+"stepId": ""
+},
+{
+"caption": "접선 긋기",
+"stepId": "s1"
+},
+{
+"caption": "선분 PQ",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-circle-tangent:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 선분 PQ",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "5",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": true,
+"end": "9",
+"expr": "25/4 - 3*x/4",
+"label": "",
+"stage": 1,
+"start": "0"
+}
+],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 점 P",
+"stepId": ""
+},
+{
+"caption": "접선 긋기",
+"stepId": "s1"
+},
+{
+"caption": "선분 PQ",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-circle-tangent:2",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 선분 PQ",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "5",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [
+{
+"aux": true,
+"end": "9",
+"expr": "25/4 - 3*x/4",
+"label": "",
+"stage": 1,
+"start": "0"
+}
+],
+"frame": 2,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 점 P",
+"stepId": ""
+},
+{
+"caption": "접선 긋기",
+"stepId": "s1"
+},
+{
+"caption": "선분 PQ",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-chord:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "현의 수직이등분선과 직각삼각형",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "A",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "-3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-3"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "-3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "원과 현",
+"stepId": ""
+},
+{
+"caption": "수선의 발 M",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "I:fig-chord:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "현의 수직이등분선과 직각삼각형",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "A",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "-3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-3"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "-3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "원과 현",
+"stepId": ""
+},
+{
+"caption": "수선의 발 M",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "I:mid-H1:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "평행한 두 현과 중심에서 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "C",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+},
+{
+"a": "N",
+"aux": true,
+"b": "O",
+"length": "12",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 현의 절반",
+"stepId": "s1"
+},
+{
+"caption": "직각삼각형 ONC와 두 현 사이 거리",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "I:mid-H1:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "평행한 두 현과 중심에서 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "C",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+},
+{
+"a": "N",
+"aux": true,
+"b": "O",
+"length": "12",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 현의 절반",
+"stepId": "s1"
+},
+{
+"caption": "직각삼각형 ONC와 두 현 사이 거리",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "I:mid-H1:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "평행한 두 현과 중심에서 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "O",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "C",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+},
+{
+"a": "N",
+"aux": true,
+"b": "O",
+"length": "12",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 현의 절반",
+"stepId": "s1"
+},
+{
+"caption": "직각삼각형 ONC와 두 현 사이 거리",
+"stepId": "s4"
+}
+]
+}
+},
+{
+"id": "I:fig-parabola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선과 준선, 수선의 발",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "2",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "2*sqrt(6)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "-2",
+"y": "2*sqrt(6)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "H",
+"length": "5",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "포물선과 점",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 길이",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "I:fig-parabola:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선과 준선, 수선의 발",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "2",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "2*sqrt(6)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "-2",
+"y": "2*sqrt(6)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "H",
+"length": "5",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "포물선과 점",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 길이",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "I:fig-hyperbola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+},
+{
+"aux": true,
+"name": "O",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 점 P",
+"stepId": ""
+},
+{
+"caption": "초점 거리 c",
+"stepId": "s1"
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-hyperbola:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+},
+{
+"aux": true,
+"name": "O",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 점 P",
+"stepId": ""
+},
+{
+"caption": "초점 거리 c",
+"stepId": "s1"
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-hyperbola:2",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "쌍곡선과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+},
+{
+"aux": true,
+"name": "O",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 점 P",
+"stepId": ""
+},
+{
+"caption": "초점 거리 c",
+"stepId": "s1"
+},
+{
+"caption": "PF' 구하기",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-ellipse:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "3",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "7",
+"stage": 1
+},
+{
+"a": "F'",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "타원과 초점",
+"stepId": ""
+},
+{
+"caption": "두 거리 표시",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-ellipse:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "3",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "7",
+"stage": 1
+},
+{
+"a": "F'",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "타원과 초점",
+"stepId": ""
+},
+{
+"caption": "두 거리 표시",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "I:fig-foot:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형과 수선의 발",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "B",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "sqrt(3)",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 삼각형",
+"stepId": ""
+},
+{
+"caption": "수선과 직각삼각형",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "I:fig-foot:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형과 수선의 발",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "B",
+"b": "C",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "1",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": true,
+"b": "H",
+"length": "sqrt(3)",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 삼각형",
+"stepId": ""
+},
+{
+"caption": "수선과 직각삼각형",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "I:sim-H:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "닮음인 두 삼각형과 대응변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "7",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "4"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "9",
+"y": "0"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "9+14/3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "9+4/3",
+"y": "8/3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "7",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "E",
+"length": "14/3",
+"stage": 0
+},
+{
+"a": "E",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "F",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "J:fig-incenter:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형과 내접원",
+"circles": [
+{
+"aux": false,
+"center": "I",
+"radius": "2",
+"stage": 2
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "A",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "8",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "6"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 2,
+"x": "2",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "10",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "8",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "6",
+"stage": 0
+},
+{
+"a": "I",
+"aux": true,
+"b": "A",
+"length": "",
+"stage": 2
+},
+{
+"a": "I",
+"aux": true,
+"b": "B",
+"length": "",
+"stage": 2
+},
+{
+"a": "I",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "문제의 그림",
+"stepId": ""
+},
+{
+"caption": "직각 확인",
+"stepId": "s1"
+},
+{
+"caption": "세 삼각형으로 분할",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-incenter:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형과 내접원",
+"circles": [
+{
+"aux": false,
+"center": "I",
+"radius": "2",
+"stage": 2
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "A",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "8",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "6"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 2,
+"x": "2",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "10",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "8",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "6",
+"stage": 0
+},
+{
+"a": "I",
+"aux": true,
+"b": "A",
+"length": "",
+"stage": 2
+},
+{
+"a": "I",
+"aux": true,
+"b": "B",
+"length": "",
+"stage": 2
+},
+{
+"a": "I",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "문제의 그림",
+"stepId": ""
+},
+{
+"caption": "직각 확인",
+"stepId": "s1"
+},
+{
+"caption": "세 삼각형으로 분할",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-incenter:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "직각삼각형과 내접원",
+"circles": [
+{
+"aux": false,
+"center": "I",
+"radius": "2",
+"stage": 2
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "A",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "8",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "6"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 2,
+"x": "2",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "10",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "8",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "6",
+"stage": 0
+},
+{
+"a": "I",
+"aux": true,
+"b": "A",
+"length": "",
+"stage": 2
+},
+{
+"a": "I",
+"aux": true,
+"b": "B",
+"length": "",
+"stage": 2
+},
+{
+"a": "I",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "문제의 그림",
+"stepId": ""
+},
+{
+"caption": "직각 확인",
+"stepId": "s1"
+},
+{
+"caption": "세 삼각형으로 분할",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-tangent-ext:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원 밖의 점에서 그은 접선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(5)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "-2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "sqrt(5)",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "2*sqrt(5)",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 두 접선",
+"stepId": ""
+},
+{
+"caption": "중심과 거리 OP",
+"stepId": "s1"
+},
+{
+"caption": "직각삼각형 OAP",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-tangent-ext:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원 밖의 점에서 그은 접선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(5)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "-2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "sqrt(5)",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "2*sqrt(5)",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 두 접선",
+"stepId": ""
+},
+{
+"caption": "중심과 거리 OP",
+"stepId": "s1"
+},
+{
+"caption": "직각삼각형 OAP",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-tangent-ext:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원 밖의 점에서 그은 접선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(5)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "-2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "sqrt(5)",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "2*sqrt(5)",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "원과 두 접선",
+"stepId": ""
+},
+{
+"caption": "중심과 거리 OP",
+"stepId": "s1"
+},
+{
+"caption": "직각삼각형 OAP",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-centroid:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형의 무게중심과 중선",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "9"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "9/2",
+"y": "9/2"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 2,
+"x": "3",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "G",
+"length": "3*sqrt(2)",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "삼각형 ABC",
+"stepId": ""
+},
+{
+"caption": "중점 M과 중선",
+"stepId": "t1"
+},
+{
+"caption": "무게중심 G",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "J:fig-centroid:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형의 무게중심과 중선",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "9"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "9/2",
+"y": "9/2"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 2,
+"x": "3",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "G",
+"length": "3*sqrt(2)",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "삼각형 ABC",
+"stepId": ""
+},
+{
+"caption": "중점 M과 중선",
+"stepId": "t1"
+},
+{
+"caption": "무게중심 G",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "J:fig-centroid:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "삼각형의 무게중심과 중선",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "9"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "9/2",
+"y": "9/2"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 2,
+"x": "3",
+"y": "3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "G",
+"length": "3*sqrt(2)",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "삼각형 ABC",
+"stepId": ""
+},
+{
+"caption": "중점 M과 중선",
+"stepId": "t1"
+},
+{
+"caption": "무게중심 G",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "J:fig-parallelogram:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "평행사변형과 대각선의 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "1"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "2"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "5"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "7/2",
+"y": "3"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "4"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 1
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 1
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 세 점",
+"stepId": ""
+},
+{
+"caption": "대각선 AC의 중점",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "J:fig-parallelogram:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "평행사변형과 대각선의 중점",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "1"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "2"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "5"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "7/2",
+"y": "3"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "4"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "C",
+"length": "",
+"stage": 1
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 1
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "주어진 세 점",
+"stepId": ""
+},
+{
+"caption": "대각선 AC의 중점",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "J:fig-two-circles:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "두 원의 공통현",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+},
+{
+"aux": false,
+"center": "A",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "-4"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 2,
+"x": "3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "6",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 2
+},
+{
+"a": "P",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "8",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "주어진 두 원과 교점",
+"stepId": ""
+},
+{
+"caption": "두 중심과 반지름",
+"stepId": "t1"
+},
+{
+"caption": "직각삼각형으로 길이 계산",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "J:fig-two-circles:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "두 원의 공통현",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+},
+{
+"aux": false,
+"center": "A",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "-4"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 2,
+"x": "3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "6",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 2
+},
+{
+"a": "P",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "8",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "주어진 두 원과 교점",
+"stepId": ""
+},
+{
+"caption": "두 중심과 반지름",
+"stepId": "t1"
+},
+{
+"caption": "직각삼각형으로 길이 계산",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "J:fig-two-circles:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "두 원의 공통현",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+},
+{
+"aux": false,
+"center": "A",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "P",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "-4"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 2,
+"x": "3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "6",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 2
+},
+{
+"a": "P",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "8",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "주어진 두 원과 교점",
+"stepId": ""
+},
+{
+"caption": "두 중심과 반지름",
+"stepId": "t1"
+},
+{
+"caption": "직각삼각형으로 길이 계산",
+"stepId": "t3"
+}
+]
+}
+},
+{
+"id": "J:fig-circle-tangent:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 x축의 교점",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "Q",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "문제의 그림",
+"stepId": ""
+},
+{
+"caption": "반지름 OP",
+"stepId": "s1"
+},
+{
+"caption": "접선과 x축의 교점 Q",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-circle-tangent:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 x축의 교점",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "Q",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "문제의 그림",
+"stepId": ""
+},
+{
+"caption": "반지름 OP",
+"stepId": "s1"
+},
+{
+"caption": "접선과 x축의 교점 Q",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-circle-tangent:2",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "원의 접선과 x축의 교점",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "Q",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "4"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 2,
+"x": "25/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "P",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "20/3",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "문제의 그림",
+"stepId": ""
+},
+{
+"caption": "반지름 OP",
+"stepId": "s1"
+},
+{
+"caption": "접선과 x축의 교점 Q",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-chord:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 중심에서 현에 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "B",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "-3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-3"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "-3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 1
+},
+{
+"a": "M",
+"aux": true,
+"b": "B",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "원과 현",
+"stepId": ""
+},
+{
+"caption": "수선의 발 M",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "J:fig-chord:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 중심에서 현에 내린 수선",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "O",
+"b": "B",
+"kind": "right_angle",
+"stage": 1,
+"value": "",
+"vertex": "M"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "-3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "-3"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "-3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "3",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "5",
+"stage": 1
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "4",
+"stage": 1
+},
+{
+"a": "M",
+"aux": true,
+"b": "B",
+"length": "4",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "원과 현",
+"stepId": ""
+},
+{
+"caption": "수선의 발 M",
+"stepId": "s1"
+}
+]
+}
+},
+{
+"id": "J:fig-parabola:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선과 준선, 수선 PH",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "2",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "2*sqrt(6)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "-2",
+"y": "2*sqrt(6)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "H",
+"length": "5",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "포물선 위의 점 P",
+"stepId": ""
+},
+{
+"caption": "수선의 발 H와 PH",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-parabola:1",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "포물선과 준선, 수선 PH",
+"circles": [],
+"conics": [
+{
+"a": "1",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "1",
+"directrix": true,
+"h": "0",
+"k": "0",
+"kind": "parabola",
+"p": "2",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "2*sqrt(6)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 1,
+"x": "-2",
+"y": "2*sqrt(6)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "H",
+"length": "5",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "포물선 위의 점 P",
+"stepId": ""
+},
+{
+"caption": "수선의 발 H와 PH",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:mid-H1:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 평행한 두 현 사이의 거리",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "C",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 현의 절반",
+"stepId": "s1"
+},
+{
+"caption": "중심에서 현까지 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:mid-H1:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 평행한 두 현 사이의 거리",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "C",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 현의 절반",
+"stepId": "s1"
+},
+{
+"caption": "중심에서 현까지 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:mid-H1:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "원의 평행한 두 현 사이의 거리",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "13",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "M"
+},
+{
+"a": "C",
+"b": "O",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "N"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "5"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "12"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "12"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "5"
+},
+{
+"aux": true,
+"name": "N",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "12"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "24",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "10",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "M",
+"length": "12",
+"stage": 1
+},
+{
+"a": "C",
+"aux": true,
+"b": "N",
+"length": "5",
+"stage": 1
+},
+{
+"a": "O",
+"aux": true,
+"b": "A",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "C",
+"length": "13",
+"stage": 2
+},
+{
+"a": "O",
+"aux": true,
+"b": "M",
+"length": "5",
+"stage": 2
+},
+{
+"a": "M",
+"aux": true,
+"b": "N",
+"length": "7",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "수선의 발과 현의 절반",
+"stepId": "s1"
+},
+{
+"caption": "중심에서 현까지 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-hyperbola:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "쌍곡선과 두 초점, 점 P",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+},
+{
+"aux": true,
+"name": "O",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 초점",
+"stepId": ""
+},
+{
+"caption": "중심과 초점 거리",
+"stepId": "s1"
+},
+{
+"caption": "P에서 두 초점까지 거리",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "J:fig-hyperbola:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "쌍곡선과 두 초점, 점 P",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+},
+{
+"aux": true,
+"name": "O",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 초점",
+"stepId": ""
+},
+{
+"caption": "중심과 초점 거리",
+"stepId": "s1"
+},
+{
+"caption": "P에서 두 초점까지 거리",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "J:fig-hyperbola:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "쌍곡선과 두 초점, 점 P",
+"circles": [],
+"conics": [
+{
+"a": "3",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "4",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "hyperbola",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "39/5",
+"y": "48/5"
+},
+{
+"aux": true,
+"name": "O",
+"showCoordinates": false,
+"stage": 1,
+"x": "0",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "O",
+"aux": true,
+"b": "F",
+"length": "5",
+"stage": 1
+},
+{
+"a": "P",
+"aux": false,
+"b": "F",
+"length": "10",
+"stage": 2
+},
+{
+"a": "P",
+"aux": false,
+"b": "F'",
+"length": "16",
+"stage": 2
+}
+],
+"stages": [
+{
+"caption": "쌍곡선과 초점",
+"stepId": ""
+},
+{
+"caption": "중심과 초점 거리",
+"stepId": "s1"
+},
+{
+"caption": "P에서 두 초점까지 거리",
+"stepId": "s3"
+}
+]
+}
+},
+{
+"id": "J:fig-ellipse:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": true,
+"b": "F",
+"length": "3",
+"stage": 1
+},
+{
+"a": "P",
+"aux": true,
+"b": "F'",
+"length": "7",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "타원과 두 초점",
+"stepId": ""
+},
+{
+"caption": "P에서 두 초점까지 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-ellipse:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "타원과 두 초점까지의 거리",
+"circles": [],
+"conics": [
+{
+"a": "5",
+"asymptotes": false,
+"aux": false,
+"axis": "x",
+"b": "3",
+"directrix": false,
+"h": "0",
+"k": "0",
+"kind": "ellipse",
+"p": "1",
+"reach": "",
+"stage": 0
+}
+],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F'",
+"showCoordinates": false,
+"stage": 0,
+"x": "-4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "5/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "P",
+"aux": true,
+"b": "F",
+"length": "3",
+"stage": 1
+},
+{
+"a": "P",
+"aux": true,
+"b": "F'",
+"length": "7",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "타원과 두 초점",
+"stepId": ""
+},
+{
+"caption": "P에서 두 초점까지 거리",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:sim-H:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "닮은 두 삼각형의 대응변",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "7",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "3*sqrt(3)"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "9",
+"y": "0"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "41/3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "11",
+"y": "2*sqrt(3)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "7",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "6",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "E",
+"length": "14/3",
+"stage": 0
+},
+{
+"a": "E",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "F",
+"aux": false,
+"b": "D",
+"length": "4",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "J:fig-foot:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "중점과 반원을 이용한 높이",
+"circles": [
+{
+"aux": true,
+"center": "M",
+"radius": "2",
+"stage": 2
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "0"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "H",
+"length": "",
+"stage": 0
+},
+{
+"a": "M",
+"aux": true,
+"b": "C",
+"length": "2",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점과 정삼각형",
+"stepId": "s1"
+},
+{
+"caption": "지름 위의 원과 직각",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-foot:1",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "중점과 반원을 이용한 높이",
+"circles": [
+{
+"aux": true,
+"center": "M",
+"radius": "2",
+"stage": 2
+}
+],
+"conics": [],
+"curves": [],
+"frame": 1,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "0"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "H",
+"length": "",
+"stage": 0
+},
+{
+"a": "M",
+"aux": true,
+"b": "C",
+"length": "2",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점과 정삼각형",
+"stepId": "s1"
+},
+{
+"caption": "지름 위의 원과 직각",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:fig-foot:2",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "중점과 반원을 이용한 높이",
+"circles": [
+{
+"aux": true,
+"center": "M",
+"radius": "2",
+"stage": 2
+}
+],
+"conics": [],
+"curves": [],
+"frame": 2,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+},
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 2,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "sqrt(3)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "0"
+},
+{
+"aux": true,
+"name": "M",
+"showCoordinates": false,
+"stage": 1,
+"x": "2",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "H",
+"length": "",
+"stage": 0
+},
+{
+"a": "M",
+"aux": true,
+"b": "C",
+"length": "2",
+"stage": 1
+}
+],
+"stages": [
+{
+"caption": "",
+"stepId": ""
+},
+{
+"caption": "중점과 정삼각형",
+"stepId": "s1"
+},
+{
+"caption": "지름 위의 원과 직각",
+"stepId": "s2"
+}
+]
+}
+},
+{
+"id": "J:geo-H2:0",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "구의 단면과 xy평면의 교선 원",
+"circles": [
+{
+"aux": false,
+"center": "M",
+"radius": "sqrt(14)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "Q",
+"b": "M",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "M",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-1"
+},
+{
+"aux": true,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(13)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "Q",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(13)",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "P",
+"aux": false,
+"b": "Q",
+"length": "",
+"stage": 0
+},
+{
+"a": "M",
+"aux": true,
+"b": "H",
+"length": "1",
+"stage": 0
+},
+{
+"a": "M",
+"aux": false,
+"b": "Q",
+"length": "sqrt(14)",
+"stage": 0
+},
+{
+"a": "H",
+"aux": true,
+"b": "Q",
+"length": "sqrt(13)",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "synthetic:cubic-crowd:0",
+"spec": {
+"aux": [],
+"axes": true,
+"caption": "두 곡선의 교점",
+"circles": [],
+"conics": [],
+"curves": [
+{
+"aux": false,
+"end": "2.3",
+"expr": "x^3-3*x",
+"label": "y=x^3-3x",
+"stage": 0,
+"start": "-2.3"
+},
+{
+"aux": false,
+"end": "2.5",
+"expr": "x",
+"label": "y=x",
+"stage": 0,
+"start": "-2.5"
+}
+],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": true,
+"stage": 0,
+"x": "-2",
+"y": "-2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": true,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": true,
+"stage": 0,
+"x": "2",
+"y": "2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "3",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T01",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "7/2",
+"y": "7*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "5",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "7",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T02",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "D",
+"b": "C",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "3*sqrt(3)/2",
+"y": "3/2"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-4"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "12*sqrt(3)/11",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "3",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "4",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T03",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "8",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "105",
+"vertex": "B"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "2*sqrt(2)-2*sqrt(6)",
+"y": "2*sqrt(6)+2*sqrt(2)"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "8*sqrt(2)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "4*sqrt(2)",
+"y": "4*sqrt(2)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "8",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T04",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "120",
+"vertex": "B"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-5",
+"y": "5*sqrt(3)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "6",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "10",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T05",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "2*sqrt(21)/3",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "120",
+"vertex": "B"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-1",
+"y": "sqrt(3)"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "32/7",
+"y": "16*sqrt(3)/7"
+},
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "4*sqrt(3)/3"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "2",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "4",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "4",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "6",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T06",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "4",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "D",
+"b": "O",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "2*sqrt(3)"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "8",
+"y": "0"
+},
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "12",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "6",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "O",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T07",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "60",
+"vertex": "B"
+},
+{
+"a": "A",
+"b": "B",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "C"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "9/2",
+"y": "3*sqrt(3)/2"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "6",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T08",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "C",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "H"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "4*sqrt(3)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "4*sqrt(3)",
+"y": "4"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "4*sqrt(3)+4",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "H",
+"length": "4",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T09",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "6",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "B",
+"kind": "angle",
+"stage": 0,
+"value": "",
+"vertex": "P"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "-3*sqrt(3)",
+"y": "3"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "3*sqrt(3)",
+"y": "3"
+},
+{
+"aux": false,
+"name": "P",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-6"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "6*sqrt(3)",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "P",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T10",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "3*sqrt(3)"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "4",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "A",
+"length": "6",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T11",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(1729/160)",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "B",
+"b": "D",
+"kind": "angle",
+"stage": 0,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "54/13",
+"y": "20*sqrt(10)/13"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "-12/7",
+"y": "8*sqrt(10)/7"
+},
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "37*sqrt(10)/40"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "3",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "5",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "6",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "4",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-T12",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "5.0771",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [
+{
+"a": "A",
+"b": "C",
+"kind": "angle",
+"stage": 0,
+"value": "",
+"vertex": "D"
+},
+{
+"a": "D",
+"b": "O",
+"kind": "right_angle",
+"stage": 0,
+"value": "",
+"vertex": "A"
+}
+],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "3.2635",
+"y": "3.8893"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "10",
+"y": "0"
+},
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "5",
+"y": "-0.8816"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "-7.4223",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+},
+{
+"a": "A",
+"aux": true,
+"b": "O",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S01",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "2"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "2"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "1"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "2"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "1"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "1/2"
+},
+{
+"aux": false,
+"name": "J",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "3/2"
+},
+{
+"aux": false,
+"name": "K",
+"showCoordinates": false,
+"stage": 0,
+"x": "1/2",
+"y": "3/2"
+},
+{
+"aux": false,
+"name": "L",
+"showCoordinates": false,
+"stage": 0,
+"x": "1/2",
+"y": "1/2"
+}
+],
+"polygons": [
+{
+"shade": true,
+"stage": 0,
+"vertices": [
+"A",
+"E",
+"H"
+]
+},
+{
+"shade": true,
+"stage": 0,
+"vertices": [
+"B",
+"F",
+"E"
+]
+},
+{
+"shade": true,
+"stage": 0,
+"vertices": [
+"C",
+"G",
+"F"
+]
+},
+{
+"shade": true,
+"stage": 0,
+"vertices": [
+"D",
+"H",
+"G"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "A",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+},
+{
+"a": "B",
+"aux": false,
+"b": "C",
+"length": "",
+"stage": 0
+},
+{
+"a": "C",
+"aux": false,
+"b": "D",
+"length": "",
+"stage": 0
+},
+{
+"a": "D",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "E",
+"aux": false,
+"b": "F",
+"length": "",
+"stage": 0
+},
+{
+"a": "F",
+"aux": false,
+"b": "G",
+"length": "",
+"stage": 0
+},
+{
+"a": "G",
+"aux": false,
+"b": "H",
+"length": "",
+"stage": 0
+},
+{
+"a": "H",
+"aux": false,
+"b": "E",
+"length": "",
+"stage": 0
+},
+{
+"a": "I",
+"aux": false,
+"b": "J",
+"length": "",
+"stage": 0
+},
+{
+"a": "J",
+"aux": false,
+"b": "K",
+"length": "",
+"stage": 0
+},
+{
+"a": "K",
+"aux": false,
+"b": "L",
+"length": "",
+"stage": 0
+},
+{
+"a": "L",
+"aux": false,
+"b": "I",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S02",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "2",
+"stage": 0
+},
+{
+"aux": false,
+"center": "O",
+"radius": "1",
+"stage": 0
+},
+{
+"aux": false,
+"center": "O",
+"radius": "1/2",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "-1",
+"y": "sqrt(3)"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-1",
+"y": "-sqrt(3)"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "1/2",
+"y": "sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "-1",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "1/2",
+"y": "-sqrt(3)/2"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"D",
+"E",
+"F"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S03",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "3*sqrt(3)"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "9/2",
+"y": "3*sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "3*sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "3*sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "9/4",
+"y": "3*sqrt(3)/4"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 0,
+"x": "15/4",
+"y": "3*sqrt(3)/4"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"D",
+"E",
+"F"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"G",
+"H",
+"I"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S04",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "G",
+"radius": "sqrt(3)/2",
+"stage": 0
+},
+{
+"aux": false,
+"center": "G",
+"radius": "sqrt(3)/4",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "3*sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/2",
+"y": "sqrt(3)"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "3/4",
+"y": "sqrt(3)/4"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "9/4",
+"y": "sqrt(3)/4"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"D",
+"E",
+"F"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S05",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "1",
+"stage": 0
+},
+{
+"aux": false,
+"center": "O",
+"radius": "sqrt(2)/2",
+"stage": 0
+},
+{
+"aux": false,
+"center": "O",
+"radius": "1/2",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)/2",
+"y": "sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)/2",
+"y": "sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)/2",
+"y": "-sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)/2",
+"y": "-sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)/2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)/2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-sqrt(2)/2"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C",
+"D"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"E",
+"F",
+"G",
+"H"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S06",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "C1",
+"radius": "3",
+"stage": 0
+},
+{
+"aux": false,
+"center": "C2",
+"radius": "1",
+"stage": 0
+},
+{
+"aux": false,
+"center": "C3",
+"radius": "1/3",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "9/2",
+"y": "3*sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "9/2",
+"y": "-3*sqrt(3)/2"
+},
+{
+"aux": false,
+"name": "C1",
+"showCoordinates": false,
+"stage": 0,
+"x": "6",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C2",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C3",
+"showCoordinates": false,
+"stage": 0,
+"x": "2/3",
+"y": "0"
+}
+],
+"polygons": [],
+"regions": [],
+"schemaVersion": "2",
+"segments": [
+{
+"a": "O",
+"aux": false,
+"b": "A",
+"length": "",
+"stage": 0
+},
+{
+"a": "O",
+"aux": false,
+"b": "B",
+"length": "",
+"stage": 0
+}
+],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S07",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "0"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "4"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "4"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "0"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "4",
+"y": "2"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 0,
+"x": "2",
+"y": "4"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "2"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "1"
+},
+{
+"aux": false,
+"name": "J",
+"showCoordinates": false,
+"stage": 0,
+"x": "3",
+"y": "3"
+},
+{
+"aux": false,
+"name": "K",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "3"
+},
+{
+"aux": false,
+"name": "L",
+"showCoordinates": false,
+"stage": 0,
+"x": "1",
+"y": "1"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C",
+"D"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"E",
+"F",
+"G",
+"H"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"I",
+"J",
+"K",
+"L"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+},
+{
+"id": "figure-theme:ft-S08",
+"spec": {
+"aux": [],
+"axes": false,
+"caption": "",
+"circles": [
+{
+"aux": false,
+"center": "O",
+"radius": "2",
+"stage": 0
+}
+],
+"conics": [],
+"curves": [],
+"frame": 0,
+"kind": "scene",
+"marks": [],
+"points": [
+{
+"aux": false,
+"name": "O",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "0"
+},
+{
+"aux": false,
+"name": "A",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)",
+"y": "sqrt(2)"
+},
+{
+"aux": false,
+"name": "B",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)",
+"y": "sqrt(2)"
+},
+{
+"aux": false,
+"name": "C",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)",
+"y": "-sqrt(2)"
+},
+{
+"aux": false,
+"name": "D",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)",
+"y": "-sqrt(2)"
+},
+{
+"aux": false,
+"name": "E",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "sqrt(2)"
+},
+{
+"aux": false,
+"name": "F",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "G",
+"showCoordinates": false,
+"stage": 0,
+"x": "0",
+"y": "-sqrt(2)"
+},
+{
+"aux": false,
+"name": "H",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)",
+"y": "0"
+},
+{
+"aux": false,
+"name": "I",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)/2",
+"y": "sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "J",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)/2",
+"y": "sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "K",
+"showCoordinates": false,
+"stage": 0,
+"x": "-sqrt(2)/2",
+"y": "-sqrt(2)/2"
+},
+{
+"aux": false,
+"name": "L",
+"showCoordinates": false,
+"stage": 0,
+"x": "sqrt(2)/2",
+"y": "-sqrt(2)/2"
+}
+],
+"polygons": [
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"A",
+"B",
+"C",
+"D"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"E",
+"F",
+"G",
+"H"
+]
+},
+{
+"shade": false,
+"stage": 0,
+"vertices": [
+"I",
+"J",
+"K",
+"L"
+]
+}
+],
+"regions": [],
+"schemaVersion": "2",
+"segments": [],
+"stages": []
+}
+}
+]

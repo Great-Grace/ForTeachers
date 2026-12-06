@@ -211,8 +211,8 @@ def _draw_polygons(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> 
                 canvas.placer.shaded.append([canvas.at(point) for point in coords])
 
 
-def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> None:
-    """Both axes with their names, and the origin's O unless a point already sits there."""
+def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> Spot | None:
+    """Both axes with their names; where the origin's O is to be placed, unless a point already sits there."""
     out, placer, px, py = canvas.out, canvas.placer, canvas.px, canvas.py
     x0, x1, y0, y1 = canvas.x0, canvas.x1, canvas.y0, canvas.y1
     axis = "0.5pt + rgb(\"#555555\")"
@@ -227,13 +227,13 @@ def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> None:
     placer.reserve("axis", "y", (ax_x + 2.5, py(y1) - 2.6), (3.0, 3.2))
     origin_taken = any(math.dist(canvas.at(point), (ax_x, ax_y)) < 2.4 for point in points.values())
     if x0 <= 0 <= x1 and y0 <= 0 <= y1 and "O" not in points and not origin_taken:
-        out.append(f"place(dx: {mm(ax_x - 3.0)}, dy: {mm(ax_y + 0.6)}, text(\"O\"))")
-        placer.reserve("axis", "origin", (ax_x - 2.0, ax_y + 2.2), (2.0, 3.2))
+        return ax_x, ax_y
+    return None
 
 
 _CurveJob = tuple[int, list[Spot], str]
 _LengthJob = tuple[str, Spot, Spot, str]
-_AngleJob = tuple[str, Spot, float, str, str]
+_AngleJob = tuple[str, Spot, float, str, str, float]
 _PointJob = tuple[str, Spot, str, str, Spot, Spot]
 
 
@@ -306,8 +306,8 @@ def _draw_right_angle(canvas: Canvas, at: Spot, u1: Spot, u2: Spot, stroke: str,
     canvas.trace(owner, corner[1], corner[2])
 
 
-def _draw_angle_arc(canvas: Canvas, at: Spot, u1: Spot, u2: Spot, stroke: str, owner: str) -> float:
-    """The arc of an angle mark; the direction of its middle, where the value is printed."""
+def _draw_angle_arc(canvas: Canvas, at: Spot, u1: Spot, u2: Spot, stroke: str, owner: str) -> tuple[float, float]:
+    """The arc of an angle mark; the direction of its middle, where the value is printed, and its sweep."""
     vx, vy = at
     t1, t2 = math.atan2(u1[1], u1[0]), math.atan2(u2[1], u2[0])
     sweep = (t2 - t1 + math.pi) % (2 * math.pi) - math.pi
@@ -315,7 +315,7 @@ def _draw_angle_arc(canvas: Canvas, at: Spot, u1: Spot, u2: Spot, stroke: str, o
     canvas.out.append(polyline(arc, stroke))
     for start, end in pairwise(arc):
         canvas.trace(owner, start, end)
-    return t1 + sweep / 2
+    return t1 + sweep / 2, sweep
 
 
 def _draw_marks(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> list[_AngleJob]:
@@ -334,9 +334,9 @@ def _draw_marks(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> lis
         if mark.kind == "right_angle":
             _draw_right_angle(canvas, at, u1, u2, stroke, owner)
             continue
-        middle = _draw_angle_arc(canvas, at, u1, u2, stroke, owner)
+        middle, sweep = _draw_angle_arc(canvas, at, u1, u2, stroke, owner)
         if mark.value:
-            jobs.append((mark.vertex, at, middle, mark.value, owner))
+            jobs.append((mark.vertex, at, middle, mark.value, owner, sweep))
     return jobs
 
 
@@ -360,19 +360,21 @@ def _draw_points(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> li
 
 
 def _place_labels(canvas: Canvas, lengths: list[_LengthJob], curves: list[_CurveJob], angles: list[_AngleJob],
-                  points: list[_PointJob]) -> None:
-    """Every label placed once all strokes and dots are known: lengths, angles and point names, which must sit at
-    their own stroke, vertex or dot, before the curve names, which may go anywhere along their curve. Placed first,
-    a curve name took the one free spot beside a point and sent A(-2, 0) across the figure (2026-12-05)."""
+                  points: list[_PointJob], origin: Spot | None) -> None:
+    """Every label asked for once all strokes and dots are known, then placed together (label_placing.solve): each
+    label's spots are priced alone, and the placer chooses one spot per label for the whole figure."""
     placer = canvas.placer
     for name, a, b, text in lengths:
         placer.length(name, a, b, text)
-    for vertex, at, mid, value, owner in angles:
-        placer.angle(vertex, at, mid, value, owner)
+    for vertex, at, mid, value, owner, sweep in angles:
+        placer.angle(vertex, at, mid, value, owner, sweep)
     for name, at, text, colour, direction, size in points:
         placer.point(name, at, text, colour, direction, size)
+    if origin is not None:
+        placer.origin(origin)
     for index, visible, text in curves:
         placer.curve(index, visible, text)
+    placer.solve()
     canvas.out.extend(placer.leaders)
     for label in placer.labels:
         canvas.out.append(_centred((label.box[0] + label.box[2]) / 2, (label.box[1] + label.box[3]) / 2,
@@ -395,15 +397,14 @@ def _draw_scene(spec: SceneSpec, frame: int | None,
                    'set text(size: 8pt, tracking: 0pt, font: ("STIX Two Math", "Pretendard", "Noto Sans KR"))']
     _draw_regions(canvas, spec, figure.regions)
     _draw_polygons(canvas, spec, points)
-    if spec.axes:
-        _draw_axes(canvas, points)
+    origin = _draw_axes(canvas, points) if spec.axes else None
     curve_jobs = _draw_curves(canvas, figure.curves)
     _draw_circles(canvas, figure.circles)
     _draw_conics(canvas, figure.conics)
     length_jobs = _draw_segments(canvas, spec, points)
     angle_jobs = _draw_marks(canvas, spec, points)
     point_jobs = _draw_points(canvas, spec, points)
-    _place_labels(canvas, length_jobs, curve_jobs, angle_jobs, point_jobs)
+    _place_labels(canvas, length_jobs, curve_jobs, angle_jobs, point_jobs, origin)
     canvas.out.append("})")
     return _layout(canvas, spec, points, _captioned("\n".join(canvas.out), spec, frame))
 
@@ -428,7 +429,8 @@ def _layout(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot], drawing: s
                                     for point in spec.points if canvas.shown(point)),
                        circles=tuple(placer.circles),
                        shaded=tuple(tuple(polygon) for polygon in placer.shaded),
-                       width=canvas.width, height=canvas.height)
+                       width=canvas.width, height=canvas.height,
+                       strokes=tuple((stroke.owner, tuple(stroke.points)) for stroke in canvas.strokes))
 
 
 def frame_caption(spec: SceneSpec) -> str:
