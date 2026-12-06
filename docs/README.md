@@ -20,6 +20,7 @@
 - [012](adr/012-teacher-style-and-feedback.md): 선생님별 해설 스타일과 편집·방법 선택 피드백(015로 개정)
 - [014](adr/014-shared-public-solutions-and-credits.md): 공개 시험 문항 풀이 공유와 크레딧(제안, 015로 대체)
 - [015](adr/015-local-agent-driven.md): 선생님 컴퓨터에서 돌고 모델 작업은 선생님의 에이전트가 한다
+- [016](adr/016-principled-style-verification-labels.md): 문체 학습·길이 관계 검증·학년 허용 목록·탐색 비용·그림 라벨을 원리로 다시 짜기(채택, 2026-12-06)
 
 011(호스팅)과 013(클라우드 배포)은 호스팅 서비스의 운영 기록이라 지웠다.
 
