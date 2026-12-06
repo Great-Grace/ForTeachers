@@ -9,6 +9,7 @@ from dataclasses import asdict
 from audience import audience_reports, grade_rejection
 from contracts import EXPLORE_SCHEMA, ContractError, GeneratedPath, object_schema
 from contracts import rejected as _rejected
+from doc_narration import step_order_problems
 from method_names import explore_method_catalog, open_move_vocabulary
 from open_checks import bounded
 
@@ -271,8 +272,9 @@ class OpenStages:
     @staticmethod
     def _narration(output, selected, source_text=""):
         items = output.get("steps")
-        if not isinstance(items, list) or [s.get("source_step_id") for s in items] != [s.id for s in selected.steps]:
-            raise ContractError("Narration step omission, duplication or reordering")
+        order = step_order_problems(items, selected)
+        if order:
+            raise _rejected("Narration step omission, duplication or reordering", order)
         problems, jobs, owners = [], [], []
         for index, row in enumerate(items):
             text = row.get("explanation")

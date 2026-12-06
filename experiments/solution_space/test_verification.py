@@ -199,6 +199,20 @@ class MathVerificationTests(unittest.TestCase):
         candidate = path(source, ["4"], "equation", ("identity", "1=1", {}))
         self.assert_rejected(source, candidate)
 
+    def test_each_check_cites_what_it_uses_and_the_path_cites_every_required_fact(self):
+        # live run L (2026-12-06): a value check citing the two legs alone cost an explore repair on a correct path
+        source = facts("pythagorean", a=2, b=3, right_angle=True)
+        legs, every = ["f-a", "f-b"], [f.id for f in source.facts]
+        steps = [GeneratedStep("s1", "pythagorean", "식을 세운다.", "c^2=2^2+3^2", [],
+                               [CheckSpec("premise", {"statement": "right_angle"}, every)]),
+                 GeneratedStep("s2", "pythagorean", "계산한다.", "sqrt(2^2+3^2)=sqrt(13)", ["s1"],
+                               [CheckSpec("value", {}, legs)])]
+        self.assert_verified(source, GeneratedPath("p", "Test path", ["pythagorean"], steps, "sqrt(13)"))
+        # a required fact no check cites still fails the path
+        steps[0] = GeneratedStep("s1", "pythagorean", "식을 세운다.", "c^2=2^2+3^2", [], [CheckSpec("premise", {}, legs)])
+        reports = self.assert_rejected(source, GeneratedPath("p", "Test path", ["pythagorean"], steps, "sqrt(13)"))
+        self.assertIn("f-right_angle", next(r.evidence for r in reports if r.kind == "sources"))
+
     def test_unsupported_proof_and_missing_step_checks_never_pass(self):
         source = facts("pythagorean", a=3, b=4, right_angle=True)
         self.assert_rejected(source, path(source, "5", "pythagorean", ("proof", "By inspection triangles are congruent", {})), "unsupported")

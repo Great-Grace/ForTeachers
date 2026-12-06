@@ -38,7 +38,7 @@ class _Parser:
         while at < len(expression):
             match = _TOKEN.match(expression, at)
             if not match:
-                raise InvalidMath("Expression contains a forbidden token")
+                raise InvalidMath(f"Expression contains a forbidden token: {expression[at:at + 12].strip()!r}")
             token = next(group for group in match.groups() if group is not None)
             if len(token) > 24 or len(self.tokens) >= 200:
                 raise InvalidMath("Expression exceeds complexity limits")

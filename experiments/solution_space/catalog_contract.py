@@ -64,6 +64,6 @@ VERIFIER_CONTRACT = {
         "premise": "math right_angle or similar; explicit true source premise required",
         "discriminant": "math numerical b^2-4*a*c=result; source quadratic coefficients checked",
     },
-    "step_rules": "Every step needs checks with parameters={} and all required source_fact_ids. Put all numerical assertions in math; claim is procedural prose without new numerical or mathematical assertions and without any digits (write 'add the constant to both sides', not 'add 5 to both sides'), unless claim repeats math exactly. Unsupported proofs never pass.",
+    "step_rules": "Every step needs checks with parameters={}; each check cites the source_fact_ids it uses, and together the path's checks cite every required fact. Put all numerical assertions in math; claim is procedural prose without new numerical or mathematical assertions and without any digits (write 'add the constant to both sides', not 'add 5 to both sides'), unless claim repeats math exactly. Unsupported proofs never pass.",
     "dimensions": "Lengths, height, radius, areas and scale factors must be positive. Cone slant_height^2=radius^2+height^2.",
 }
