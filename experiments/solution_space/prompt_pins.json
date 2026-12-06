@@ -45,7 +45,7 @@
     "revise": "20c64f85c04cce789d647661c77b41712c37b2f916371c3e5a50c8659c2f4c17",
     "transcribe": "7f3a0cd9f282127e197f8744f73de7fa192af699ead63abea1b4efe6fdaf0fdb"
   },
-  "prompt_version": "teacher-pipeline-v28",
+  "prompt_version": "teacher-pipeline-v29",
   "schemas": {
     "block_revision.REVISE_SCHEMA": "a196c7eb0b090a5ed9fab286ebb903304da4083138947589be2ad2707d581607",
     "contracts.CHECK_SCHEMA": "e1f194e3370491b8a02e92a7dea312444489a77ca314cdaeecfca10861112c45",

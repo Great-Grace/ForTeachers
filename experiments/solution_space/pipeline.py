@@ -69,7 +69,13 @@ from open_stages import OpenStages, read_paths, still_eligible
 from open_verification import figure_length_notes, normalize_moves, unused_conditions
 from page_transcription import PageTranscription
 from policy import compile_policy, prompt_policy, select_path
-from problem_profile import at_least_xhigh, requested_depth, solve_plan, standardness
+from problem_profile import (
+    at_least_xhigh,
+    path_budget,
+    requested_depth,
+    solve_plan,
+    standardness,
+)
 from routing import ModelRouter
 from run_frame import RunFrame
 from scene import (
@@ -724,7 +730,7 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
                            "pedagogy": prompt_policy(compiled, request.variant), "domain_id": request.domain_id,
                            "allowed_methods": sorted(run.allowed), "must_use": compiled["must_use"],
                            "must_not_use": compiled["must_not_use"],
-                           "audience_id": audience, "path_budget": run.solve_plan["max_paths"],
+                           "audience_id": audience, "path_budget": path_budget(run.solve_plan, compiled),
                            **explore_audience_context(audience)}
         if request.direction.get("graph_choice") is not None:
             try:

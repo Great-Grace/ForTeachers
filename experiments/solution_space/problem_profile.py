@@ -16,7 +16,7 @@ DEPTHS = ("short", "standard", "deep")
 # Solving effort per depth; a failed attempt is repaired one step up (escalation)
 SOLVE_PLANS = {
     "short": {"max_paths": 1, "effort": "low"},
-    "standard": {"max_paths": 2, "effort": "medium"},
+    "standard": {"max_paths": 1, "effort": "medium", "standard_one": True},
     "deep": {"max_paths": 3, "effort": "high"},
 }
 _EFFORT_UP = {"low": "medium", "medium": "high", "high": "high"}
@@ -78,6 +78,19 @@ def pre_profile(facts: Any, problem_text: str, audience: str, catalog_type: bool
 
 def solve_plan(depth: str) -> dict:
     return dict(SOLVE_PLANS[depth])
+
+
+def path_budget(plan: dict, compiled: dict) -> int:
+    """How many paths explore is asked for. A standard explanation shows one path, and in recorded runs F-J the
+    first path was the one kept in 31 of 45 two-path runs while the second never reached the page (it is shown as
+    다른 풀이 only at deep depth; ADR-016 B3, measured 2026-12-06), so one path is asked for. A second path is
+    asked for only when the teacher's methods can choose between paths: a method to use, avoid or prefer."""
+    budget = plan["max_paths"]
+    if budget == 1 and plan.get("standard_one") and (
+            compiled.get("must_use") or compiled.get("must_not_use")
+            or any(compiled.get("move_preferences", {}).values())):
+        return 2
+    return budget
 
 
 def escalated(effort: str) -> str:
