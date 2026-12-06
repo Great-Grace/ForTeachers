@@ -10,7 +10,7 @@ from contracts import (
     stage_source_from_ref,
 )
 
-from server.test_stage_contracts import artifact_example, malformed_examples
+from server.tests.test_stage_contracts import artifact_example, malformed_examples
 
 
 class ExperimentStageContractTests(unittest.TestCase):
