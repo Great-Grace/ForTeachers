@@ -149,6 +149,43 @@ OP_LEVELS: dict[str, int] = {
     "atan": 99,
 }
 
+# What each checked operation is called in an instruction, grouped as a teacher names it. A group's level is the
+# checker's own (OP_LEVELS, or the level above_audience_ops gives the group's case), so what the explore instruction
+# forbids and what the check rejects come from one table (ADR-016 B2). sin, cos and tan appear twice: as 삼각비 of a
+# triangle (17) and, with pi, as 삼각함수 of a radian angle (20). A new operation in OP_LEVELS from 중3 on needs a
+# group here (test_curriculum_levels checks it).
+OP_CONCEPTS: list[tuple[str, tuple[str, ...], int]] = [
+    ("the root sign sqrt, root (제곱근)", ("sqrt", "root"), 16),
+    ("trigonometric ratios sin, cos, tan of a triangle's angle (삼각비)", ("sin", "cos", "tan"), 17),
+    ("complex numbers i, conjugate, re, im (복소수)", ("i", "conjugate", "re", "im"), 18),
+    ("factorial, permutations P, combinations C (경우의 수)", ("factorial", "P", "C"), 18),
+    ("floor, ceil (가우스 기호)", ("floor", "ceil"), 18),
+    ("logarithms log (로그)", ("log",), 20),
+    ("trigonometric functions of radian angles, sin(pi/6) and the like (삼각함수)", ("sin", "cos", "tan"), 20),
+    ("sigma sum (수열의 합)", ("sum",), 20),
+    ("repeated combinations H (중복조합)", ("H",), 21),
+    ("limits, derivatives and integrals: limit, diff, integrate, oo (미적분)",
+     ("limit", "limit_left", "limit_right", "diff", "integrate", "oo"), 21),
+    ("ln, exp and the number e (지수·로그함수의 미분)", ("ln", "exp", "e"), 22),
+    ("inverse trigonometric functions asin, acos, atan (교육과정 밖)", ("asin", "acos", "atan"), 99),
+]
+
+
+def stage_name(level: int) -> str:
+    """The semester a level is taught in (중3-2), or "outside the curriculum" past 고3."""
+    return next((stage["label"] for stage in STAGES if stage["level"] == level), "outside the curriculum")
+
+
+def audience_op_limits(audience_id: str) -> tuple[list[str], list[str]]:
+    """What an audience may not use, and what it may use only when the problem needs it, as instruction phrases:
+    the groups above the audience's ceiling, and those taught later in the grade than the problem's own semester
+    (a 중3-1 problem may meet 삼각비, but its textbook solution does not reach for it)."""
+    spec = audience_spec(audience_id)
+    forbidden = [f"{name}, {stage_name(level)}" for name, _, level in OP_CONCEPTS if level > spec["hi"]]
+    later = [f"{name}, {stage_name(level)}" for name, _, level in OP_CONCEPTS if spec["lo"] < level <= spec["hi"]]
+    return forbidden, later
+
+
 _EXCLUDED_PREFIXES: set[str] = {
     "2수", "4수", "6수",
     "10기수1", "10기수2",

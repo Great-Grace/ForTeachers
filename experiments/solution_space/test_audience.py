@@ -95,6 +95,14 @@ class TestAudience(unittest.TestCase):
         self.assertIn("PRIOR", ctx["audience_rules"])
         self.assertIn("standard", ctx["audience_rules"])
 
+    def test_audience_rules_name_what_the_class_may_not_use(self):
+        middle2 = explore_audience_context("m2")["audience_rules"]
+        self.assertIn("never use: the root sign", middle2)
+        self.assertIn("never sqrt(16)", middle2)
+        middle3 = explore_audience_context("m3s1")["audience_rules"]
+        self.assertNotIn("never sqrt(16)", middle3)
+        self.assertIn("use only when the problem itself is about it: trigonometric ratios", middle3)
+
     def test_audience_reports_standard_levels(self):
         # A step with standard "[9수02-20]" and math "x^2-5x+6=0"
         step = GeneratedStep(

@@ -8,12 +8,14 @@ from contracts import CheckReport, ContractError
 from curriculum_levels import (
     AUDIENCES,
     MATH_2022_PATH,
+    OP_CONCEPTS,
     PLACEMENT_2022_PATH,
     PRIOR,
     STAGES,
     above_audience_ops,
     audience_ceiling,
     audience_label,
+    audience_op_limits,
     density,
     normalize_audience,
     recent_standards,
@@ -82,14 +84,19 @@ def explore_audience_context(audience_id: str) -> dict:
     standards = recent_standards(audience_id) + [
         {"code": PRIOR, "text": "learned at least two semesters before the first listed standard"}
     ]
-    rule_text = (
-        "every step's standard must be one of the listed codes or PRIOR; "
-        "use only methods taught up to the end of this grade (the listed standards); "
-        "do not use methods from later courses (calculus, logarithms, trigonometric functions, sigma, imaginary numbers etc.) unless listed; "
-        "prefer the method this course's textbook teaches for the problem type over a shortcut or a trick; "
-        "before 중3-1 the root sign is not available: write the positive root of a perfect square as the number "
-        "(h^2 = 16, so h = 4), never sqrt(16)."
-    )
+    forbidden, later = audience_op_limits(audience_id)
+    rules = ["every step's standard must be one of the listed codes or PRIOR",
+             "use only methods taught up to the end of this grade (the listed standards)"]
+    if forbidden:
+        rules.append("not taught to this class, never use: " + "; ".join(forbidden))
+    if later:
+        rules.append("taught later in this grade than the problem's own semester, use only when the problem itself "
+                     "is about it: " + "; ".join(later))
+    rules.append("prefer the method this course's textbook teaches for the problem type over a shortcut or a trick")
+    if any(level > audience_ceiling(audience_id) for _, ops, level in OP_CONCEPTS if "sqrt" in ops):
+        rules.append("the root sign is not available: write the positive root of a perfect square as the number "
+                     "(h^2 = 16, so h = 4), never sqrt(16)")
+    rule_text = "; ".join(rules) + "."
     return {
         "audience": label,
         "standards": standards,
