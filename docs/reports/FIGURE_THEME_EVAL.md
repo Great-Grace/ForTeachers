@@ -81,7 +81,7 @@
 ## 7. 재현
 
 - 문제 세트·답 검산: `python experiments/live_eval/figure_theme/oracle_check.py`, `python -m unittest discover -s experiments/live_eval -p "test_[cgr]*.py"`(figure_theme 테스트 포함).
-- 스캔 워크시트: `python experiments/live_eval/figure_theme/build_worksheet.py` → `experiments/live_eval/figure_theme/worksheet.pdf`(5쪽, 200 dpi).
+- 스캔 워크시트: `python experiments/live_eval/figure_theme/build_worksheet.py` → `experiments/live_eval/figure_theme/worksheet.pdf`(5쪽, 200 dpi, 저장소에는 넣지 않음).
 - 검수 화면: `experiments/golden/figure-theme/index.html`(공개 문항·해설·문제 그림·해설 그림). 생성: `python experiments/golden/build_review.py --run <증거 폴더>/review-run --selection experiments/golden/figure-theme/selection.json --cases experiments/live_eval/figure_theme/cases.json --out experiments/golden/figure-theme/index.html`.
 - 실행 폴더(비공개): 저장소 밖 실행 폴더 — `driver.py`(스캔 흐름), `run_baseline.py`(서버+드라이버 한 프로세스), `merge_runs.py`(대상별 실행 합치기), `grade_baseline.py`(oracle 채점), `audit_export.py`·`audit_bundle.py`(검수용 텍스트·PNG), `graded.json`, `audit.json`.
 

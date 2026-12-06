@@ -50,3 +50,8 @@ video/
 
 # One-off experiment outputs
 experiments/zero_cost/
+
+# Built review pages (KaTeX inlined, several MB each) and the rasterized scan worksheet: rebuilt on demand
+# (experiments/golden/README.md, docs/reports/FIGURE_THEME_EVAL.md), kept out of the clone
+experiments/golden/*/index.html
+experiments/live_eval/figure_theme/worksheet.pdf
