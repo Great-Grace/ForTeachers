@@ -9,7 +9,7 @@ from pathlib import Path
 from server.harness import LiveHarness
 from server.testing import RunningServer, terminal
 
-sys.path.append(str(Path(__file__).parent.parent / "engine"))
+sys.path.append(str(Path(__file__).parents[2] / "engine"))
 from providers import OpenAIResponsesProvider
 
 

@@ -158,7 +158,7 @@ git에서 제외된다.
 ## 6. 검증
 
 - `bash scripts/verify.sh`: ruff, tsc, biome, vitest, vite build, 서버 unittest, 엔진·평가 도구 unittest. 모델
-  호출은 없다. 에이전트 경로는 `engine/test_agent_provider.py`와 `server/test_agent_flow.py`가
+  호출은 없다. 에이전트 경로는 `engine/test_agent_provider.py`와 `server/tests/test_agent_flow.py`가
   다룬다.
 - `bash scripts/e2e.sh`: 유즈케이스마다 오프라인 서버(`scripts/offline_server.py`, 실제 앱 + 결정적 가짜
   생성기)를 띄워 브라우저로 돌린다. 기준은 `docs/product/USE_CASES.md`.

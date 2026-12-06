@@ -114,7 +114,7 @@ class LatexInputTests(unittest.TestCase):
 
     def test_fixture_regression_when_parsing_latex_and_final_answers(self):
         # Given
-        fixture_path = Path(__file__).parent / "fixtures" / "latex_samples.json"
+        fixture_path = Path(__file__).parents[1] / "fixtures" / "latex_samples.json"
         data = json.loads(fixture_path.read_text(encoding="utf-8"))
         unsupported_keywords = (r"\int", r"\frac{d}{d", r"\lim", r"\sum")
 
@@ -162,7 +162,7 @@ class LatexInputTests(unittest.TestCase):
 
     def test_roundtrip_similarity_when_re_rendered_to_latex(self):
         # Given
-        fixture_path = Path(__file__).parent / "fixtures" / "latex_samples.json"
+        fixture_path = Path(__file__).parents[1] / "fixtures" / "latex_samples.json"
         data = json.loads(fixture_path.read_text(encoding="utf-8"))
         latex_samples = data["latex"]
 

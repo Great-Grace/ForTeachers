@@ -208,7 +208,7 @@ class ConversionTests(unittest.TestCase):
         """An upload reads our HWPX from its XML (server/test_hwpx_import.py); the converter stays the way back for a
         HWPX the XML reading cannot use, so it must still open our own files."""
         from server.hwpx_export import build_hwpx
-        from server.test_docx_export import golden_worksheet
+        from server.tests.test_docx_export import golden_worksheet
 
         # Given: today's export, and one exported before its footer page control was dropped
         for name, data in (("해설지-교사용.hwpx", build_hwpx(golden_worksheet(), "teacher")),

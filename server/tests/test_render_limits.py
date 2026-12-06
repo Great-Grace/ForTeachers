@@ -17,8 +17,8 @@ from server.export_document import Figure, worksheet_items
 from server.figures import crop_many
 from server.models import APIError, Asset, Problem, Solution, Source, SourceRef, Step, Worksheet
 from server.pdf_export import RENDER_FAILED, build_pdf
-from server.test_docx_export import golden_worksheet
 from server.testing import RunningServer
+from server.tests.test_docx_export import golden_worksheet
 from server.worksheets import save
 
 

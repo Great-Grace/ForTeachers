@@ -82,7 +82,7 @@ READING_PRINCIPLES = (
 
 
 # Appended to a stage's task on a repair. agent/worker.py moves it out of the cached system prompt (its copy is kept
-# equal by server/test_agent_flow.py), so a repair call reuses the first call's cache.
+# equal by server/tests/test_agent_flow.py), so a repair call reuses the first call's cache.
 REPAIR_TASK = (" Your previous output was rejected; repair_feedback lists the verifier's reasons. Fix every listed "
                "problem and return the complete output again.")
 

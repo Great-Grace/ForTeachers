@@ -12,7 +12,7 @@ from server import hwpx_export
 from server.export_document import DataTable, Figure, Run
 from server.hwpx_export import HwpxWriter, build_hwpx
 from server.models import APIError
-from server.test_docx_export import (
+from server.tests.test_docx_export import (
     PNG,
     draft_only_text,
     golden_worksheet,
@@ -261,7 +261,7 @@ class HwpxExportTests(unittest.TestCase):
 
     def test_hangul_prints_a_boxed_blank_as_its_content_in_an_equation_and_keeps_the_jamo(self):
         # Given: the problem text and step formula of server/test_pdf_export.py HANGUL_QUESTION
-        from server.test_pdf_export import hangul_worksheet
+        from server.tests.test_pdf_export import hangul_worksheet
         # When
         data = build_hwpx(hangul_worksheet(), "teacher")
         xml = section_xml(data)

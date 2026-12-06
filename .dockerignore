@@ -13,8 +13,8 @@
 !engine
 server/.venv
 server/data
-server/testdata
-server/test_*.py
+server/tests/testdata
+server/tests
 server/.pytest_cache
 engine/out
 engine/test_*.py

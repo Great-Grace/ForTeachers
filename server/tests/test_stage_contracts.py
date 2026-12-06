@@ -95,7 +95,7 @@ class StageContractTests(unittest.TestCase):
     def test_published_schema_when_runtime_contract_changes(self):
         # Given
         published = TypeAdapter(dict[str, JsonValue]).validate_json(
-            (Path(__file__).parent.parent / "docs/harness-contracts.schema.json").read_text())
+            (Path(__file__).parents[2] / "docs/harness-contracts.schema.json").read_text())
         expected = TypeAdapter(StageArtifact | Worksheet).json_schema()
         # When
         actual = {key: value for key, value in published.items() if key not in ("$schema", "examples")}

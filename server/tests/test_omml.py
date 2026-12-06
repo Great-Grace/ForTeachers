@@ -185,7 +185,7 @@ class TestOMML(unittest.TestCase):
     def test_fixture_regression_latex_samples(self) -> None:
         """(4) Regression over server/fixtures/latex_samples.json (>=95% success)."""
         # Given: fixture samples file
-        fixtures_path = Path(__file__).parent / "fixtures" / "latex_samples.json"
+        fixtures_path = Path(__file__).parents[1] / "fixtures" / "latex_samples.json"
         self.assertTrue(fixtures_path.exists(), f"Missing {fixtures_path}")
         with open(fixtures_path, encoding="utf-8") as f:
             data = json.load(f)

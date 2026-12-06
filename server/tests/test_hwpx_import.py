@@ -15,8 +15,8 @@ from server.export_document import Choices, question_parts
 from server.hwpx_export import build_hwpx, eqedit
 from server.models import APIError, Problem
 from server.stage_contracts import Asset, SourceRef, TableBlock
-from server.test_docx_export import golden_worksheet
 from server.testing import RunningServer
+from server.tests.test_docx_export import golden_worksheet
 from server.uploads import extract_upload
 
 

@@ -8,8 +8,8 @@ from server.export_document import Para, worksheet_items
 from server.harness import GenerationInput, LiveHarness
 from server.models import APIError, Problem, Solution, Step, User
 from server.pdf_export import typst_source
-from server.test_docx_export import golden_worksheet
 from server.testing import ControlledGenerator, RunningServer
+from server.tests.test_docx_export import golden_worksheet
 
 
 class AudienceFlowTests(unittest.TestCase):

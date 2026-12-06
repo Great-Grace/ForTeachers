@@ -509,8 +509,8 @@ class Finding9FormulaInjectionTests(unittest.TestCase):
 
     def test_the_pdf_never_prints_a_server_file(self):
         from server.pdf_export import build_pdf
-        from server.test_docx_export import golden_worksheet
-        from server.test_pdf_export import pdf_text
+        from server.tests.test_docx_export import golden_worksheet
+        from server.tests.test_pdf_export import pdf_text
         worksheet = golden_worksheet("standard", 1)
         problem = worksheet.problems[0]
         solution = problem.solution.model_copy(update={

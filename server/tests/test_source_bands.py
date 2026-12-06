@@ -13,8 +13,8 @@ from server.figures import FigureBox
 from server.harness import GenerationInput
 from server.jobs import inline_math
 from server.models import Problem, Solution, User
-from server.test_upload_text_layer import MATH_PAGE, _hwp_like_pdf, _typst
 from server.testing import RunningServer, draft, terminal
+from server.tests.test_upload_text_layer import MATH_PAGE, _hwp_like_pdf, _typst
 from server.uploads import (
     page_bands,
     page_content,
@@ -247,7 +247,7 @@ class FigureTerritoryTests(unittest.TestCase):
 
     def test_a_figure_in_the_solving_space_under_a_short_problem_still_goes_to_that_problem(self):
         from server.jobs import _inside
-        from server.test_text_pdf_figures import _find_figures, text_pdf
+        from server.tests.test_text_pdf_figures import _find_figures, text_pdf
         # Given: a text PDF whose problem 2 is one line followed by 60 mm of blank solving space
         running = RunningServer(text_problems=True)  # the figure job works on problems made from text
         self.addCleanup(running.close)

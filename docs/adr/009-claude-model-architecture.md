@@ -29,7 +29,7 @@ ADR-004의 게이트웨이는 OpenAI Responses API 하나만 실서비스 공급
 
 ## 검증
 
-- 오프라인: `test_anthropic_provider.py`(요청 형태, 캐시 표시, 스키마 강제, 사용량 정산, 거부·초과·모델 불일치, 오류 분류, 이미지), `test_providers.py`·`test_ledger.py`·`server/test_config.py`.
+- 오프라인: `test_anthropic_provider.py`(요청 형태, 캐시 표시, 스키마 강제, 사용량 정산, 거부·초과·모델 불일치, 오류 분류, 이미지), `test_providers.py`·`test_ledger.py`·`server/tests/test_config.py`.
 - 실측: `ANTHROPIC_API_KEY`와 `FORTEACHERS_LIVE_TESTS=1`이 있을 때만 `test_live_anthropic.py`가 호출 1회를 한다. 공개 22문항 실측과 채점은 사용자 승인 뒤에 한다.
 - 이 ADR은 실측 전까지 "제안"이다. 단계별 모델 배치는 Sonnet 전체 실측과 Haiku 배치 실측의 채점 비교로 확정한다.
 

@@ -32,7 +32,7 @@
 
 ## 검증
 
-`engine/test_open_math.py`(파서·검산·경로·해설 수식), `test_repair_feedback.py`, `test_narration.py`, `server/test_harness.py`(개방형 HTTP 경로), `src/math.test.ts`(인라인 분할·렌더링), 실측 회귀 `experiments/live_eval/`.
+`engine/test_open_math.py`(파서·검산·경로·해설 수식), `test_repair_feedback.py`, `test_narration.py`, `server/tests/test_harness.py`(개방형 HTTP 경로), `src/math.test.ts`(인라인 분할·렌더링), 실측 회귀 `experiments/live_eval/`.
 
 ## 개정 (2026-10-19, 사용자 결정): 증명 문제
 
