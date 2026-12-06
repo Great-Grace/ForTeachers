@@ -9,6 +9,7 @@ from pathlib import Path
 from curriculum_levels import (
     AUDIENCES,
     LEVELS,
+    OP_CONCEPTS,
     OP_LEVELS,
     PRIOR,
     STAGES,
@@ -16,6 +17,7 @@ from curriculum_levels import (
     audience_ceiling,
     audience_label,
     audience_level,
+    audience_op_limits,
     audience_spec,
     density,
     focus_audience,
@@ -239,6 +241,36 @@ class TestCurriculumLevels(unittest.TestCase):
         # Unknown audience raises KeyError
         with self.assertRaises(KeyError):
             above_audience_ops("x + 1", "unknown_audience")
+
+
+
+class OpConceptTests(unittest.TestCase):
+    """The explore instruction's allow/forbid lists come from the checker's own table (ADR-016 B2)."""
+
+    def test_every_operation_from_middle_school_3_on_is_named_in_a_group(self):
+        named = {op for _, ops, _ in OP_CONCEPTS for op in ops}
+        self.assertEqual({op for op, level in OP_LEVELS.items() if level >= 16} - named, set())
+
+    def test_a_group_is_at_the_level_the_checker_rejects(self):
+        for name, ops, level in OP_CONCEPTS:
+            with self.subTest(name=name):
+                formula = f"{ops[0]}(pi/6)" if level == 20 and ops[0] == "sin" else f"{ops[0]}(x)"
+                if ops[0] in ("i", "e", "oo"):
+                    formula = f"x+{ops[0]}"
+                below = next(a["id"] for a in reversed(AUDIENCES) if a["hi"] < level) if level > 13 else None
+                if below:
+                    self.assertIn(ops[0], above_audience_ops(formula, below))
+                at = next((a["id"] for a in AUDIENCES if a["hi"] >= level), None)
+                if at:
+                    self.assertNotIn(ops[0], above_audience_ops(formula, at))
+
+    def test_a_middle_school_3_1_problem_meets_trigonometric_ratios_only_as_a_later_unit(self):
+        forbidden, later = audience_op_limits("m3s1")
+        self.assertTrue(any("삼각비" in item for item in later))
+        self.assertFalse(any("삼각비" in item or "제곱근" in item for item in forbidden))
+        forbidden, later = audience_op_limits("m2")
+        self.assertTrue(any("제곱근" in item for item in forbidden))
+        self.assertTrue(any("삼각비" in item for item in forbidden))
 
 
 if __name__ == "__main__":
