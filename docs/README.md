@@ -48,6 +48,7 @@
 - [개발용 모델 비교](reports/DEV_MODEL_COMPARISON.md): 모델 차이로 고친 하네스 규칙
 - [무료 모델 실측](reports/FREE_MODEL_EVAL.md): ADR-008 하네스 첫 측정
 - [도형 문항 기준선](reports/FIGURE_THEME_EVAL.md): 직접 쓴 그림 문항 20개, 단계별 그림 전후와 결함
+- [그림 위치 찾기 비교](reports/FIGURE_BOXES_EVAL.md): 레이아웃 모델과 읽기 모델의 그림 상자, 정답 위치 기준
 - [해설 그림 재설계](reports/FIGURE_STRATEGY.md): 좌표 대신 작도를 받는 안(시제품 `experiments/figure_lab`)
 - [리팩토링 중 성능 측정](reports/REFACTOR_PERF.md): 그림 캐시·묶음 컴파일 전후
 
