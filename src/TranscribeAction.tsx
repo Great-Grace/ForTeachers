@@ -1,4 +1,4 @@
-import type { Worksheet } from "./saas";
+import type { Worksheet } from "./client";
 import { Button } from "./ui";
 import { AgentNote } from "./AgentStatus";
 import { officeKind, sourceUnread } from "./worksheet-stage";

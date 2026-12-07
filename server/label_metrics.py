@@ -26,7 +26,7 @@ class LabelMetrics:
     crowded: int         # labels drawn where no clear spot was found
     far_names: int       # point names far from their dot
     outside: int         # labels leaving the sheet
-    millis: float = 0.0  # time to lay the scene out
+    millis: float = 0.0  # CPU time to lay the scene out (this thread only, so a busy machine does not count)
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -67,9 +67,9 @@ def measure(layout: SceneLayout, millis: float = 0.0) -> LabelMetrics:
 
 def measured(spec) -> tuple[SceneLayout, LabelMetrics]:
     from server.scene_drawing import layout_scene
-    start = time.perf_counter()
+    start = time.thread_time()
     layout = layout_scene(spec)
-    return layout, measure(layout, (time.perf_counter() - start) * 1000)
+    return layout, measure(layout, (time.thread_time() - start) * 1000)
 
 
 def total(metrics: list[LabelMetrics]) -> dict:

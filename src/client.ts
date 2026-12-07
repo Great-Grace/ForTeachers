@@ -10,7 +10,7 @@ export type {
 export { STYLE_LIMITS } from "./harness-contracts";
 
 /* The names every screen imports. The code lives in the modules below; screens keep importing from here so a test
-   that replaces `./saas` replaces the calls a screen makes. */
+   that replaces `./client` replaces the calls a screen makes. */
 export { ApiError } from "./api-transport";
 export * from "./api";
 export * from "./api-files";

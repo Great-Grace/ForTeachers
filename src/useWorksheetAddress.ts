@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { WorksheetSummary } from "./saas";
+import type { WorksheetSummary } from "./client";
 import type { Stage } from "./worksheet-stage";
 import { ACCOUNT, normalizePath, STYLE, WORKSPACE } from "./router";
 

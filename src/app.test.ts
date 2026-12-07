@@ -2,9 +2,9 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SaaSApp } from "./SaaSApp";
-import { ApiError, newProblem } from "./saas";
-import type { Worksheet } from "./saas";
+import { App } from "./App";
+import { ApiError, newProblem } from "./client";
+import type { Worksheet } from "./client";
 
 const api = vi.hoisted(() => ({
   getSession: vi.fn(), getWorksheets: vi.fn(), getWorksheet: vi.fn(), saveWorksheet: vi.fn(),
@@ -12,8 +12,8 @@ const api = vi.hoisted(() => ({
   // The workspace asks who answers the model work; an API-key install is asked once and shows nothing.
   getAgentStatus: async () => ({ provider: "anthropic", connected: false, workers: [], waiting: 0, answering: 0 }),
 }));
-vi.mock("./saas", async (importOriginal) => ({
-  ...await importOriginal<typeof import("./saas")>(), ...api,
+vi.mock("./client", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./client")>(), ...api,
 }));
 
 // jsdom ships no scrolling API; the workspace resets a stage's scroll position on mount and navigation.
@@ -65,7 +65,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => root.render(createElement(SaaSApp)));
+  await act(async () => root.render(createElement(App)));
   await click(".saved-work button");
   // An unsaved local edit on the first stage: the problem's text.
   const input = element<HTMLTextAreaElement>(".problem-review textarea");
@@ -249,7 +249,7 @@ describe("주소와 화면 동기화", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
-    await act(async () => root.render(createElement(SaaSApp)));
+    await act(async () => root.render(createElement(App)));
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     expect(container.querySelector(".workspace-opening")).not.toBeNull();
     expect(container.querySelector(".upload-well")).toBeNull();

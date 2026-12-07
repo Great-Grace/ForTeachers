@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Lightbulb } from "lucide-react";
 import { allApproved, canExport } from "./worksheet-rules";
-import type { Worksheet } from "./saas";
+import type { Worksheet } from "./client";
 import { sourceUnread } from "./worksheet-stage";
 import type { Stage } from "./worksheet-stage";
 import { Button } from "./ui";

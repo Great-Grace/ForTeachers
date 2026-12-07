@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, POLL_INTERVAL_MS, STREAM_ERRORS_BEFORE_POLLING, watchJob } from "./saas";
-import type { Job } from "./saas";
+import { ApiError, POLL_INTERVAL_MS, STREAM_ERRORS_BEFORE_POLLING, watchJob } from "./client";
+import type { Job } from "./client";
 
 /** A stand-in EventSource the test drives by hand. */
 class FakeSource {

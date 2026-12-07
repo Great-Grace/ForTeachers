@@ -2,8 +2,8 @@ import { act, createElement, createRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { newProblem } from "./saas";
-import type { Worksheet } from "./saas";
+import { newProblem } from "./client";
+import type { Worksheet } from "./client";
 import { bandWidthShare } from "./ProblemsStage";
 import { WorksheetView } from "./WorksheetView";
 

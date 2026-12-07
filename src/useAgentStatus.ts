@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getAgentStatus } from "./saas";
-import type { AgentStatus } from "./saas";
+import { getAgentStatus } from "./client";
+import type { AgentStatus } from "./client";
 
 /** How often the connection is asked about: `watching` while a job runs, nothing has answered yet or no agent is
  * connected (the teacher is about to start one, or waiting for one), `resting` otherwise. */

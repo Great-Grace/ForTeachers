@@ -367,16 +367,10 @@ def _json_object(text: str) -> dict | None:
 
 
 def dev_provider(name: str, model: str | None = None, **kwargs):
-    if name == "deepseek":
-        from deepseek_provider import MODEL, DeepSeekProvider
-        timeout = kwargs.pop("timeout", DeepSeekProvider.MAX_TIMEOUT)
-        # The local server has no --cap flag; FORTEACHERS_DEV_CAP_USD sets its hard spending cap.
-        kwargs.setdefault("cap_usd", float(os.environ.get("FORTEACHERS_DEV_CAP_USD") or 2.5))
-        return DeepSeekProvider(model or MODEL, timeout=min(timeout, DeepSeekProvider.MAX_TIMEOUT), **kwargs)
     if name == "claude":
         return ClaudeCLIProvider(model or "sonnet", **kwargs)
     if name == "opencode":
         return OpenCodeCLIProvider(model or "deepseek-v4.1-flash-free", **kwargs)
     if name == "commandcode":
         return CommandCodeCLIProvider(model or "minimax/minimax-m3.1-flash:free", **kwargs)
-    raise ValueError(f"unknown dev provider {name!r} (claude, deepseek, opencode or commandcode)")
+    raise ValueError(f"unknown dev provider {name!r} (claude, opencode or commandcode)")

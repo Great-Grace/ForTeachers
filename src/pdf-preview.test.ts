@@ -4,11 +4,11 @@ import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PdfPreview } from "./PdfPreview";
 import { isIOS } from "./platform";
-import { newProblem } from "./saas";
-import type { Solution, Worksheet } from "./saas";
+import { newProblem } from "./client";
+import type { Solution, Worksheet } from "./client";
 
 const api = vi.hoisted(() => ({ previewPdf: vi.fn() }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 const worksheet: Worksheet = {
   id: "worksheet-1", title: "해설지", revision: 1, frame: "standard", audience: "auto", source: null,

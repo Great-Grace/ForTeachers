@@ -3,13 +3,13 @@ import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StylePage } from "./StylePage";
-import { ApiError } from "./saas";
-import type { Style } from "./saas";
+import { ApiError } from "./client";
+import type { Style } from "./client";
 
 const api = vi.hoisted(() => ({
   getStyle: vi.fn(), saveStyle: vi.fn(), rollbackStyle: vi.fn(), approveStyleProposal: vi.fn(), dismissStyleProposal: vi.fn(),
 }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 const style: Style = {
   policy: { version: 3, granularity: "normal", emphasis: ["단위 확인"], instructions: "", methods: { "quad-discriminant": "prefer" } },

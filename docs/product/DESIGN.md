@@ -531,7 +531,7 @@ approved problem exports are locked: the button stays enabled, the items are dis
 the menu explains once ("승인한 문항이 없어 아직 내보낼 수 없어요." with "확인할 문항 보기"),
 and the menu itself takes focus so Escape still closes it. With some approved the items
 are enabled and the menu says how many print without an explanation, with the same link.
-The rule lives in `printable`/`exportNote` (`src/saas.ts`) and the server repeats it
+The rule lives in `printable`/`exportNote` (`src/client.ts`) and the server repeats it
 (`printable` in `server/export_document.py`), so a direct API call gets the same file or the
 same refusal. Success shows a toast. Failure shows a danger notice near the menu with the cause.
 
@@ -684,7 +684,7 @@ Removed with accounts (ADR-015). The first screen is the workspace (6.2).
 Title "해설지 양식" -> 해설 대상 (`md`; the worksheet title is edited in the header, not
 here) -> frame options as a radio-card group (3 columns on wide, 1 on compact). Each
 card shows the frame name, one sentence and its block order as a numbered list taken
-from the server's `FRAME_ORDER` (`frames[].blocks` in `src/saas.ts`), so the card
+from the server's `FRAME_ORDER` (`frames[].blocks` in `src/client.ts`), so the card
 cannot promise blocks the sheet does not have. Selected: wash plus a filled check
 circle (the native radio is visually hidden). Blocking notices (unconfirmed problems,
 missing audience, figures without conditions, figure conditions not yet confirmed) gather in one notice list above the primary, each

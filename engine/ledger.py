@@ -17,14 +17,7 @@ from contracts import CallSpec, canonical_json
 
 PRICE_VERSION = "openai-standard-2026-10-13"
 ANTHROPIC_PRICE_VERSION = "anthropic-standard-2026-10-21"
-# Experiments only (routing.CLAUDE_MODELS, FORTEACHERS_CLAUDE_ROUTES): DeepSeek V4.1-Flash at its peak-hour rates
-# (off-peak is half), checked 2026-10-18 (deepseek_provider.PRICE). It has no cache-write price: a write bills as input.
-DEEPSEEK_PRICE_VERSION = "deepseek-peak-2026-10-18"
-# GLM-5.3-Flash at OpenGateway's list rate (catalog GET /v1/models, 2026-11-21; no cache price listed, so a cached read
-# is priced as input).
-GLM_PRICE_VERSION = "zai-list-2026-11-21"
-PRICE_VERSIONS = {"openai": PRICE_VERSION, "anthropic": ANTHROPIC_PRICE_VERSION, "deepseek": DEEPSEEK_PRICE_VERSION,
-                  "zai": GLM_PRICE_VERSION}
+PRICE_VERSIONS = {"openai": PRICE_VERSION, "anthropic": ANTHROPIC_PRICE_VERSION}
 # USD per million tokens equals micro-USD per token. Anthropic rates from platform.claude.com/docs/en/about-claude/pricing
 # (2026-10-21): 5-minute cache writes; Haiku 5.5 is priced for prompts up to 100K tokens, which every route stays under.
 PRICES = {
@@ -33,8 +26,6 @@ PRICES = {
     "claude-sonnet-5-5": {"input": Decimal("2.00"), "cached": Decimal("0.10"), "write": Decimal("2.50"), "output": Decimal("10.00")},
     "claude-haiku-5-5": {"input": Decimal("0.10"), "cached": Decimal("0.01"), "write": Decimal("0.125"), "output": Decimal("0.50")},
     "claude-opus-5-5": {"input": Decimal("4.00"), "cached": Decimal("0.20"), "write": Decimal("5.00"), "output": Decimal("20.00")},
-    "deepseek-flash": {"input": Decimal("0.30"), "cached": Decimal("0.006"), "write": Decimal("0.30"), "output": Decimal("1.20")},
-    "glm-flash": {"input": Decimal("0.15"), "cached": Decimal("0.15"), "write": Decimal("0.15"), "output": Decimal("0.50")},
 }
 
 

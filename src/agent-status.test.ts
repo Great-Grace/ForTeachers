@@ -4,15 +4,15 @@ import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentIndicator, AgentNote, AgentStatusContext } from "./AgentStatus";
-import { agentStatusSchema, newProblem } from "./saas";
-import type { AgentStatus, Job, Worksheet } from "./saas";
+import { agentStatusSchema, newProblem } from "./client";
+import type { AgentStatus, Job, Worksheet } from "./client";
 import { FrameView } from "./FrameStage";
 import { TranscribeAction } from "./TranscribeAction";
 import { JobProgress } from "./ui";
 import { AGENT_POLL_MS, useAgentStatus } from "./useAgentStatus";
 
 const api = vi.hoisted(() => ({ getAgentStatus: vi.fn() }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 let root: Root;
 let container: HTMLDivElement;

@@ -1,4 +1,4 @@
-import type { Problem, Worksheet } from "./saas";
+import type { Problem, Worksheet } from "./client";
 import { changeSolution, figureFactsUnconfirmed, printedCopy } from "./worksheet-rules";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";

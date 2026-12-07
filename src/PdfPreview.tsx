@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink } from "lucide-react";
 import type { Edition } from "./doc-blocks";
-import { type Worksheet, canExport, exportNote, previewPdf } from "./saas";
+import { type Worksheet, canExport, exportNote, previewPdf } from "./client";
 import { Segmented } from "./controls";
 import { Button, Notice } from "./ui";
 import { isIOS } from "./platform";

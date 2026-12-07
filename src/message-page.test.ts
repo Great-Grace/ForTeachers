@@ -33,7 +33,7 @@ describe("404와 서버 오류 화면", () => {
     expect(element("h1").textContent).toBe("페이지를 찾을 수 없어요");
     expect(element(".message-body p").textContent).toContain("작업공간으로 돌아가");
     expect(element(".message-body button").textContent).toBe("작업공간으로");
-    expect(container.querySelector(".saas-shell")).toBeNull();
+    expect(container.querySelector(".app-shell")).toBeNull();
     expect(element("main").getAttribute("tabindex")).toBe("-1");
   });
 

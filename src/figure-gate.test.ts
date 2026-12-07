@@ -4,8 +4,8 @@ import { act, createElement, createRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { canExport, changeProblem, newProblem, solutionSchema } from "./saas";
-import type { Problem, Solution, Worksheet } from "./saas";
+import { canExport, changeProblem, newProblem, solutionSchema } from "./client";
+import type { Problem, Solution, Worksheet } from "./client";
 import { WorksheetView } from "./WorksheetView";
 import type { Stage } from "./WorksheetView";
 

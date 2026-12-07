@@ -2,7 +2,7 @@
 
 This checkpoint defines additive runtime envelopes, not completed OCR, a new
 solver, job recovery, or an export implementation. The canonical Python models
-are `server.models`; the browser boundary is `src/saas.ts`. The experiment engine
+are `server.models`; the browser boundary is `src/client.ts`. The experiment engine
 reads the same envelope with `contracts.stage_artifact_from_json` and explicitly
 adapts known sources with `stage_source_from_ref`. Existing extract/explore/narrate
 provider wire schemas remain unchanged.
@@ -88,7 +88,7 @@ existing ID factory; serializing and reading those explicit IDs preserves them.
 `TypeAdapter(StageArtifact | Worksheet).json_schema()`. Its `examples` contain a
 complete authored four-block artifact with passage/choice/asset relationships
 and a minimal legacy worksheet. `server.tests.test_stage_contracts` validates these
-with the real Pydantic parser and JSON Schema validator; `saas.test.ts` parses
+with the real Pydantic parser and JSON Schema validator; `client.test.ts` parses
 the same examples with Zod and checks the same semantic fingerprint.
 
 The generated JSON Schema expresses field types, required fields, hash formats,
@@ -103,7 +103,7 @@ Exact checks:
 
 ```sh
 uv run --project server python -m unittest server.tests.test_stage_contracts
-pnpm test -- saas.test.ts
+pnpm test -- client.test.ts
 PYTHONPATH=engine uv run --project server python -m unittest test_stage_contracts test_ingestion test_providers test_pipeline_budget test_verification
 pnpm lint
 uv run --project server ruff check server

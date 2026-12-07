@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountPage } from "./AccountPage";
-import { ApiError } from "./saas";
+import { ApiError } from "./client";
 
 const api = vi.hoisted(() => ({ downloadAccountData: vi.fn() }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 let root: Root;
 let container: HTMLDivElement;
