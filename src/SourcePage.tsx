@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Problem, Worksheet } from "./saas";
+import type { Problem, Worksheet } from "./client";
 import { Button } from "./ui";
 
 /** How much larger than the whole page at pane width a band may be shown: a short, tight band is readable at this

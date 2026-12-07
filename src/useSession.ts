@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ApiError, getSession, getWorksheets } from "./saas";
-import type { Session, WorksheetSummary } from "./saas";
+import { ApiError, getSession, getWorksheets } from "./client";
+import type { Session, WorksheetSummary } from "./client";
 
 /** What this install can do and the worksheet list, read on load and again whenever `setBoot` bumps the counter. */
 export function useSession(setError: (message: string | null) => void) {

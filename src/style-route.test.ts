@@ -2,15 +2,15 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SaaSApp } from "./SaaSApp";
-import { ApiError } from "./saas";
+import { App } from "./App";
+import { ApiError } from "./client";
 
 const api = vi.hoisted(() => ({
   getSession: vi.fn(), getWorksheets: vi.fn(), getStyle: vi.fn(),
   // The workspace asks who answers the model work; an API-key install is asked once and shows nothing.
   getAgentStatus: async () => ({ provider: "anthropic", connected: false, workers: [], waiting: 0, answering: 0 }),
 }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 Object.defineProperties(Element.prototype, {
   scrollTo: { configurable: true, writable: true, value: vi.fn() },
@@ -23,7 +23,7 @@ let container: HTMLDivElement;
 async function open(path: string) {
   window.history.replaceState(null, "", path);
   root = createRoot(container);
-  await act(async () => root.render(createElement(SaaSApp)));
+  await act(async () => root.render(createElement(App)));
   await act(async () => { await Promise.resolve(); });
 }
 
@@ -50,7 +50,7 @@ afterEach(async () => {
 describe("/style 주소", () => {
   it("앱 셸 안에 내 해설 스타일 페이지를 열고, 메뉴에서 지금 페이지로 표시한다", async () => {
     await open("/style");
-    expect(container.querySelector(".saas-shell")).not.toBeNull();
+    expect(container.querySelector(".app-shell")).not.toBeNull();
     expect(container.querySelector(".workspace-header h1")?.textContent).toBe("내 해설 스타일");
     expect(document.title).toBe("내 해설 스타일 - ForTeachers");
     expect(api.getStyle).toHaveBeenCalledTimes(1);
@@ -62,7 +62,7 @@ describe("/style 주소", () => {
 
   it("모르는 주소는 여전히 없는 페이지로 답한다", async () => {
     await open("/styles");
-    expect(container.querySelector(".saas-shell")).toBeNull();
+    expect(container.querySelector(".app-shell")).toBeNull();
     expect(container.querySelector("h1")?.textContent).toBe("페이지를 찾을 수 없어요");
   });
 
@@ -74,6 +74,6 @@ describe("/style 주소", () => {
     const retry = [...container.querySelectorAll("button")].find((node) => node.textContent === "다시 연결");
     await act(async () => retry?.click());
     await act(async () => { await Promise.resolve(); });
-    expect(container.querySelector(".saas-shell")).not.toBeNull();
+    expect(container.querySelector(".app-shell")).not.toBeNull();
   });
 });

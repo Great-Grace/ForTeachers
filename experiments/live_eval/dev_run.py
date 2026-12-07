@@ -1,6 +1,6 @@
-"""Run eval cases through the harness with a development model (claude, deepseek, opencode or commandcode), no server.
+"""Run eval cases through the harness with a development model (claude, opencode or commandcode), no server.
 
-Usage: python dev_run.py --provider claude|deepseek|opencode|commandcode [--model sonnet] --data DIR --out results.jsonl
+Usage: python dev_run.py --provider claude|opencode|commandcode [--model sonnet] --data DIR --out results.jsonl
        [--cases cases.json] [--frame standard] [--audience case] [--jobs 2] [--method-check] [ids...]
 
 Each completed row carries the server's Solution (what a teacher would see), so judge.py can score it directly.
@@ -93,8 +93,7 @@ def server_solution(result, case: dict, frame: str, audience: str) -> dict | Non
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--provider", required=True, choices=("claude", "deepseek", "opencode", "commandcode"))
-    parser.add_argument("--cap", type=float, default=2.5, help="deepseek only: hard USD cap for this run")
+    parser.add_argument("--provider", required=True, choices=("claude", "opencode", "commandcode"))
     parser.add_argument("--model")
     parser.add_argument("--data", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
@@ -110,8 +109,7 @@ def main() -> None:
     parser.add_argument("ids", nargs="*")
     args = parser.parse_args()
 
-    extra = {"cap_usd": args.cap} if args.provider == "deepseek" else {}
-    provider = dev_provider(args.provider, args.model, timeout=args.timeout, **extra)
+    provider = dev_provider(args.provider, args.model, timeout=args.timeout)
     args.data.mkdir(parents=True, exist_ok=True)
     store = RunStore(args.data / "runs.sqlite3")
     pipeline = HarnessPipeline(args.data / "inputs", provider, run_store=store, output_dir=args.data / "harness",
@@ -149,8 +147,6 @@ def main() -> None:
             list(pool.map(one, cases))
     finally:
         store.close()
-        if hasattr(provider, "spent"):
-            print(f"spent (peak prices) ${provider.spent:.4f} of cap ${provider.cap}", flush=True)
     if stopped.is_set():
         sys.exit(3)  # stopped on quota: a calling script should not start its next batch
 

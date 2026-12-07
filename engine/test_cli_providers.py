@@ -352,11 +352,6 @@ class DevModeTests(unittest.TestCase):
                 self.assertEqual(result.state, "failed")
                 self.assertEqual(result.provenance.get("provider_results", []), [])
 
-    def test_deepseek_cap_comes_from_the_environment_unless_given(self):
-        with mock.patch.dict(os.environ, {"FORTEACHERS_DEV_CAP_USD": "2.0"}):
-            self.assertEqual(str(dev_provider("deepseek", api_key="mock-only-key").cap), "2.0")
-            self.assertEqual(str(dev_provider("deepseek", api_key="mock-only-key", cap_usd=1).cap), "1")
-
     def test_unknown_dev_provider(self):
         with self.assertRaises(ValueError):
             dev_provider("gpt")

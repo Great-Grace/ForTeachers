@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, Plus } from "lucide-react";
 import { keepNumberRun, newProblem, nextProblemNumber, problemLabel } from "./worksheet-rules";
-import type { Problem, Worksheet } from "./saas";
+import type { Problem, Worksheet } from "./client";
 import { AlertDialog, Segmented } from "./controls";
 import { Button, Notice } from "./ui";
 import { UPLOAD_ACCEPT, UploadWell } from "./UploadWell";

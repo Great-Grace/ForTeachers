@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef } from "react";
-import type { Worksheet } from "./saas";
+import type { Worksheet } from "./client";
 import { versionName } from "./VersionHistory";
 import { audienceLabel, frameLabel } from "./catalog";
 import { problemLabel } from "./worksheet-rules";

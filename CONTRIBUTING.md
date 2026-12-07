@@ -74,12 +74,12 @@ bash scripts/docker_smoke.sh
 
 | 경로 | 내용 |
 |---|---|
-| `src/` | 대시보드(React + TypeScript). 서버 계약 `saas.ts`, `harness-contracts.ts` |
+| `src/` | 대시보드(React + TypeScript). 서버 계약 `client.ts`, `harness-contracts.ts` |
 | `server/` | 서버. 경로표 `routes.py`, 작업 `jobs.py`, 생성 연결 `harness.py`, 실패 사유 `reasons.py`, 내보내기 `*_export.py` |
 | `engine/` | 생성 엔진과 에이전트 대기열(`agent_provider.py`) |
 | `agent/worker.py` | 호스트 작업자 |
 | `scripts/` | `verify.sh`, `e2e.sh`, `offline_server.py`, 스모크(`smoke_client.py`, `docker_smoke.sh`) |
-| `engine/`의 `cli_providers.py`·`deepseek_provider.py`·`routed_provider.py` | 평가 도구용 공급자(제품 경로가 아님) |
+| `engine/cli_providers.py` | 평가 도구용 공급자(`experiments/`에서만 씀, 제품 경로가 아님) |
 | `skills/forteachers/SKILL.md` | 에이전트가 직접 답할 때의 지침 |
 | `e2e/` | 유즈케이스 E2E(`run.mjs`, `lib/`, `uc/`) |
 | `docs/` | 문서. 새 문서는 `docs/README.md`의 구조에 맞춰 넣고 색인에 추가 |

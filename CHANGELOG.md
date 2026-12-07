@@ -6,6 +6,10 @@
   호출 한 번). 그림이 몇 번 문항의 것인지도 함께 알려 줍니다. 자체 문제지 5쪽 비교에서 20개를 모두 찾았고 라벨 잘림은
   1개(레이아웃 모델 2개)였습니다. PaddlePaddle·PaddleOCR과 의존 패키지 약 60개, 처음 쓸 때 받던 가중치 212MB가
   빠졌습니다. 업로드 직후 그림을 미리 찾지 않습니다(모델 호출이므로 읽기를 시작할 때 찾습니다).
+- **정리:** 호스팅 서비스 시절의 코드를 걷어냈습니다. 오프라인 평가 CLI(`engine/cli.py`, `evaluation*`,
+  `dataset_audit`), 실험용 공급자(`routed_provider`, `deepseek_provider`)와 DeepSeek·GLM 경로·가격, 쓰이지 않던
+  `server/conic_template.py`, 적용되지 않은 경로 제안 파일이 빠졌습니다. 대시보드의 `saas.ts`·`SaaSApp`은
+  `client.ts`·`App`이 됐습니다. ADR-004·007·014의 상태를 "대체됨(ADR-015)"으로 고쳤습니다.
 
 ## v0.2.0 (2026-12-07)
 

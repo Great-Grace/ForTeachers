@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, allApproved, artifactSchema, canExport, changeProblem, changeSolution, docBlockSchema, exportNote, jobSchema, newProblem, previewPdf,
-  printedCopy, problemSchema, semanticInputFingerprint, solutionContractStatus, solutionSchema, versionSummarySchema, worksheetMarkdown, worksheetSchema } from "./saas";
-import type { Solution, Worksheet } from "./saas";
+  printedCopy, problemSchema, semanticInputFingerprint, solutionContractStatus, solutionSchema, versionSummarySchema, worksheetMarkdown, worksheetSchema } from "./client";
+import type { Solution, Worksheet } from "./client";
 
 const solution: Solution = {
   title: "등식의 성질", summary: "같은 연산을 양변에 적용합니다.",
@@ -19,7 +19,7 @@ function worksheet(): Worksheet {
   };
 }
 
-describe("SaaS 편집과 승인 계약", () => {
+describe("편집과 승인 계약", () => {
   it("설명 문장 없이 수식만 있는 풀이 줄도 승인·내보내기를 막지 않는다", () => {
     const current = worksheet();
     const lineOnly = { ...solution, steps: [...solution.steps, { id: "step-2", heading: "", body: "", latex: "x=4" }] };

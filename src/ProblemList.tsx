@@ -1,5 +1,5 @@
 import { problemLabel } from "./worksheet-rules";
-import type { Problem, Worksheet } from "./saas";
+import type { Problem, Worksheet } from "./client";
 import { railPreview } from "./doc-blocks";
 import { StatusBadge } from "./controls";
 import { RichText } from "./DocBlocks";

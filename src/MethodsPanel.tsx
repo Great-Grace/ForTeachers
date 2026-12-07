@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { ApiError, getSolutionMethods, sendMethodFeedback } from "./saas";
-import type { SolutionMethods } from "./saas";
+import { ApiError, getSolutionMethods, sendMethodFeedback } from "./client";
+import type { SolutionMethods } from "./client";
 import { Badge } from "./controls";
 import { Button } from "./ui";
 

@@ -52,7 +52,7 @@
 @media print {
   :root { background: var(--bg-surface); color-scheme: light; }
   html, body { block-size: auto; overflow: visible; color: var(--ink); background: var(--bg-surface); }
-  .saas-shell, .showcase, .version-drawer, .conflict-dialog, .alert-dialog, .toast, .nav-scrim { display: none !important; }
+  .app-shell, .showcase, .version-drawer, .conflict-dialog, .alert-dialog, .toast, .nav-scrim { display: none !important; }
   .print-only { display: block; }
   .print-document { display: block; max-inline-size: none; padding: 0; border: 0; font-size: 11pt; }
   .print-heading { padding-block-end: 6mm; }

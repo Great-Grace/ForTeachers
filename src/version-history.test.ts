@@ -3,11 +3,11 @@ import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VersionHistory, versionName } from "./VersionHistory";
-import { newProblem } from "./saas";
-import type { Worksheet } from "./saas";
+import { newProblem } from "./client";
+import type { Worksheet } from "./client";
 
 const api = vi.hoisted(() => ({ getWorksheetVersions: vi.fn(), getWorksheetVersion: vi.fn() }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 let root: Root;
 let container: HTMLDivElement;

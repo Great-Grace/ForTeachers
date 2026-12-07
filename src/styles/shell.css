@@ -1,6 +1,6 @@
 /* App shell (DESIGN.md 6.0): sidebar at >= 1024px; below that a top bar and a drawer. */
 /* clip, not hidden: a focused field near the edge must not scroll the whole shell out from under the sidebar. */
-.saas-shell { display: grid; grid-template-columns: var(--nav-width) minmax(0, 1fr); block-size: 100dvh; overflow: clip; }
+.app-shell { display: grid; grid-template-columns: var(--nav-width) minmax(0, 1fr); block-size: 100dvh; overflow: clip; }
 .brand { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: -.035em; white-space: nowrap; }
 .brand-mark { font-family: var(--font-brand); font-size: var(--text-xl); line-height: 1; font-weight: var(--weight-bold); color: var(--accent-ink); background: var(--accent); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 
@@ -111,7 +111,7 @@
 
 .nav-toggle, .nav-close, .nav-scrim { display: none; }
 @media (max-width: 1023px) {
-  .saas-shell, .boot-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-shell, .boot-shell { grid-template-columns: minmax(0, 1fr); }
   .boot-nav { display: none; }
   .nav-toggle, .nav-close { display: inline-grid; }
   .nav-scrim { display: block; position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); padding: 0; background: var(--scrim); border: 0; }

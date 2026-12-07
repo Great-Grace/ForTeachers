@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, RefObject } from "react";
 import { Archive, Check, CircleCheck, CircleDot, CircleX, Ellipsis, Info, LoaderCircle, Menu, Pencil, Plus, SlidersHorizontal, Trash2, TriangleAlert, X } from "lucide-react";
-import type { Job, WorksheetSummary } from "./saas";
+import type { Job, WorksheetSummary } from "./client";
 import { ThemeToggle } from "./ThemeToggle";
 import { Menu as MenuButton, MenuAction, MissedBadge } from "./controls";
 import { timeLabel } from "./time";

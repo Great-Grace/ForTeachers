@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, CircleCheck, ExternalLink } from "lucide-react";
 import { depths } from "./catalog";
 import { changeProblem, emptyChoices, problemLabel } from "./worksheet-rules";
-import type { Problem, Worksheet } from "./saas";
+import type { Problem, Worksheet } from "./client";
 import { AlertDialog, StatusBadge } from "./controls";
 import { Button, IconButton, Notice } from "./ui";
 import { FigureStrip, RichText } from "./DocBlocks";

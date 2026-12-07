@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { changeProblem } from "./worksheet-rules";
-import type { Problem } from "./saas";
+import type { Problem } from "./client";
 import { AlertDialog, StatusBadge } from "./controls";
 import { Button, IconButton } from "./ui";
 import { RichText } from "./DocBlocks";

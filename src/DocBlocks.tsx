@@ -5,7 +5,7 @@ import type { Diagram, Problem } from "./harness-contracts";
 import { CATEGORY_LABELS, diagramAlt, layoutProblem } from "./doc-blocks";
 import type { Edition } from "./doc-blocks";
 import { endsInDigit, mathMarkup, mathSegments, mathSpeech } from "./math";
-import { renderDiagram } from "./saas";
+import { renderDiagram } from "./client";
 import { Notice } from "./ui";
 import "./styles/doc-blocks.css";
 import "./styles/print-layout.css";

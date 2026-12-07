@@ -1,6 +1,6 @@
 # ADR-001: Browser SaaS supersedes the macOS-first decision
 
-> Status: revised 2026-10-13 by the user's explicit SaaS decision.
+> Status: revised 2026-10-13 by the user's explicit SaaS decision; amended 2026-12-03 by ADR-015.
 
 > **2026-12 note:** amended by [ADR-015](015-local-agent-driven.md). The product is again a program on the teacher's own computer (one local server, no accounts); the browser UI and document model decided here remain.
 

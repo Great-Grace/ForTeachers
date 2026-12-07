@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { LoaderCircle, Search, X } from "lucide-react";
-import { ApiError, approveStyleProposal, dismissStyleProposal, getStyle, rollbackStyle, saveStyle, STYLE_LIMITS } from "./saas";
-import type { Granularity, MethodPreference, Style, StyleVersionSource } from "./saas";
+import { ApiError, approveStyleProposal, dismissStyleProposal, getStyle, rollbackStyle, saveStyle, STYLE_LIMITS } from "./client";
+import type { Granularity, MethodPreference, Style, StyleVersionSource } from "./client";
 import { AlertDialog, Segmented, Toast } from "./controls";
 import { Button, IconButton, Notice } from "./ui";
 import { timeLabel } from "./time";

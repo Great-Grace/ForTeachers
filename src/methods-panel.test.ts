@@ -4,11 +4,11 @@ import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { METHOD_FEEDBACK_DONE, MethodsPanel, roParticle } from "./MethodsPanel";
 import { reportAssistDecision } from "./assistFeedback";
-import { ApiError } from "./saas";
-import type { SolutionMethods } from "./saas";
+import { ApiError } from "./client";
+import type { SolutionMethods } from "./client";
 
 const api = vi.hoisted(() => ({ getSolutionMethods: vi.fn(), sendMethodFeedback: vi.fn(), sendFeedbackEvent: vi.fn() }));
-vi.mock("./saas", async (importOriginal) => ({ ...await importOriginal<typeof import("./saas")>(), ...api }));
+vi.mock("./client", async (importOriginal) => ({ ...await importOriginal<typeof import("./client")>(), ...api }));
 
 const methods: SolutionMethods = {
   selected: { id: "path-a", name: "경로 A", methods: [{ id: "m1", name: "판별식" }, { id: "m2", name: "근과 계수의 관계" }] },

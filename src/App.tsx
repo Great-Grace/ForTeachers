@@ -28,7 +28,7 @@ import { NewVersionNotice } from "./NewVersionNotice";
 import { AgentStatusContext } from "./AgentStatus";
 import { useAgentStatus } from "./useAgentStatus";
 import "./styles/shell.css";
-import "./styles/saas.css";
+import "./styles/message.css";
 import "./styles/workspace.css";
 
 const stages = [
@@ -79,7 +79,7 @@ function PrintOnly({ worksheet, edition, ready }: { readonly worksheet: Workshee
     <p>승인한 문항이 있어야 내보낼 수 있어요. 해설을 승인하고 변경 내용을 저장한 뒤 PDF로 내보내 주세요.</p>}</div>;
 }
 
-export function SaaSApp() {
+export function App() {
   const path = usePath();
   const enteredAt = useRef(path).current;
   const [edition, setEdition] = useState<Edition>("teacher");
@@ -163,7 +163,7 @@ export function SaaSApp() {
   const openStyle = () => openPage(STYLE);
 
   // 내 데이터 and 내 해설 스타일 share the shell with no worksheet open; the nav still moves between the two.
-  if (path === ACCOUNT || path === STYLE) return <AgentStatusContext.Provider value={agent}><div className="saas-shell">
+  if (path === ACCOUNT || path === STYLE) return <AgentStatusContext.Provider value={agent}><div className="app-shell">
     <a className="skip-link" href="#workspace-content">본문으로 건너뛰기</a>
     <WorkspaceNavigation worksheetId={null} worksheets={worksheets}
       accountActive={path === ACCOUNT} styleActive={path === STYLE}
@@ -182,7 +182,7 @@ export function SaaSApp() {
 
 
   return <AgentStatusContext.Provider value={agent}>
-    <div className="saas-shell">
+    <div className="app-shell">
       <a className="skip-link" href="#workspace-content">본문으로 건너뛰기</a>
       <WorkspaceNavigation worksheetId={worksheet?.id ?? null} worksheets={worksheets}
         locked={locked} open={drawer.open} panelRef={drawer.panel} onClose={closeDrawer}

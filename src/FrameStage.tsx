@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { audiences, frames } from "./catalog";
 import { problemLabel } from "./worksheet-rules";
-import type { Audience, Worksheet } from "./saas";
+import type { Audience, Worksheet } from "./client";
 import { AlertDialog } from "./controls";
 import { AgentNote } from "./AgentStatus";
 import { Button, Notice } from "./ui";

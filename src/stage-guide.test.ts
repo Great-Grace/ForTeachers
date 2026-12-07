@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { newProblem } from "./saas";
-import type { Problem, Solution, Worksheet } from "./saas";
+import { newProblem } from "./client";
+import type { Problem, Solution, Worksheet } from "./client";
 import { stageGuide } from "./StageGuide";
 
 function solution(status: Solution["status"]): Solution {

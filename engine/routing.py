@@ -4,7 +4,7 @@ import json
 import os
 
 from contracts import RouteSpec
-from ledger import ANTHROPIC_PRICE_VERSION, DEEPSEEK_PRICE_VERSION, GLM_PRICE_VERSION
+from ledger import ANTHROPIC_PRICE_VERSION
 
 PROFILES = ("standard", "economy", "claude")
 # Claude routes (ADR-009): the stages that read and label use Haiku 5.5; the stages whose output a teacher sees
@@ -48,14 +48,7 @@ CLAUDE_ROUTES = {
 # Experiments only: FORTEACHERS_CLAUDE_ROUTES='{"explore": {"first": ["claude-haiku-5-5", "high"], "fixed": true}}'
 # replaces a claude stage's first and/or retry (model, effort); "fixed" keeps the route's effort over the problem
 # profile's. The models must be priced in the ledger.
-CLAUDE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "deepseek-flash", "glm-flash")
-# A DeepSeek route (experiments only; a public server refuses FORTEACHERS_CLAUDE_ROUTES, server/config.py): it has no
-# token-count endpoint and its tokenizer is not Claude's, so the reservation takes the whole input cap, which is set
-# wide enough for any of our stage inputs; thinking counts against its output limit (deepseek_provider).
-DEEPSEEK_LIMITS = (64000, 32000)
-# Open models a measured stage may move to: the route's provider and price version (served by OpenGateway when its key
-# is set, server.harness).
-OPEN_MODELS = {"deepseek-flash": ("deepseek", DEEPSEEK_PRICE_VERSION), "glm-flash": ("zai", GLM_PRICE_VERSION)}
+CLAUDE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")
 CLAUDE_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
@@ -96,10 +89,6 @@ class ModelRouter:
             override = self.overrides.get(stage, {})
             first, retry = tuple(override.get("first", first)), tuple(override.get("retry", retry))
             model, effort = retry if repair else first
-            if model in OPEN_MODELS:
-                provider, price_version = OPEN_MODELS[model]
-                return RouteSpec(stage, model, effort, *DEEPSEEK_LIMITS, price_version=price_version,
-                                 provider=provider)
             return RouteSpec(stage, model, effort, max_in, max_out, price_version=ANTHROPIC_PRICE_VERSION,
                              provider="anthropic")
 

@@ -1,4 +1,4 @@
-import { sendFeedbackEvent } from "./saas";
+import { sendFeedbackEvent } from "./client";
 
 /** Records that an AI proposal was taken or refused (ADR-012 §2). The server learns from it later; the editor
  * never waits for it, so a failure is dropped rather than shown. */

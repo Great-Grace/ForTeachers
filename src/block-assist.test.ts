@@ -4,7 +4,7 @@ import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockAssist } from "./BlockAssist";
 import type { BlockProposal, DocBlock } from "./harness-contracts";
-import { ApiError } from "./saas";
+import { ApiError } from "./client";
 
 const block: DocBlock = {
   id: "step-1", kind: "step", edition: "both", heading: "상수항을 이항한다.", body: "양변에서 2를 빼면 $x=2$이다.",

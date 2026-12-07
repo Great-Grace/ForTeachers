@@ -4,13 +4,13 @@ import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { diagramSchema } from "./harness-contracts";
 import type { Diagram, DocBlock, Problem } from "./harness-contracts";
-import type * as Saas from "./saas";
+import type * as Client from "./client";
 import { SolutionEditor } from "./document";
 import { diagramAlt, diagramCaption, readableFormula } from "./doc-blocks";
 
 // The editor draws each scene through the server; the caption and the delete flow do not need the image itself.
-vi.mock("./saas", async (importOriginal) => ({
-  ...await importOriginal<typeof Saas>(),
+vi.mock("./client", async (importOriginal) => ({
+  ...await importOriginal<typeof Client>(),
   renderDiagram: vi.fn(() => new Promise(() => {})),
 }));
 

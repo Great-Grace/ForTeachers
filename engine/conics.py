@@ -3,7 +3,7 @@
 The illustrate stage writes a conic the problem states as one curve given by its equation in x and y
 (x^2/9-y^2/16=1, y^2=8*x) instead of square-root halves; this module reads that equation into the textbook
 parameters the drawing uses (server/scene_drawing.SceneConic) and corrects the points the model placed at a focus, a
-vertex, the centre or on the curve to their exact coordinates. server/conic_template.py builds whole figures with it.
+vertex, the centre or on the curve to their exact coordinates.
 
     parabola, axis x: (y-k)^2 = 4p(x-h); axis y: (x-h)^2 = 4p(y-k).
     ellipse: (x-h)^2/a^2 + (y-k)^2/b^2 = 1.
