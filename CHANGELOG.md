@@ -10,6 +10,9 @@
   `dataset_audit`), 실험용 공급자(`routed_provider`, `deepseek_provider`)와 DeepSeek·GLM 경로·가격, 쓰이지 않던
   `server/conic_template.py`, 적용되지 않은 경로 제안 파일이 빠졌습니다. 대시보드의 `saas.ts`·`SaaSApp`은
   `client.ts`·`App`이 됐습니다. ADR-004·007·014의 상태를 "대체됨(ADR-015)"으로 고쳤습니다.
+- **대시보드 축소:** 대시보드를 선생님이 확인·승인하는 화면으로 좁혔습니다. 내 데이터 페이지(`/account`, 자료는
+  `./data` 폴더 그대로), 새 버전 알림과 빌드의 `version.json`, 단계 안내 줄, 개발용 컴포넌트 진열 화면이
+  빠졌습니다. 서버의 `GET /api/account/export`는 남아 있습니다.
 
 ## v0.2.0 (2026-12-07)
 

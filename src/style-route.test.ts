@@ -57,11 +57,16 @@ describe("/style 주소", () => {
     expect(container.querySelector(".style-page")).not.toBeNull();
     const nav = [...container.querySelectorAll<HTMLButtonElement>(".nav-footer button")];
     expect(nav.find((node) => node.textContent === "내 해설 스타일")?.getAttribute("aria-current")).toBe("page");
-    expect(nav.find((node) => node.textContent === "내 데이터")?.getAttribute("aria-current")).toBeNull();
   });
 
   it("모르는 주소는 여전히 없는 페이지로 답한다", async () => {
     await open("/styles");
+    expect(container.querySelector(".app-shell")).toBeNull();
+    expect(container.querySelector("h1")?.textContent).toBe("페이지를 찾을 수 없어요");
+  });
+
+  it("옛 /account 주소도 없는 페이지로 답한다", async () => {
+    await open("/account");
     expect(container.querySelector(".app-shell")).toBeNull();
     expect(container.querySelector("h1")?.textContent).toBe("페이지를 찾을 수 없어요");
   });

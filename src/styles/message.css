@@ -2,7 +2,7 @@
 
 /* Not found and server-unreachable pages: centred, without the workspace around them (6.11). */
 .message-page { display: flex; flex-direction: column; min-block-size: 100dvh; background: var(--bg-canvas); }
-.message-page:focus, .account-page:focus { outline: none; }
+.message-page:focus, .plain-page:focus { outline: none; }
 .message-bar { padding: var(--space-6) clamp(var(--space-4), 5vw, 80px); }
 .message-body {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-4); max-inline-size: 480px;

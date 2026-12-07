@@ -126,7 +126,7 @@ describe("내 해설 스타일 페이지", () => {
       expectedVersion: 3, granularity: "fine", emphasis: ["단위 확인"], instructions: "",
       methods: { "quad-discriminant": "prefer", "quad-factor": "avoid" },
     });
-    expect(element(".account-saved").textContent).toContain("다음에 만드는 해설부터");
+    expect(element(".page-saved").textContent).toContain("다음에 만드는 해설부터");
     expect(element(".style-version strong").textContent).toBe("3판");
   });
 

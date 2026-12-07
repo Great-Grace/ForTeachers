@@ -400,7 +400,7 @@ export default [
   },
   {
     id: "UC-C10",
-    title: "저장하지 않고 다른 해설지·내 데이터으로 가려 하면 저장 안내로 초점이 가고, 저장 후에는 이동한다; 열어 둔 탭에 새 버전이 나오면 저장하고 새로고침한다",
+    title: "저장하지 않고 다른 해설지·내 해설 스타일로 가려 하면 저장 안내로 초점이 가고, 저장 후에는 이동한다",
     async run(t) {
       let first = "";
       let second = "";
@@ -434,11 +434,11 @@ export default [
         await t.notSee("다른 작업을 열기 전에");
         await t.focusNotLost();
       });
-      await t.step("내 데이터을 눌러도 저장 안내로 초점이 간다", async () => {
-        await t.click("내 데이터");
+      await t.step("내 해설 스타일을 눌러도 저장 안내로 초점이 간다", async () => {
+        await t.click("내 해설 스타일");
         await t.see("다른 작업을 열기 전에 현재 수정 내용을 저장해 주세요.");
         await t.focusIs("저장해 주세요");
-        await t.expect(await t.url() !== "/account", `still in the workspace, at ${await t.url()}`);
+        await t.expect(await t.url() !== "/style", `still in the workspace, at ${await t.url()}`);
       });
       await t.step("저장하면 다른 해설지로 간다", async () => {
         await saveNow(t);
@@ -447,57 +447,10 @@ export default [
         await t.waitFor(() => worksheetId(t) === second, { message: "the second worksheet to open" });
         await t.expect((await savedWorksheet(t))?.problems?.length === 1, "the second (one-problem) worksheet is open");
       });
-      await t.step("내 데이터으로 간다", async () => {
-        await t.click("내 데이터");
-        await t.waitFor(async () => (await t.url()) === "/account", { message: "/account" });
-        await t.see("내 데이터 내려받기");
-      });
-      await t.step("처음 해설지로 돌아가 또 고친다(저장 안 함)", async () => {
-        await t.click("3문항", { partial: true, roles: ".saved-item" });
-        await t.waitFor(() => worksheetId(t) === first, { message: "the first worksheet to open" });
-        await openProblem(t, 2);
-        await fillField(t, "꼭 넣었으면 하는 설명", "근의 공식을 쓰는 이유부터.");
-        await t.expect((await t.saveState()) === "저장하지 않은 변경", "an unsaved change");
-      });
-      await t.step("열어 둔 사이 새 버전이 나오면 한 줄 알림이 뜨고 저장하고 새로고침을 권한다", async () => {
-        // A deploy happened while this tab stayed open: the server now serves another build id in version.json.
-        // The app asks for it when the tab comes back into view (src/version.ts).
-        await t.page.setRequestInterception(true);
-        t.page.on("request", (request) => {
-          if (/\/version\.json(\?|$)/.test(request.url())) request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ buildId: "e2e-next-build" }) });
-          else request.continue();
-        });
-        await t.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-        await t.see("새 버전이 나왔어요.");
-        await t.expect(await t.has("저장하고 새로고침"), "with unsaved edits the button saves first");
-        const notice = await t.page.evaluate(() => {
-          const el = document.querySelector(".notice.info");
-          return el ? { role: el.getAttribute("role"), dialog: Boolean(el.closest("[role=dialog], [role=alertdialog]")) } : null;
-        });
-        await t.expect(notice?.role === "status" && !notice.dialog, "a polite status line, not a modal");
-        await t.expect(worksheetId(t) === first && (await t.saveState()) === "저장하지 않은 변경", "nothing happened by itself");
-      });
-      await t.step("저장하고 새로고침: 고친 내용이 먼저 저장된 뒤에 새로고침되고, 같은 해설지가 다시 열린다", async () => {
-        const order = [];
-        t.page.on("request", (request) => {
-          if (request.method() === "PATCH" && request.url().includes("/api/worksheets/")) order.push("save");
-          if (request.isNavigationRequest() && request.frame() === t.page.mainFrame()) order.push("reload");
-        });
-        await t.page.evaluate(() => { window.__beforeReload = true; });
-        const navigation = t.page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15_000 });
-        const button = await t.find("저장하고 새로고침");
-        await button.click();
-        await navigation;
-        // Requests the reload cut never finish; the reloaded page starts a clean count.
-        t.inflight.clear();
-        await t.settle();
-        await t.expect(order.join(",").startsWith("save,reload"), `the save went out before the reload (${order.join(",")})`);
-        await t.expect(await t.page.evaluate(() => window.__beforeReload === undefined), "the page reloaded");
-        await t.waitFor(() => worksheetId(t) === first, { message: "the same worksheet to reopen" });
-        await t.see("문항 확인");
-        await t.waitFor(async () => (await savedWorksheet(t))?.problems?.[1]?.memo === "근의 공식을 쓰는 이유부터.", { message: "the memo saved before the reload" });
-        await t.expect((await t.saveState()) === "저장됨", "nothing left unsaved");
-        await t.notSee("새 버전이 나왔어요.");
+      await t.step("내 해설 스타일로 간다", async () => {
+        await t.click("내 해설 스타일");
+        await t.waitFor(async () => (await t.url()) === "/style", { message: "/style" });
+        await t.see("다음에 만드는 해설부터");
       });
     },
   },

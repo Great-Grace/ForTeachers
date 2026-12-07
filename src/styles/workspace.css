@@ -1,4 +1,4 @@
-/* Remaining workspace surfaces: conflict recovery (6.9), the HTML print fallback and the dev showcase. */
+/* Remaining workspace surfaces: conflict recovery (6.9), and the HTML print fallback. */
 
 .conflict-dialog {
   inline-size: min(calc(100vw - 2 * var(--space-4)), 640px); max-block-size: calc(100dvh - 2 * var(--space-8));
@@ -46,13 +46,11 @@
 .print-answer p { margin: 0; }
 .print-only { display: none; }
 
-.showcase { display: flex; flex-direction: column; gap: var(--space-6); max-inline-size: var(--measure-doc); margin-inline: auto; padding: var(--space-8); }
-
 @page { size: A4; margin: 18mm; }
 @media print {
   :root { background: var(--bg-surface); color-scheme: light; }
   html, body { block-size: auto; overflow: visible; color: var(--ink); background: var(--bg-surface); }
-  .app-shell, .showcase, .version-drawer, .conflict-dialog, .alert-dialog, .toast, .nav-scrim { display: none !important; }
+  .app-shell, .version-drawer, .conflict-dialog, .alert-dialog, .toast, .nav-scrim { display: none !important; }
   .print-only { display: block; }
   .print-document { display: block; max-inline-size: none; padding: 0; border: 0; font-size: 11pt; }
   .print-heading { padding-block-end: 6mm; }

@@ -4,14 +4,12 @@ import { allApproved, canExport, problemLabel } from "./worksheet-rules";
 import type { Edition } from "./doc-blocks";
 import type { Worksheet } from "./harness-contracts";
 import { AlertDialog, Toast } from "./controls";
-import { Button, JobProgress, Notice, Showcase, WorkspaceHeader, WorkspaceNavigation } from "./ui";
+import { Button, JobProgress, Notice, WorkspaceHeader, WorkspaceNavigation } from "./ui";
 import { PrintDocument } from "./document";
 import { WorksheetView } from "./WorksheetView";
 import { UploadWell } from "./UploadWell";
 import { GettingStarted } from "./GettingStarted";
-import { StageGuide, stageGuide, useStageGuide } from "./StageGuide";
 import { ConflictRecovery } from "./ConflictRecovery";
-import { AccountPage } from "./AccountPage";
 import { StylePage } from "./StylePage";
 import { NotFoundPage, ServerErrorPage } from "./MessagePage";
 import { reopenStage, useWorkspace } from "./useWorkspace";
@@ -22,9 +20,8 @@ import { useNavDrawer } from "./useNavDrawer";
 import { useSaveShortcut } from "./useSaveShortcut";
 import { useWorksheetAddress } from "./useWorksheetAddress";
 import { useWorkspaceScroll } from "./useWorkspaceScroll";
-import { ACCOUNT, leave, navigate, STYLE, usePath, WORKSPACE } from "./router";
+import { leave, navigate, STYLE, usePath, WORKSPACE } from "./router";
 import { SAMPLE_WORKSHEET, sampleFile } from "./sample";
-import { NewVersionNotice } from "./NewVersionNotice";
 import { AgentStatusContext } from "./AgentStatus";
 import { useAgentStatus } from "./useAgentStatus";
 import "./styles/shell.css";
@@ -87,12 +84,9 @@ export function App() {
   /** Counts 새 해설지 만들기 presses; each one moves the keyboard to the start view's heading. */
   const [startView, setStartView] = useState(0);
   const w = useWorkspace();
-  const guide = useStageGuide();
   const drawer = useNavDrawer();
   const closeDrawer = () => drawer.setOpen(false);
   const save = () => void w.run("저장 중", async () => { if (w.worksheet) await w.persist(w.worksheet); });
-  /** The new-version notice saves through the same path and learns whether the save went through. */
-  const saveForReload = () => w.run("저장 중", async () => { if (w.worksheet) await w.persist(w.worksheet); });
   const {
     session, initializing, worksheets, worksheet, savedWorksheet, selected, stage, grid, preview, busy, dirty, error,
     job, jobId, fileInput, conflict, locked, editLocked, generating, missed,
@@ -143,9 +137,8 @@ export function App() {
     onMissing: () => w.setError("링크한 해설지를 찾을 수 없어요. 이미 지운 해설지일 수 있어요."),
   });
 
-  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has("showcase")) return <Showcase />;
-  // Only three addresses belong to the app; the server hands every dotless path to it (DESIGN 6.11).
-  if (path !== WORKSPACE && path !== ACCOUNT && path !== STYLE) return <NotFoundPage />;
+  // Only two addresses belong to the app; the server hands every dotless path to it (DESIGN 6.11).
+  if (path !== WORKSPACE && path !== STYLE) return <NotFoundPage />;
   if (initializing) return <BootShell />;
   // Without the first answer the app cannot show anything of its own; 다시 연결 asks again.
   if (!session) return <ServerErrorPage message={error ?? "서버가 응답하지 않아요."} onRetry={() => w.setBoot((value) => value + 1)} />;
@@ -153,29 +146,25 @@ export function App() {
   // A page with unsaved changes of its own (내 해설 스타일) asks before any of these moves away from it (UC-J05).
   const startWorksheet = () => { closeDrawer(); leave(() => { navigate(WORKSPACE); if (w.start()) setStartView((count) => count + 1); }); };
   const openWorksheet = (id: string) => { closeDrawer(); leave(() => { navigate(WORKSPACE); w.open(id); }); };
-  // Leaving the open worksheet for a page of its own drops unsaved edits just like switching worksheets does.
-  const openPage = (target: typeof ACCOUNT | typeof STYLE) => {
+  // Leaving the open worksheet for 내 해설 스타일 drops unsaved edits just like switching worksheets does.
+  const openStyle = () => {
     closeDrawer();
     if (dirty) { w.setError(SAVE_PROMPT.beforeLeaving); return; }
-    leave(() => navigate(target));
+    leave(() => navigate(STYLE));
   };
-  const openAccount = () => openPage(ACCOUNT);
-  const openStyle = () => openPage(STYLE);
 
-  // 내 데이터 and 내 해설 스타일 share the shell with no worksheet open; the nav still moves between the two.
-  if (path === ACCOUNT || path === STYLE) return <AgentStatusContext.Provider value={agent}><div className="app-shell">
+  // 내 해설 스타일 shares the shell with no worksheet open.
+  if (path === STYLE) return <AgentStatusContext.Provider value={agent}><div className="app-shell">
     <a className="skip-link" href="#workspace-content">본문으로 건너뛰기</a>
     <WorkspaceNavigation worksheetId={null} worksheets={worksheets}
-      accountActive={path === ACCOUNT} styleActive={path === STYLE}
+      styleActive
       locked={false} open={drawer.open} panelRef={drawer.panel} onClose={closeDrawer}
-      onStart={startWorksheet} onOpen={openWorksheet} onAccount={openAccount} onStyle={openStyle} />
+      onStart={startWorksheet} onOpen={openWorksheet} onStyle={openStyle} />
     {drawer.open ? <button type="button" className="nav-scrim" aria-label="메뉴 닫기" tabIndex={-1} onClick={closeDrawer} /> : null}
     <main ref={drawer.main} className="workspace-main">
-      <WorkspaceHeader title={path === ACCOUNT ? "내 데이터" : "내 해설 스타일"} worksheetOpen={false} menuOpen={drawer.open} onMenu={() => drawer.setOpen(true)} />
+      <WorkspaceHeader title="내 해설 스타일" worksheetOpen={false} menuOpen={drawer.open} onMenu={() => drawer.setOpen(true)} />
       <div className="workspace-body" id="workspace-content" tabIndex={-1}>
-        {/* 내 해설 스타일 keeps its own unsaved edits behind the browser's own question on reload (UC-J05). */}
-        <NewVersionNotice dirty={false} save={async () => true} />
-        {path === ACCOUNT ? <AccountPage focusPage={path !== enteredAt} /> : <StylePage focusPage={path !== enteredAt} />}
+        <StylePage focusPage={path !== enteredAt} />
       </div>
     </main>
   </div></AgentStatusContext.Provider>;
@@ -187,7 +176,7 @@ export function App() {
       <WorkspaceNavigation worksheetId={worksheet?.id ?? null} worksheets={worksheets}
         locked={locked} open={drawer.open} panelRef={drawer.panel} onClose={closeDrawer}
         onStart={startWorksheet} onOpen={openWorksheet}
-        onAccount={openAccount} accountActive={false} onStyle={openStyle}
+        onStyle={openStyle}
         worksheetActions={worksheet ? <>
           <Button variant="quiet" disabled={editLocked || !dirty} onClick={() => { closeDrawer(); save(); }}><Save size={20} strokeWidth={1.75} aria-hidden />저장</Button>
           <Button variant="quiet" className="danger" disabled={locked} onClick={() => { closeDrawer(); setConfirmDelete(true); }}><Trash2 size={20} strokeWidth={1.75} aria-hidden />이 해설지 삭제</Button>
@@ -200,7 +189,6 @@ export function App() {
           <StageNav worksheet={worksheet} stage={stage} onStage={(next) => { w.setStage(next); w.setPreview(false); }} />
         </WorkspaceHeader> : <WorkspaceHeader title="내 해설지" menuOpen={drawer.open} onMenu={() => drawer.setOpen(true)} />}
         <div className="workspace-body" id="workspace-content" tabIndex={-1}>
-          <NewVersionNotice dirty={worksheet !== null && dirty} locked={editLocked} save={saveForReload} />
           {/* While the conflict dialog is open the page behind it is inert, so its errors show inside the dialog. */}
           {error && !conflict ? <Notice kind="error" tabIndex={-1}><span>{error}</span>
             {worksheet && dirty && SAVE_PROMPTS.has(error) ? <Button disabled={editLocked} onClick={() => { w.setError(null); save(); }}>지금 저장</Button> : null}
@@ -209,7 +197,6 @@ export function App() {
             onCompare={w.compareConflict} onResolve={w.resolveConflict} onDismiss={w.dismissConflict}
             onDismissError={() => w.setError(null)} /> : null}
           {worksheet ? <>
-            {guide.on && !conflict ? <StageGuide text={stageGuide(stage, worksheet, { generating, dirty })} onOff={guide.off} /> : null}
             <JobProgress job={job} connected={Boolean(jobId)} reconnecting={w.reconnecting} onReopen={() => w.open(worksheet.id)}
               onCancel={() => void w.cancelJob()}
               labelOf={(problemId) => {
@@ -233,8 +220,7 @@ export function App() {
               onTranscribe={w.transcribe}
               onStage={(next) => { w.setStage(next); w.setPreview(false); }}
               history={w.history} onHistory={w.setHistory} onRestore={w.restore}
-              // A file taken home is the end of the first loop: the step guide has done its job (6.0).
-              onExport={(format) => void w.run("파일 만드는 중", async () => { await w.exportFile(format, edition); guide.off(); })}
+              onExport={(format) => void w.run("파일 만드는 중", () => w.exportFile(format, edition))}
               onRequestRevision={w.requestRevision} onToast={w.setToast} />
           </> : restoring ? <div className="workspace-opening" role="status">
             <LoaderCircle size={24} strokeWidth={1.75} aria-hidden className="spin" />
