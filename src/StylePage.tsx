@@ -8,10 +8,10 @@ import { Button, IconButton, Notice } from "./ui";
 import { timeLabel } from "./time";
 import { focusedControl, restoreFocus } from "./focus";
 import { guardLeave } from "./router";
-import "./styles/account.css";
+import "./styles/page.css";
 import "./styles/style-page.css";
 
-/* The teacher's explanation style (ADR-012 §3): one page inside the workspace shell, laid out like 내 데이터. The
+/* The teacher's explanation style (ADR-012 §3): one plain page inside the workspace shell. The
    four settings are one draft saved by one button; proposals and the version list act on the server at once. */
 
 const GRANULARITY = [
@@ -147,28 +147,28 @@ export function StylePage({ focusPage = true }: {
     }
   };
 
-  if (loadError) return <div ref={page} className="account-page style-page" tabIndex={-1}>
+  if (loadError) return <div ref={page} className="plain-page style-page" tabIndex={-1}>
     <Notice kind="error">{loadError}</Notice></div>;
-  if (!style || !draft) return <div ref={page} className="account-page style-page" tabIndex={-1}>
+  if (!style || !draft) return <div ref={page} className="plain-page style-page" tabIndex={-1}>
     <div className="style-loading" role="status"><LoaderCircle size={24} strokeWidth={1.75} aria-hidden className="spin" /><p>스타일을 불러오고 있어요…</p></div></div>;
 
   const current = style.policy.version;
-  return <div ref={page} className="account-page style-page" tabIndex={-1}>
-    <p className="account-hint style-intro">여기서 정한 스타일은 다음에 만드는 해설부터 적용돼요. 이미 만든 해설은 그대로예요.</p>
+  return <div ref={page} className="plain-page style-page" tabIndex={-1}>
+    <p className="page-hint style-intro">여기서 정한 스타일은 다음에 만드는 해설부터 적용돼요. 이미 만든 해설은 그대로예요.</p>
 
     {conflict ? <Notice kind="error" tabIndex={-1}><span>{CONFLICT}</span>
       <Button variant="quiet" disabled={busy !== null} onClick={() => void reload()}>다시 불러오기</Button></Notice> : null}
 
-    <section className="account-section" aria-labelledby="style-granularity">
+    <section className="page-section" aria-labelledby="style-granularity">
       <h2 id="style-granularity">설명 세밀도</h2>
       <Segmented label="설명 세밀도" value={draft.granularity} options={GRANULARITY}
         onChange={(value) => setDraft({ ...draft, granularity: value })} />
-      <p className="account-hint">간단히는 핵심만, 자세히는 단계마다 이유까지 적어요.</p>
+      <p className="page-hint">간단히는 핵심만, 자세히는 단계마다 이유까지 적어요.</p>
     </section>
 
-    <section className="account-section" aria-labelledby="style-emphasis">
+    <section className="page-section" aria-labelledby="style-emphasis">
       <h2 id="style-emphasis">강조할 점</h2>
-      <p className="account-hint">해설마다 꼭 짚을 것을 짧게 적어 주세요. 예: 단위 확인, 조건 다시 읽기</p>
+      <p className="page-hint">해설마다 꼭 짚을 것을 짧게 적어 주세요. 예: 단위 확인, 조건 다시 읽기</p>
       <div className="style-chip-form">
         <div className="field style-chip-field">
           <label htmlFor="style-emphasis-input">새 항목</label>
@@ -180,7 +180,7 @@ export function StylePage({ focusPage = true }: {
         <Button disabled={draft.emphasis.length >= STYLE_LIMITS.emphasisCount} onClick={addEmphasis}>추가</Button>
       </div>
       <span className="field-hint" id="style-emphasis-count">{draft.emphasis.length} / {STYLE_LIMITS.emphasisCount}개, 항목마다 {STYLE_LIMITS.emphasisLength}자까지</span>
-      {emphasisError ? <p className="account-error" role="alert">{emphasisError}</p> : null}
+      {emphasisError ? <p className="page-error" role="alert">{emphasisError}</p> : null}
       {draft.emphasis.length ? <ul className="style-chips" aria-label="강조할 점 목록">{draft.emphasis.map((item) => <li key={item} className="style-chip">
         <span>{item}</span>
         <IconButton label={`${item} 빼기`} onClick={() => setDraft({ ...draft, emphasis: draft.emphasis.filter((other) => other !== item) })}>
@@ -188,7 +188,7 @@ export function StylePage({ focusPage = true }: {
       </li>)}</ul> : <p className="muted">아직 없어요.</p>}
     </section>
 
-    <section className="account-section" aria-labelledby="style-instructions">
+    <section className="page-section" aria-labelledby="style-instructions">
       <h2 id="style-instructions">지시문</h2>
       <div className="field style-instructions">
         <label htmlFor="style-instructions-input">해설을 쓸 때 지킬 것</label>
@@ -199,9 +199,9 @@ export function StylePage({ focusPage = true }: {
       </div>
     </section>
 
-    <section className="account-section" aria-labelledby="style-methods">
+    <section className="page-section" aria-labelledby="style-methods">
       <h2 id="style-methods">풀이 방법 선호</h2>
-      <p className="account-hint">선호하는 방법은 더 자주, 피하는 방법은 덜 고르게 돼요. 반드시 쓰거나 쓰지 않게 하지는 않아요.</p>
+      <p className="page-hint">선호하는 방법은 더 자주, 피하는 방법은 덜 고르게 돼요. 반드시 쓰거나 쓰지 않게 하지는 않아요.</p>
       <div className="field style-search">
         <label htmlFor="style-method-search">방법 찾기</label>
         <div className="style-search-row"><Search size={20} strokeWidth={1.75} aria-hidden className="style-search-icon" />
@@ -221,15 +221,15 @@ export function StylePage({ focusPage = true }: {
         : showAll && !query.trim() ? <Button variant="quiet" aria-expanded onClick={() => setShowAll(false)}>고른 방법만 보기</Button> : null}
     </section>
 
-    <section className="account-section" aria-labelledby="style-save">
+    <section className="page-section" aria-labelledby="style-save">
       <h2 id="style-save" className="sr-only">저장</h2>
       <Button variant="primary" className="style-save" disabled={busy !== null || conflict} aria-busy={busy === "save" || undefined} onClick={() => void save()}>
         {busy === "save" ? <LoaderCircle size={16} strokeWidth={1.75} aria-hidden className="spin" /> : null}스타일 저장</Button>
-      {saveMessage ? <p className={saveMessage.error ? "account-error" : "account-saved"}
+      {saveMessage ? <p className={saveMessage.error ? "page-error" : "page-saved"}
         role={saveMessage.error ? "alert" : "status"}>{saveMessage.text}</p> : null}
     </section>
 
-    <section className="account-section" aria-labelledby="style-proposals">
+    <section className="page-section" aria-labelledby="style-proposals">
       <h2 id="style-proposals" tabIndex={-1}>제안</h2>
       {style.proposals.length ? <ul className="style-proposals">{style.proposals.map((item) => <li key={item.id} className="style-proposal">
         <strong>{item.title}</strong>
@@ -241,14 +241,14 @@ export function StylePage({ focusPage = true }: {
           <Button disabled={busy !== null} onClick={() => void act("proposal", () => approveStyleProposal(item.id), "제안을 반영했어요. 다음 해설부터 적용돼요.")}>반영</Button>
           <Button variant="quiet" disabled={busy !== null} onClick={() => void act("proposal", () => dismissStyleProposal(item.id), "제안을 넘겼어요.")}>넘기기</Button>
         </div>
-      </li>)}</ul> : <p className="account-hint">해설을 고친 흐름에서 스타일을 바꾸자는 제안이 생기면 여기에 보여 드려요.</p>}
+      </li>)}</ul> : <p className="page-hint">해설을 고친 흐름에서 스타일을 바꾸자는 제안이 생기면 여기에 보여 드려요.</p>}
       {style.styleRules.length ? <>
         <h3 className="style-rules-heading">적용 중인 문장 규칙</h3>
         <ul className="style-rules">{style.styleRules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
       </> : null}
     </section>
 
-    <section className="account-section" aria-labelledby="style-versions">
+    <section className="page-section" aria-labelledby="style-versions">
       <h2 id="style-versions" tabIndex={-1}>판본 기록</h2>
       <ul className="style-versions">{style.versions.map((item) => <li key={item.version} className={`style-version ${item.version === current ? "current" : ""}`}>
         <div className="style-version-head"><strong>{item.version}판</strong><span>{SOURCE_LABELS[item.source]}</span>

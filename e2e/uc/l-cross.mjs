@@ -103,7 +103,7 @@ export default [
         const menu = await t.find("메뉴 열기");
         await menu.tap();
         await t.settle();
-        await t.see("내 데이터");
+        await t.see("내 해설 스타일");
         const inside = await t.page.evaluate(() => Boolean(document.activeElement?.closest(".workspace-nav")));
         await t.expect(inside, "focus moves into the opened menu");
       });
@@ -142,10 +142,6 @@ export default [
       await t.step("내 해설 스타일", async () => {
         await t.click("내 해설 스타일");
         await t.see("설명 세밀도");
-      });
-      await t.step("내 데이터", async () => {
-        await t.click("내 데이터");
-        await t.see("내 데이터 내려받기");
       });
     },
   },

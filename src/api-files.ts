@@ -26,14 +26,6 @@ export async function downloadExport(worksheet: Worksheet, format: ExportFormat,
   saveBlob(await result.blob(), downloadName(result, `${worksheet.title}.${format}`));
 }
 
-const accountExportUrl = "/api/account/export";
-
-/** The data ZIP is built per request, so the page waits for the bytes before it says the file is in hand. */
-export async function downloadAccountData(): Promise<void> {
-  const result = await fetchFile(accountExportUrl, {}, "내 데이터를 만들지 못했어요.");
-  saveBlob(await result.blob(), downloadName(result, "forteachers-data.zip"));
-}
-
 export async function previewPdf(worksheet: Worksheet, edition: Edition, signal?: AbortSignal): Promise<Blob> {
   const path = `/api/worksheets/${encodeURIComponent(worksheet.id)}/preview.pdf?edition=${edition}`;
   const result = await fetchFile(path, {

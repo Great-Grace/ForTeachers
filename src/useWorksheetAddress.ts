@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { WorksheetSummary } from "./client";
 import type { Stage } from "./worksheet-stage";
-import { ACCOUNT, normalizePath, STYLE, WORKSPACE } from "./router";
+import { normalizePath, STYLE, WORKSPACE } from "./router";
 
 const STAGES: readonly Stage[] = ["problems", "frame", "document"];
 
@@ -27,7 +27,7 @@ type Input = {
 export function useWorksheetAddress({ path, initializing, listed, worksheets, error, worksheetId, step, worksheetTitle, open, onMissing }: Input) {
   // The tab title names the open worksheet, so a teacher with several tabs can tell them apart (Vercel guidelines).
   useEffect(() => {
-    document.title = path === ACCOUNT ? "내 데이터 - ForTeachers" : path === STYLE ? "내 해설 스타일 - ForTeachers"
+    document.title = path === STYLE ? "내 해설 스타일 - ForTeachers"
       : worksheetTitle ? `${worksheetTitle} - ForTeachers` : "ForTeachers";
   }, [path, worksheetTitle]);
   // The open worksheet lives in the address (?worksheet=<id>), so a reload or a shared link reopens it instead of
@@ -56,7 +56,7 @@ export function useWorksheetAddress({ path, initializing, listed, worksheets, er
     const address = worksheetId
       ? `${WORKSPACE}?worksheet=${encodeURIComponent(worksheetId)}${step ? `&step=${step}` : ""}` : WORKSPACE;
     const sync = () => {
-      // The listener outlives this render; read the route from the address so a move to 내 데이터 is left alone.
+      // The listener outlives this render; read the route from the address so a move to 내 해설 스타일 is left alone.
       if (normalizePath(window.location.pathname) !== WORKSPACE) return;
       if (`${window.location.pathname}${window.location.search}` !== address) window.history.replaceState(null, "", address);
     };

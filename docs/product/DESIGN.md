@@ -563,33 +563,14 @@ not appear. Widths are checked at 390 (compact) and 1280 (wide).
   two columns (never a "5문항 · 방금 전" dot string), so two worksheets with the same
   name can be told apart. New worksheets get a dated default title ("10월 27일 해설지"),
   not the file stem; a second one on the same day gets a number ("10월 27일 해설지 2").
-- Step guide (2026-11-05): one quiet line under the step bar says the next thing to do on
-  this step (`src/StageGuide.tsx` `stageGuide`): check the problems, what 해설 만들기 will
-  do, how many drafts are left, save, then export. It stays silent where the page already
-  says it (the upload well, the scan card, the frame page's blocking notices) and turns off
-  for good on "안내 끄기" or the first exported file (localStorage `ft-stage-guide`).
+- No step guide (removed 2026-12-08): what to do next is said by the page itself (the upload
+  well, the scan card, the frame page's blocking notices) and by the agent skill.
 - The open worksheet is in the address (`/?worksheet=<id>`, replaced, never pushed), so
   a reload or a shared link reopens it. The tab title is "<worksheet> - ForTeachers".
   A "본문으로 건너뛰기" link is the first focus stop.
-- New-version notice (2026-11-18): a tab opened before a deploy keeps the old app until it
-  loads again (index.html is `no-cache`; a running tab never refetches it). Every build
-  carries an id (`vite.config.ts`: the short git commit, plus a timestamp when the tree is
-  dirty, or the timestamp alone outside git) as `__BUILD_ID__` and writes the same id to
-  `dist/version.json`, which the server serves `no-cache` like index.html. The app
-  (`src/version.ts`) fetches it when the tab becomes visible again and every 10 minutes
-  while visible, never while hidden; a 404, non-JSON or failed fetch is silent, so the dev
-  server and tests (no file, no id) never show anything. When the id differs, one `info`
-  notice (`src/NewVersionNotice.tsx`, `role="status"`, in flow at the top of the body of
-  the workspace, 내 계정 and 내 해설 스타일 shells, never a modal) says "새 버전이 나왔어요."
-  With unsaved edits the line is "저장하지 않은 수정 내용은 먼저 저장하고 새로고침해요." and
-  the button "저장하고 새로고침": it saves through the normal save, and the reload waits
-  until the clean state is on screen so the browser's unsaved-edits question is not asked
-  about edits just saved. A failed save keeps the page (the usual error notice or conflict
-  panel says why) and the line becomes "저장하지 못해 새로고침하지 않았어요. 수정 내용은
-  그대로 있어요."; the button can be pressed again. Without edits the line is "새로고침하면
-  새 화면으로 이어서 쓸 수 있어요." and the button "새로고침". The check stops after the
-  first new id: one notice, until the reload. 내 해설 스타일 keeps its own unsaved edits
-  behind the browser's question (UC-J05).
+- No new-version notice (removed 2026-12-08): the program runs locally and `./ft update`
+  restarts it, so a stale tab is reloaded by the teacher, not chased by the app. The build
+  writes no `version.json`.
 - The worksheet title is the page's only `h1` even while it is being edited (`<h1><input>`): the field lives inside the
   heading, so every screen keeps one visible heading (R11), and its negative margins may paint past the heading
   (`overflow: visible`) instead of losing the field's side borders.
@@ -749,9 +730,9 @@ content is the same. Actions: "최신본 사용" (secondary) and "내 편집본�
 
 `Layout: own page within --content-max, sections stacked | scroll owner: .workspace-main | anti-patterns: account panel injected above the open worksheet, mixed field widths`
 
-Route `/account`. What is left of it is the teacher's own data: 내 데이터 내려받기
-(secondary button, toast when ready). Email, password, consent and account deletion went
-with accounts (ADR-015); the data itself is the `./data` folder.
+No account page (removed 2026-12-08). Email, password, consent and account deletion went
+with accounts (ADR-015); the teacher's data is the `./data` folder, and `/account` is an
+unknown path (6.11). The server's `GET /api/account/export` ZIP stays for scripts.
 
 ### 6.11 Errors and not found (todo 31)
 

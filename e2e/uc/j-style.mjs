@@ -323,8 +323,8 @@ export default [
         const now = await shown(t);
         if (!(now.granularity === "자세히" && now.chips.join() === "단위 확인")) await editDraft();
       });
-      await t.step("저장하지 않은 채 내 데이터을 누르면 사라진다고 알려 준다", async () => {
-        await t.click("내 데이터");
+      await t.step("저장하지 않은 채 새 해설지 만들기를 누르면 사라진다고 알려 준다", async () => {
+        await t.click("새 해설지 만들기");
         const warned = await t.see(/저장하지 않은|사라/, { timeout: 3000 }).then(() => true, () => false);
         await t.expect(warned, `unsaved style changes were dropped without a word: the click went to ${await t.url()} and nothing said the changes would be lost`);
         await t.expect((await t.url()) === "/style", `the warning keeps the teacher on /style until they choose (got ${await t.url()})`);

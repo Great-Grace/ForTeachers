@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 
-/* Three client routes and the not-found page (DESIGN.md 6.10, 6.11; ADR-012). The server already answers any HTML
+/* Two client routes and the not-found page (DESIGN.md 6.10, 6.11; ADR-012). The server already answers any HTML
    path without a dot with the app, so routing stays here; no server contract is involved and no router dependency
    is added. */
 
 export const WORKSPACE = "/";
-export const ACCOUNT = "/account";
 export const STYLE = "/style";
 
 /** Trailing slashes are the same page; an empty path is the workspace. */

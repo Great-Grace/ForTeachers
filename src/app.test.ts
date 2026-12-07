@@ -192,13 +192,13 @@ async function editField(selector: string, value: string) {
 }
 const editProblemText = (value: string) => editField(".problem-review textarea", value);
 
-describe("내 데이터로 나가기", () => {
-  it("저장하지 않은 편집이 있으면 내 데이터로 가지 않고 먼저 저장하라고 알린다", async () => {
+describe("내 해설 스타일로 나가기", () => {
+  it("저장하지 않은 편집이 있으면 내 해설 스타일로 가지 않고 먼저 저장하라고 알린다", async () => {
     await resolveToLatest();
     await editProblemText("새로 고친 문제");
-    const account = [...container.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent?.trim() === "내 데이터");
-    account?.focus();
-    await clickText("내 데이터");
+    const style = [...container.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent?.trim() === "내 해설 스타일");
+    style?.focus();
+    await clickText("내 해설 스타일");
     expect(window.location.pathname).toBe("/");
     expect(container.textContent).toContain("다른 작업을 열기 전에 현재 수정 내용을 저장해 주세요.");
     expect(element<HTMLTextAreaElement>(".problem-review textarea").value).toBe("새로 고친 문제");
@@ -207,16 +207,13 @@ describe("내 데이터로 나가기", () => {
     // 닫기 removes the notice; the keyboard goes back to the button that raised it, not to the page body.
     await clickText("닫기");
     expect(container.querySelector(".workspace-body > .notice")).toBeNull();
-    expect(document.activeElement).toBe(account);
+    expect(document.activeElement).toBe(style);
   });
 
-  it("저장한 상태에서는 내 데이터 페이지로 이동하고, 로그인·로그아웃은 어디에도 없다", async () => {
+  it("메뉴에는 내 데이터도, 로그인·로그아웃도 없다", async () => {
     await resolveToLatest();
-    await clickText("내 데이터");
-    expect(window.location.pathname).toBe("/account");
-    expect(container.querySelector(".workspace-header h1")?.textContent).toBe("내 데이터");
-    expect(container.textContent).toContain("내 데이터 내려받기");
-    expect([...container.querySelectorAll("button")].some((item) => /로그아웃|로그인/.test(item.textContent ?? ""))).toBe(false);
+    const labels = [...container.querySelectorAll("button")].map((item) => item.textContent ?? "");
+    expect(labels.some((text) => /내 데이터|로그아웃|로그인/.test(text))).toBe(false);
   });
 });
 

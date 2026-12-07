@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, RefObject } from "react";
-import { Archive, Check, CircleCheck, CircleDot, CircleX, Ellipsis, Info, LoaderCircle, Menu, Pencil, Plus, SlidersHorizontal, Trash2, TriangleAlert, X } from "lucide-react";
+import { Check, CircleCheck, CircleDot, CircleX, Ellipsis, Info, LoaderCircle, Menu, Pencil, Plus, SlidersHorizontal, Trash2, TriangleAlert, X } from "lucide-react";
 import type { Job, WorksheetSummary } from "./client";
 import { ThemeToggle } from "./ThemeToggle";
 import { Menu as MenuButton, MenuAction, MissedBadge } from "./controls";
@@ -37,8 +37,7 @@ export function Notice({ kind = "review", title, tabIndex, children }: {
 export function Brand() {
   return <div className="brand" translate="no"><span className="brand-mark" aria-hidden="true">f.</span><span>ForTeachers</span></div>;
 }
-export function WorkspaceNavigation({ worksheetId, worksheets, locked, open, panelRef, onClose, onStart, onOpen, onAccount, accountActive, onStyle, styleActive = false, worksheetActions }: {
-  readonly accountActive: boolean;
+export function WorkspaceNavigation({ worksheetId, worksheets, locked, open, panelRef, onClose, onStart, onOpen, onStyle, styleActive = false, worksheetActions }: {
   readonly onStyle?: () => void;
   readonly styleActive?: boolean;
   readonly worksheetActions?: ReactNode;
@@ -50,7 +49,6 @@ export function WorkspaceNavigation({ worksheetId, worksheets, locked, open, pan
   readonly locked: boolean;
   readonly onStart: () => void;
   readonly onOpen: (id: string) => void;
-  readonly onAccount: () => void;
 }) {
   return <aside ref={panelRef} className={`workspace-nav ${open ? "open" : ""}`} aria-label="작업공간 메뉴">
     <div className="nav-head"><Brand /><IconButton className="nav-close" label="메뉴 닫기" onClick={onClose}><X {...icon} /></IconButton></div>
@@ -62,8 +60,7 @@ export function WorkspaceNavigation({ worksheetId, worksheets, locked, open, pan
     </nav>
     {worksheetActions ? <section className="nav-worksheet" aria-label="이 해설지">{worksheetActions}</section> : null}
     <footer className="nav-footer"><ThemeToggle />
-      {onStyle ? <Button variant="quiet" onClick={onStyle} aria-current={styleActive ? "page" : undefined}><SlidersHorizontal {...icon} />내 해설 스타일</Button> : null}
-      <Button variant="quiet" onClick={onAccount} aria-current={accountActive ? "page" : undefined}><Archive {...icon} />내 데이터</Button></footer>
+      {onStyle ? <Button variant="quiet" onClick={onStyle} aria-current={styleActive ? "page" : undefined}><SlidersHorizontal {...icon} />내 해설 스타일</Button> : null}</footer>
   </aside>;
 }
 /** The worksheet title as a heading that turns into a field: Enter or leaving the field commits, Escape restores. */
@@ -108,7 +105,7 @@ type HeaderBase = {
   readonly onMenu: () => void;
   readonly children?: ReactNode;
 };
-/** A worksheet header carries save, rename and delete; a plain page (내 데이터) only names itself. */
+/** A worksheet header carries save, rename and delete; a plain page (내 해설 스타일) only names itself. */
 type HeaderProps = HeaderBase & (
   | {
     readonly worksheetOpen: true;
@@ -230,16 +227,4 @@ export function JobProgress({ job, connected, reconnecting = false, onReopen, on
       {onShowMissed ? <Button variant="quiet" onClick={() => onShowMissed(item.problemId)}>열기</Button> : null}
     </li>)}</ul> : null}
   </section>;
-}
-
-export function Showcase() {
-  return <main className="showcase"><Brand /><h1>컴포넌트 상태</h1>
-    <section className="cluster"><Button variant="primary">해설 제작</Button><Button>저장</Button>
-      <Button variant="quiet">다시 열기</Button><Button variant="danger">삭제</Button><Button disabled>저장 중</Button></section>
-    <label className="field">문항 메모<textarea defaultValue="인수분해하는 이유를 설명해 주세요." /></label>
-    <Notice>원문 조건을 확인해 주세요.</Notice><Notice kind="error">저장하지 못했습니다. 수정 내용은 유지됩니다.</Notice>
-    <Notice kind="success">원문 확인 완료</Notice>
-    <button type="button" className="problem-item selected" aria-current="true"><span>01</span><strong>문항 확인 완료</strong></button>
-    <button type="button" className="problem-item"><span>02</span><strong>확인 필요</strong></button>
-  </main>;
 }
