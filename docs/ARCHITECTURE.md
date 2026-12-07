@@ -8,7 +8,7 @@
 | 구성 요소 | 위치 | 하는 일 |
 |---|---|---|
 | 실행 스크립트 | `ft` | `docker compose`로 서버를 켜고, 대시보드를 열고, 작업자를 실행한다 |
-| 컨테이너 | `Dockerfile`, `compose.yaml` | 대시보드 번들(`dist`), 서버, 문서 도구(pandoc 3.9.0.2, Typst, LibreOffice + H2Orestart, PaddleOCR 레이아웃 모델, 글꼴). `127.0.0.1:8030`에만 포트를 연다. 데이터는 `./data`를 `/data`로 마운트한다 |
+| 컨테이너 | `Dockerfile`, `compose.yaml` | 대시보드 번들(`dist`), 서버, 문서 도구(pandoc 3.9.0.2, Typst, LibreOffice + H2Orestart, 글꼴). `127.0.0.1:8030`에만 포트를 연다. 데이터는 `./data`를 `/data`로 마운트한다 |
 | 대시보드 | `src/` | React 18 + Vite. 문항 확인, 양식·대상, 해설 편집·승인, 내보내기. 에이전트 연결 상태 표시(`src/AgentStatus.tsx`) |
 | 서버 | `server/` | Python 3.12, 표준 라이브러리 `http.server` + SQLite. 경로표 `routes.py`, 작업 `jobs.py`, 생성 연결 `harness.py`, 내보내기(`pdf_export.py`, `docx_export.py`, `hwpx_export.py`) |
 | 생성 엔진 | `engine/` | 단계 실행(`pipeline.py`, `stage_execution.py`), CAS 검산(`open_checks.py`, `open_verification.py`), 단계별 모델 배치(`routing.py`). 서버가 그대로 가져다 쓴다 |
@@ -51,7 +51,11 @@
    구독 한도에 닿으면(`agent_quota`) 작업 전체가 그 이유로 끝난다(`jobs.FATAL`, `reasons.agent_stop`).
 
 쪽 읽기(`POST /api/worksheets/{id}/transcribe`)와 블록 AI 수정(`.../revise-block`)도 같은 대기열을 거친다.
-그림 영역 찾기(`.../figures`)는 컨테이너 안의 레이아웃 모델이 하고 에이전트를 쓰지 않는다.
+쪽 읽기는 쪽마다 먼저 `locate` 단계(`engine/page_figures.py`)로 그림·표의 상자, 속한 문항 번호, 배치(옆/아래)를
+받고, 그 상자에 빨간 테두리와 `그림n`·`표n`을 그린 쪽으로 `transcribe`를 요청한다. 상자는 쪽 이미지별로
+재사용된다(`generation_cache.regions_key`). 텍스트 PDF의 그림 찾기(`.../figures`)도 같은 `locate`를 쓰고, 그림은
+읽은 문항 번호가 한 번뿐인 문항에, 아니면 번호 영역이 감싸는 문항에 붙는다(`jobs._attach_figures`). 2026-12-07
+전에는 컨테이너 안의 레이아웃 모델(PP-DocLayoutV2)이 이 일을 했다([비교](reports/FIGURE_BOXES_EVAL.md)).
 
 `agent` 모드의 실행은 엔진의 `dev` 모드다(`AgentProvider.is_dev`): 단계와 검사는 같고 가격 장부만 쓰지 않는다.
 
@@ -73,7 +77,7 @@
 | 필드 | 내용 |
 |---|---|
 | `id` | 요청 id |
-| `stage` | `extract`, `crosscheck`, `explore`, `narrate`, `illustrate`, `transcribe`, `classify`, `revise` |
+| `stage` | `extract`, `crosscheck`, `explore`, `narrate`, `illustrate`, `locate`, `transcribe`, `classify`, `revise` |
 | `request_key` | 엔진의 요청 키(기록용) |
 | `instructions` | 이 단계의 지시문 |
 | `input` | 입력 JSON 텍스트. 반려 뒤의 재요청이면 안에 `repair_feedback`이 있다 |
@@ -150,7 +154,6 @@ git에서 제외된다.
 | `budget.sqlite3` | API 키 모드의 월 지출 장부 |
 | `inputs/` | 엔진이 내용 해시로 저장한 문항 글 |
 | `harness/` | 엔진 출력. `rejected/`에 반려된 단계 출력 |
-| `models/` | 처음 쓸 때 내려받는 레이아웃 모델 가중치(약 212MB) |
 | `tmp/` | 생성 중의 임시 그림 파일 |
 
 `.forteachers/usage.jsonl`은 작업자의 사용량 기록이다. `.forteachers/requests/`(저장소 루트, git 제외)는 `./ft next`가 내려놓은 요청 파일이고 `./ft answer`가 지운다.

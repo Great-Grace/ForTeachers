@@ -37,6 +37,9 @@ CLAUDE_ROUTES = {
     # (page_transcription.check_transcription) still send a broken reading back, one effort higher. Reading a
     # 20-page paper costs about $0.4 this way (about $0.02 a page) against $0.05-0.15 with Haiku first.
     "transcribe": (("claude-sonnet-5-5", "medium"), ("claude-sonnet-5-5", "high"), 16000, 12000),
+    # Where a page's figures and tables are (replaced the layout model, 2026-12-07): Sonnet 5.5 found all 20 figures
+    # of our own 5-page worksheet with their problem numbers, at about $0.01 a page (docs/reports/FIGURE_BOXES_EVAL.md).
+    "locate": (("claude-sonnet-5-5", "medium"), ("claude-sonnet-5-5", "high"), 8000, 4000),
     # An explanation drawing (F8) places exact coordinates; its repair thinks (Sonnet 5.5 thinks from xhigh).
     "illustrate": (("claude-sonnet-5-5", "medium"), ("claude-sonnet-5-5", "xhigh"), 16000, 12000),
 }
@@ -109,6 +112,7 @@ class ModelRouter:
                 "revise": ("gpt-6.1-sol" if repair else "gpt-6-luna", "low", 4000, 1500),
                 "classify": ("gpt-6.1-sol" if repair else "gpt-6-luna", "low", 20000, 2000),
                 "transcribe": ("gpt-6.1-sol", "low", 8000, 6000),
+                "locate": ("gpt-6.1-sol", "low", 4000, 2000),
                 "illustrate": ("gpt-6.1-sol", "high" if repair else "medium", 10000, 4000),
             }
         else:
@@ -120,6 +124,7 @@ class ModelRouter:
                 "revise": ("gpt-6.1-sol" if repair else "gpt-6-luna", "low", 4000, 1500),
                 "classify": ("gpt-6.1-sol" if repair else "gpt-6-luna", "low", 20000, 2000),
                 "transcribe": ("gpt-6.1-sol", "low", 8000, 6000),
+                "locate": ("gpt-6.1-sol", "low", 4000, 2000),
                 "illustrate": ("gpt-6.1-sol", "high" if repair else "medium", 10000, 4000),
             }
         if stage not in routes:

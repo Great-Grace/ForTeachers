@@ -224,11 +224,11 @@ class OfflineGenerator:
 from server import figures
 from server.figures import FigureBox
 
-# The layout model would download 212 MB on first use; E2E uses one fixed figure box per page instead.
-def _detect_figures(pages, cache_dir=None, timeout=300, progress=None):
+# The reading model locates a page's figures (one call a page); E2E uses one fixed figure box per page instead.
+def _detect_figures(pages, locate=None, progress=None, on_page=None, workers=1):
     boxes = []
     for _ in pages:
-        time.sleep(0.2)  # the job card moves page by page, as with the real model
+        time.sleep(0.2)  # the job card moves page by page, as with the reader
         boxes.append([FigureBox(label="image", score=0.9, crop=(0.55, 0.1, 0.95, 0.4))])
         if progress is not None:
             progress(len(boxes))

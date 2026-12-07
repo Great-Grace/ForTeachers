@@ -182,7 +182,7 @@ def _refuse_unreleasable(result, is_proof: bool) -> None:
 
 # The stages one problem's explanation may call (the page read and a block revision have their own).
 PROBLEM_STAGES = ("extract", "explore", "crosscheck", "narrate", "classify", "illustrate")
-PAGE_STAGES = ("transcribe",)
+PAGE_STAGES = ("transcribe", "locate")
 REVISE_STAGES = ("revise",)
 
 
@@ -369,6 +369,23 @@ class LiveHarness:
                 raise failure_error(stop)
             raise APIError(502, "transcription_failed", "문항을 읽지 못했어요. 직접 입력해 주세요.")
         return res.get("problems", [])
+
+    def locate(self, user: User, image_png: bytes, key: str) -> list[dict]:
+        """Where the page's figures and data tables are: [{kind, crop, problem, placement}], crops as page fractions
+        (engine page_figures). A page the reader could not answer for has none; an absent agent or a spent quota
+        ends the job like any page read."""
+        policy = self._policy_or_initial(user)
+        res = self.pipeline.locate_regions(
+            GenerationRequest(teacher_id=user.id, domain_id=DOMAIN_ID, teacher_policy=policy, mode=self.mode,
+                              idempotency_key=key, direction={}),
+            image_png)
+        if res.get("failure_code") == "budget_blocked":
+            raise failure_error("budget_blocked")
+        if res.get("state") != "draft_ready":
+            if self.mode == "dev" and (stop := agent_stop(res.get("error_code"))):
+                raise failure_error(stop)
+            return []
+        return res.get("regions", [])
 
     def close(self) -> None:
         self.store.close()

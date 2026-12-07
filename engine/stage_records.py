@@ -39,7 +39,7 @@ FAILURE_CODES: Final[frozenset[FailureCode]] = frozenset({
     # A stage deadline ran out (the revise stage's 80 s); the caller asks the teacher to try again.
     "timeout",
 })
-STAGES: Final = frozenset({"extract", "compile", "explore", "crosscheck", "verify", "narrate", "revise", "transcribe", "classify", "illustrate", "pipeline"})
+STAGES: Final = frozenset({"extract", "compile", "explore", "crosscheck", "verify", "narrate", "revise", "transcribe", "locate", "classify", "illustrate", "pipeline"})
 USAGE_FIELDS: Final = frozenset({
     "input_tokens", "output_tokens", "total_tokens", "cached_tokens",
     "cache_write_tokens", "reasoning_tokens",

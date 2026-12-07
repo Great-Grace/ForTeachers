@@ -352,7 +352,6 @@ def attach_source(http: Handler, user: User, identifier: str) -> None:
         app.upload_slots.release()
     result = app.worksheets.attach(user, (expected, upload))
     app.jobs.prepare(user, identifier)  # a text upload's problems are already read
-    app.jobs.prefetch_figures(user, identifier)  # the pages' figures are found while the teacher looks
     _send_model(http, result)
 
 

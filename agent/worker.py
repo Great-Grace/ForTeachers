@@ -547,7 +547,7 @@ def status(_args: argparse.Namespace) -> int:
 # key is the page's.
 KEY_TAIL = re.compile(r":(?P<stage>[a-z]+)(?::open)?:(?:initial|repair\d*)$")
 PROBLEM_STAGES = ("extract", "crosscheck", "explore", "narrate", "illustrate", "classify")
-STAGE_ORDER = ("transcribe", *PROBLEM_STAGES, "revise")
+STAGE_ORDER = ("locate", "transcribe", *PROBLEM_STAGES, "revise")
 
 
 # API list prices in USD per million tokens, the same as the engine's ledger.PRICES (anthropic-standard-2026-10-21;

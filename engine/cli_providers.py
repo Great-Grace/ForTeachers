@@ -24,7 +24,7 @@ from typing import ClassVar
 
 from contracts import CallSpec, ProviderResult, decode_wire
 
-STAGES = ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "classify", "illustrate")
+STAGES = ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "locate", "classify", "illustrate")
 
 
 class CLIProviderError(RuntimeError):

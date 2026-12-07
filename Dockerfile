@@ -22,11 +22,11 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 
 # LibreOffice + Java: 한글·Word uploads (H2Orestart is a Java extension; the math module reads Hancom equations).
 # It comes from the LibreOffice PPA because Ubuntu 24.04's own 24.2 cannot open the HWPX files the export writes.
-# libheif: HEIC photos. fonts-*: Korean fonts for conversion and PDF. libgl1 libglib2.0-0 libgomp1: paddle, OpenCV.
+# libheif: HEIC photos. fonts-*: Korean fonts for conversion and PDF.
 RUN apt-get update -q \
  && apt-get install -y -q --no-install-recommends ca-certificates curl software-properties-common gpg-agent \
       python3 libheif-examples libheif-plugin-libde265 default-jre-headless \
-      fonts-noto-cjk fonts-nanum fontconfig libgl1 libglib2.0-0 libgomp1 \
+      fonts-noto-cjk fonts-nanum fontconfig \
  && add-apt-repository -y ppa:libreoffice/ppa \
  && apt-get update -q \
  && apt-get install -y -q --no-install-recommends libreoffice-writer-nogui libreoffice-math-nogui libreoffice-java-common \

@@ -55,7 +55,7 @@ class DeepSeekProvider(OpenAIResponsesProvider):
         return payload
 
     def _validate_route(self, spec: CallSpec):
-        if spec.stage not in ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "classify", "illustrate") or spec.route.stage != spec.stage:
+        if spec.stage not in ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "locate", "classify", "illustrate") or spec.route.stage != spec.stage:
             raise ProviderError("unsupported", "Unsupported provider stage")
         if not isinstance(spec.response_schema, dict) or spec.response_schema.get("type") != "object":
             raise ProviderError("unsupported", "Structured output requires an object schema")

@@ -187,7 +187,7 @@ class OpenAIResponsesProvider:
 
     def _validate_route(self, spec: CallSpec):
         route = spec.route
-        if spec.stage not in ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "classify", "illustrate") or route.stage != spec.stage:
+        if spec.stage not in ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "locate", "classify", "illustrate") or route.stage != spec.stage:
             raise ProviderError("unsupported", "Unsupported provider stage")
         if route.provider != "openai" or route.model not in PRICES or route.price_version != PRICE_VERSION:
             raise ProviderError("unsupported", "Unsupported provider route")
