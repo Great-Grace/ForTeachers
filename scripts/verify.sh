@@ -25,5 +25,6 @@ step "7/7 experiments unittest"
 (cd engine && "../$PY" -m unittest discover -p "test_*.py")
 (cd experiments/live_eval && "../../$PY" -m unittest discover -p "test_[cgr]*.py")
 "$PY" -m unittest discover -s experiments/golden -t experiments/golden -p "test_*.py"
+"$PY" -m unittest discover -s experiments/figure_boxes -t experiments/figure_boxes -p "test_*.py"
 
 printf '\nALL CHECKS PASSED\n'
