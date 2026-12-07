@@ -1,11 +1,14 @@
 # Stage contracts
 
-This checkpoint defines additive runtime envelopes, not completed OCR, a new
-solver, job recovery, or an export implementation. The canonical Python models
-are `server.models`; the browser boundary is `src/client.ts`. The experiment engine
+These are the envelopes every stage's output travels in. The canonical Python
+models are `server.models`; the browser boundary is `src/client.ts`. The engine
 reads the same envelope with `contracts.stage_artifact_from_json` and explicitly
-adapts known sources with `stage_source_from_ref`. Existing extract/explore/narrate
-provider wire schemas remain unchanged.
+adapts known sources with `stage_source_from_ref`. The model stages' own wire
+schemas (transcribe, locate, extract, explore, crosscheck, narrate, illustrate,
+classify, revise) are pinned separately in `engine/prompt_pins.json`.
+In the product, `restore` is page reading (`transcribe`) plus figure locating
+(`locate`), `solve` is `extract`/`explore`, and `verify` is the CAS checks plus
+`crosscheck` (see [ARCHITECTURE](ARCHITECTURE.md)).
 
 ## Seven responsibilities
 
@@ -22,9 +25,10 @@ provider wire schemas remain unchanged.
 Teacher-material analysis has two distinct outputs and two application points:
 the solving policy constrains `solve` methods, and the expression policy guides
 `narrate` wording, emphasis and granularity. `policyVersion` identifies the
-snapshot used by an artifact. This envelope does not yet implement freezing jobs
-or learning policies; those are separate checkpoints. A new revision does not
-retroactively change an older artifact's policy, fingerprint or checks.
+snapshot used by an artifact. Policies are versioned per teacher (`server/style.py`,
+ADR-012 and ADR-016): a teacher's saved or approved style rules make a new version
+that later generations use. A new revision does not retroactively change an older
+artifact's policy, fingerprint or checks.
 
 ## Source, blocks and relationships
 
@@ -56,8 +60,7 @@ passage/choice relationships, and asset ID/hash/media type. Numbering, confirmat
 layout, old checks, revisions and artifact IDs are excluded. Image selection
 changes must change the selected bytes' `contentHash`. Source/layout changes
 without semantic content changes do not change this fingerprint. Callers obtain
-a new fingerprint for edited semantic input; this checkpoint does not modify
-existing edit invalidation or generation jobs. A stored old artifact can retain
+a new fingerprint for edited semantic input. A stored old artifact can retain
 its old fingerprint as history; format validation is not proof of freshness.
 
 ## Artifacts and legacy
@@ -99,26 +102,23 @@ standalone JSON Schema. Consumers must use the runtime parser as well as the
 structural schema. Arbitrary block text remains data; it cannot set artifact
 identity or check authority.
 
-Exact checks:
+These tests run in `bash scripts/verify.sh`, the one check for every change.
+To run only the contract tests while working:
 
 ```sh
-uv run --project server python -m unittest server.tests.test_stage_contracts
-pnpm test -- client.test.ts
-PYTHONPATH=engine uv run --project server python -m unittest test_stage_contracts test_ingestion test_providers test_pipeline_budget test_verification
-pnpm lint
-uv run --project server ruff check server
-uv run --project server basedpyright
+server/.venv/bin/python -m unittest server.tests.test_stage_contracts
+(cd engine && ../server/.venv/bin/python -m unittest test_stage_contracts test_ingestion test_providers test_pipeline_budget test_verification)
 ```
 
 ## Capability limits
 
 | Capability | Current scope |
 | --- | --- |
-| Automatic OCR | No configured production OCR provider; scanned pages/images require teacher transcription and review |
-| Source formats | Existing UTF-8 text, selectable PDF and PNG/JPEG preview ingestion; no promise of complete scan/diagram/table recognition |
+| Page reading | Scanned pages and images are read by the model stage `transcribe`; figure and table boxes come from `locate` (2026-12-07, replacing the PaddleOCR layout model). There is no separate OCR engine. Reading is a draft: the teacher confirms each problem against the page |
+| Source formats | PDF (text layer or scan), PNG/JPEG/HEIC, HWPX (read from its XML), HWP/DOC/DOCX (converted to PDF), UTF-8 text and Markdown; no promise of complete scan/diagram/table recognition |
 | Subjects | Contract accepts subject-neutral blocks; automatic solving/verification for Korean language, science, social studies and other subjects is unsupported |
 | Math verification | Catalog types use `math-v1` (`verified`). Every other curriculum problem uses open mode (ADR-005): CAS checks for `identity`/`transform` steps plus an independent `crosscheck` answer (`cross_checked`); proofs and uncomparable answers are `needs_review`, never passes. A false step or answer disagreement after one repair produces no explanation |
 | Narration | Structural checks do not assess natural-language semantic equivalence, explanatory quality or real teacher fit; these remain `unassessed` |
-| Teacher policy | Solving and expression responsibilities are separate; full persona inference, policy-learning UI/API and automatic production-policy updates are not implemented here |
-| Output | Existing Markdown and browser-print PDF surface; server PDF, HWP, HWPX, DOCX and Google Docs are unsupported |
-| Quality evidence | Authored examples and explicit HTTP substitutes do not establish live-model, real-scan, real-teacher or all-subject production quality |
+| Teacher policy | Solving and expression responsibilities are separate. Style rules are proposed from the teacher's own edits and apply only after the teacher approves them; no persona is inferred and nothing changes without approval |
+| Output | Server-built PDF (Typst), DOCX and HWPX for teacher and student editions, plus Markdown; HWP and Google Docs are unsupported |
+| Quality evidence | These contract tests use authored examples and HTTP substitutes; live-model and real-scan quality is measured separately (`docs/reports/`) and does not cover real-teacher or all-subject use |
