@@ -75,6 +75,17 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(to_latex("sqrt((3-0)^2)"), r"\sqrt{\left(3 - 0\right)^{2}}")
 
 
+class CoordinateListTests(unittest.TestCase):
+    def test_a_coordinate_list_is_never_multiplied(self):
+        # sympy crashed with AttributeError on these instead of a syntax error (2026 수능 기하 30, 2026-12-08)
+        for text in ("AB=2(1,2)", "(1,2)(3,4)", "A(1, 2, 3)", "(1,2)/2"):
+            with self.subTest(text=text), self.assertRaises(MathSyntaxError):
+                parse_statement(text)
+
+    def test_a_point_given_its_coordinates_still_reads(self):
+        self.assertEqual(str(parse_statement("P=(1,2)").clauses[0].operands[1]), "(1, 2)")
+
+
 class PrimedNameTests(unittest.TestCase):
     def test_a_primed_point_is_a_name_and_a_primed_function_is_a_derivative(self):
         self.assertEqual(to_latex("PF'=10-PF"), "PF' = 10 - P F")

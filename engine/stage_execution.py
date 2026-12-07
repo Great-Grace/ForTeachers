@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import asdict, replace
@@ -18,6 +19,7 @@ from contracts import (
     GenerationResult,
     ProviderResult,
     canonical_json,
+    rejected,
     scene_to_wire,
     stable_hash,
 )
@@ -86,6 +88,24 @@ READING_PRINCIPLES = (
 # equal by server/tests/test_agent_flow.py), so a repair call reuses the first call's cache.
 REPAIR_TASK = (" Your previous output was rejected; repair_feedback lists the verifier's reasons. Fix every listed "
                "problem and return the complete output again.")
+
+
+_log = logging.getLogger(__name__)
+
+
+def _checked(stage: str, check, output):
+    """The stage's check on one answer. A crash inside the checks is our bug, not the model's: it is logged with its
+    traceback and becomes a rejected answer, so the stage is asked again or fails with its own failure code, instead
+    of the exception throwing away the whole problem and the verified work before it (2027·2026 수능 run, 2026-12-08:
+    a NameError in the figure check and an AttributeError in the length check each lost a problem as `unknown`)."""
+    try:
+        return check(output)
+    except (ContractError, PipelineStop):
+        raise
+    except Exception as crash:
+        _log.exception("stage.check_crashed stage=%s", stage)
+        raise rejected(f"The {stage} checks could not read this answer",
+                       [f"{type(crash).__name__}: {crash}"[:300]]) from crash
 
 
 class StageRuntime(TypedDict):
@@ -374,7 +394,7 @@ class StageExecution:
             output = None
             try:
                 output = self._invoke(request, run_id, stage, context, schema, runtime, repair=attempt + repair_from, image=image)
-                checked = check(output)
+                checked = _checked(stage, check, output)
             except ContractError as e:
                 failure = getattr(e, "failure_code", None) or (
                     "source_invalid" if stage in ("extract", "transcribe")

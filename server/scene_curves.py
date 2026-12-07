@@ -26,6 +26,11 @@ def _function(text: str):
     symbol = sp.Symbol("x")
     if expr.free_symbols - {symbol}:
         raise DiagramError("A curve is a function of x alone")
+    # A function the problem names but never writes out (f(x) in "x(x^2-2)f(x)") has no values to draw: lambdify
+    # would only fail when the curve is first evaluated, as a NameError no check turns into a rejection.
+    unknown = sorted({str(call.func) for call in expr.atoms(sp.core.function.AppliedUndef)})
+    if unknown:
+        raise DiagramError(f"A curve uses {', '.join(unknown)}, which has no formula to draw: {text}")
     return sp.lambdify(symbol, expr, modules=["math"])
 
 

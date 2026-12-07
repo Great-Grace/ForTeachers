@@ -406,6 +406,12 @@ class _Parser:
         return self._fraction(factors, divisors)
 
     def _fraction(self, factors, divisors):
+        # Evaluated, a coordinate list is a value of its own, never a factor: sympy would multiply 2(1,2) or A(1,2,3)
+        # into nonsense or crash (AttributeError on Tuple) instead of reporting a syntax error. Display keeps the
+        # written product, so N(50, 100) still prints as a distribution.
+        if self.evaluate and len(factors) + len(divisors) > 1 \
+                and any(isinstance(f, self.sp.Tuple) for f in (*factors, *divisors)):
+            raise MathSyntaxError("A coordinate list such as (1, 2) cannot be multiplied; write a point as A=(1, 2)")
         result = factors[0] if len(factors) == 1 else self.sp.Mul(*factors, evaluate=self.evaluate)
         if not divisors:
             return result
