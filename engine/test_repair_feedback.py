@@ -105,6 +105,28 @@ class RepairFeedbackTests(unittest.TestCase):
         rejected = [e for e in self.pipeline.store.events if e["event"] == "rejected_output"]
         self.assertNotIn("raw_text", rejected[0])
 
+    def test_a_crash_inside_the_checks_is_a_rejection_not_a_lost_problem(self):
+        # Given: a check whose own code crashes on the first answer (a NameError in the figure check, 2026-12-08)
+        calls = []
+
+        def crashing(output):
+            calls.append(output)
+            if len(calls) == 1:
+                raise NameError("name 'f' is not defined")
+            return output
+        # When/Then: the stage is asked again with the crash as the reason, and the second answer passes
+        with self.assertLogs("stage_execution", "ERROR"):
+            self.assertEqual(self.call(crashing), OUTPUT)
+        repair = json.loads(self.provider.specs[1].payload["input"][1]["content"][0]["text"])
+        self.assertEqual(repair["repair_feedback"]["details"], ["NameError: name 'f' is not defined"])
+
+    def test_a_check_that_always_crashes_stops_the_stage_with_its_failure_code(self):
+        def crashing(output):
+            raise AttributeError("'Tuple' object has no attribute 'as_base_exp'")
+        with self.assertLogs("stage_execution", "ERROR"), self.assertRaises(PipelineStop) as stopped:
+            self.call(crashing)
+        self.assertEqual(stopped.exception.code, "narration_invalid")
+
     def test_second_rejection_stops(self):
         def always(output):
             raise ContractError("still wrong")

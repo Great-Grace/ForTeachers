@@ -69,6 +69,17 @@ class FunctionFigureTests(unittest.TestCase):
         self.assertEqual(function_figure([{"value": "y=x^2"}], "꼭짓점", "(1, 5)").points, [])
 
 
+class SceneFunctionTests(unittest.TestCase):
+    def test_a_function_named_but_never_written_out_is_a_drawing_error(self):
+        # The 2026 수능 공통 13 region "x(x^2-2)f(x)" reached the sampler as a NameError and lost the problem
+        from server.scene_curves import _function
+
+        with self.assertRaises(DiagramError) as refused:
+            _function("x*(x^2-2)*f(x)")
+        self.assertIn("f", str(refused.exception))
+        self.assertEqual(_function("x*(x^2-2)")(2.0), 4.0)
+
+
 class FigureBlockTests(unittest.TestCase):
     def test_only_figure_blocks_carry_a_diagram(self):
         from server.models import DocBlock

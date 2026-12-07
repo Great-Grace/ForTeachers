@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import tempfile
 import threading
+import time
 from dataclasses import dataclass
 from http.client import HTTPConnection
 from pathlib import Path
@@ -107,12 +108,16 @@ class JobStream:
     browser reconnects after `retry`, so tests read the job through the same kind of client.
     """
 
-    MAX_RECONNECTS = 10
+    # A job may take this long before its stream reaches a terminal state. The test server closes the stream every
+    # Config.event_timeout (2 s), so counting reconnects (10, about 22 s) failed jobs that only ran slowly: three
+    # rejected-narration jobs take about 15 s alone and went past 22 s under load (2026-12-08).
+    DEADLINE_SECONDS = 120
 
     def __init__(self, browser: Browser, identifier: str):
         self.browser = browser
         self.identifier = identifier
         self.reconnects = 0
+        self.started = time.monotonic()
         self.connection: HTTPConnection | None = None
         self.response = None
         self._connect()
@@ -148,8 +153,9 @@ class JobStream:
             return json.loads(line[6:])
 
     def _reconnect(self) -> None:
-        assert self.reconnects < self.MAX_RECONNECTS, (
-            f"Job {self.identifier} ended its stream {self.reconnects + 1} times before a terminal state."
+        waited = time.monotonic() - self.started
+        assert waited < self.DEADLINE_SECONDS, (
+            f"Job {self.identifier} had no terminal state after {waited:.0f} s ({self.reconnects + 1} streams)."
         )
         self.reconnects += 1
         self.close()
