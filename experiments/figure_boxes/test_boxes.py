@@ -77,13 +77,15 @@ class TruthTests(unittest.TestCase):
 
 
 class AnswerTests(unittest.TestCase):
-    def test_pixel_and_thousandth_answers_become_page_boxes(self):
-        output = {"figures": [{"box": [110, 156, 330, 470], "problem": "3", "placement": "right"},
-                              {"box": [5, 5, 5, 9], "problem": "", "placement": "below"}]}
-        self.assertEqual(from_answer(output, 1100, 1560, "px"),
-                         [{"box": [0.1, 0.1, 0.3, 470 / 1560], "problem": "3", "placement": "right"}])
-        self.assertEqual(from_answer({"figures": [{"box": [100, 200, 300, 400], "problem": "1", "placement": "below"}]},
-                                     1100, 1560, "norm")[0]["box"], [0.1, 0.2, 0.3, 0.4])
+    def test_a_locate_answer_becomes_figure_predictions_without_its_tables(self):
+        output = {"regions": [
+            {"kind": "figure", "box": [110, 156, 330, 468], "problem": "3", "placement": "right"},
+            {"kind": "table", "box": [500, 500, 700, 600], "problem": "4", "placement": "below"}]}
+        predicted = from_answer(output, 1100, 1560)
+        self.assertEqual(len(predicted), 1)
+        self.assertEqual((predicted[0]["problem"], predicted[0]["placement"]), ("3", "right"))
+        for got, want in zip(predicted[0]["box"], (0.1, 0.1, 0.3, 0.3), strict=True):
+            self.assertAlmostEqual(got, want)
 
 
 if __name__ == "__main__":

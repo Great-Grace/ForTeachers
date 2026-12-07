@@ -38,7 +38,7 @@ MODELS = ("claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5")
 # Our routes say none/low/medium/high/xhigh/max; the Messages API effort ladder has no "none" (thinking stays
 # adaptive), so the lowest setting stands in for it.
 EFFORTS = {"none": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max"}
-STAGES = ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "classify", "illustrate")
+STAGES = ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "locate", "classify", "illustrate")
 
 
 class AnthropicMessagesProvider(OpenAIResponsesProvider):

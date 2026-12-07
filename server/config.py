@@ -20,8 +20,6 @@ class Config:
     # Pages of one reading job read at once. Each page is one model call of about 13 s, so 4 at a time made a
     # 20-page paper wait five rounds (95 s, QA 2026-11-24); the calls are independent and the cost is the same.
     read_workers: int = 10
-    # An upload starts finding its pages' figures at once, so the reading the teacher starts next finds them done
-    prefetch_figures: bool = True
     prepare: bool = True  # drafts start as soon as problems are read (ADR-010)
     # Text PDFs make their problems from the text layer, as before 2026-11-22, instead of from page images: the
     # way back if image reading must be turned off (server.upload_worker._process).
@@ -72,7 +70,6 @@ class Config:
             port=int(os.environ.get("FORTEACHERS_PORT", "8000")),
             problem_workers=max(1, int(os.environ.get("FORTEACHERS_PROBLEM_WORKERS", "4"))),
             read_workers=max(1, int(os.environ.get("FORTEACHERS_READ_WORKERS", "10"))),
-            prefetch_figures=os.environ.get("FORTEACHERS_PREFETCH_FIGURES", "1") != "0",
             disk_min_mb=max(1, int(os.environ.get("FORTEACHERS_DISK_MIN_MB", "1024"))),
             # Drafts made before the teacher asks would spend their subscription unasked: off unless turned on.
             prepare=os.environ.get("FORTEACHERS_PREPARE", "0") == "1",

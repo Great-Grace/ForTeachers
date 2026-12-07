@@ -586,39 +586,84 @@ class FigureChoiceTextTests(unittest.TestCase):
         self.assertEqual(pipeline_text(problem), "$2x+3=11$을 풀어라.")
 
 
-class StreamedFiguresTests(unittest.TestCase):
-    def test_a_page_is_read_as_soon_as_its_figures_are_found(self):
-        # The layout model took 1.2-2 s a page before any page was read (2026-11-24): reading now waits only for its
-        # own page. The detector below hands over the page, then holds until the page is being read.
-        import threading
-        reading_started, seen = threading.Event(), []
+LOCATED_REGION = {"kind": "figure", "crop": [0.1, 0.1, 0.5, 0.5], "problem": "1", "placement": "below"}
 
-        def detector(pages, on_page=None, **kwargs):
-            on_page(0, [])
-            seen.append(reading_started.wait(5))
-            return [[] for _ in pages]
+
+class LocatedFiguresTests(unittest.TestCase):
+    """A page's figures are located by the reader (the locate stage) just before the page is read."""
+
+    def test_the_reader_locates_a_page_figures_and_the_reading_sees_them_outlined(self):
+        located, labels_seen = [], []
+        region = LOCATED_REGION
 
         class Generator(RecordingGenerator):
-            def transcribe(self, user, image_png, key, figure_labels=None):
-                reading_started.set()
-                return [{"number": "1", "text": "$2x+3=11$을 풀어라.", "choices": []}]
+            def locate(self, user, image_png, key):
+                located.append(key)
+                return [region]
 
-        with patch("server.figures.detect_figures", side_effect=detector) as patched:
-            patched.__signature__ = __import__("inspect").signature(detector)
-            running = RunningServer(Generator())
-            self.addCleanup(running.close)
-            browser = running.browser
-            ws = browser.worksheet()
-            ws = browser.request("POST", f"/api/worksheets/{ws['id']}/source", raw=_make_png(200, 200),
-                                 headers={"Content-Type": "image/png", "X-File-Name": "page.png"}).data
-            res = browser.request("POST", f"/api/worksheets/{ws['id']}/transcribe", {"revision": ws["revision"]})
-            resp = browser.events(res.data["jobId"])
-            try:
-                events = terminal(resp)
-            finally:
-                resp.close()
+            def transcribe(self, user, image_png, key, figure_labels=None):
+                labels_seen.append(figure_labels)
+                return [{"number": "1", "text": "그림의 삼각형 넓이를 구하시오.", "choices": [], "figures": ["그림1"],
+                         "needs_figure": True, "figure_facts": ["$\\overline{AB}=3$"]}]
+
+        running = RunningServer(Generator())
+        self.addCleanup(running.close)
+        browser = running.browser
+        ws = browser.worksheet()
+        ws = browser.request("POST", f"/api/worksheets/{ws['id']}/source", raw=_make_png(200, 200),
+                             headers={"Content-Type": "image/png", "X-File-Name": "page.png"}).data
+        self.assertEqual(located, [], "nothing is located at upload: it is a model call")
+        res = browser.request("POST", f"/api/worksheets/{ws['id']}/transcribe", {"revision": ws["revision"]})
+        resp = browser.events(res.data["jobId"])
+        try:
+            events = terminal(resp)
+        finally:
+            resp.close()
         self.assertEqual(events[-1]["state"], "completed")
-        self.assertEqual(seen, [True])
+        self.assertEqual((len(located), labels_seen), (1, [["그림1"]]))
+        problem = browser.request("GET", f"/api/worksheets/{ws['id']}").data["problems"][0]
+        self.assertEqual(len(problem["assets"]), 1)
+
+    def test_a_page_image_is_located_once_per_teacher(self):
+        from server.app import LOCAL_USER
+
+        located = []
+        region = LOCATED_REGION
+
+        class Generator(RecordingGenerator):
+            cache_identity = "test-generator"
+
+            def locate(self, user, image_png, key):
+                located.append(key)
+                return [region]
+
+        running = RunningServer(Generator())
+        self.addCleanup(running.close)
+        png = _make_png(200, 200)
+        first = running.app.jobs._detect_page_figures(LOCAL_USER, {1: png}, "job-a")
+        again = running.app.jobs._detect_page_figures(LOCAL_USER, {3: png}, "job-b")
+        self.assertEqual(located, ["job-a"])
+        self.assertEqual([box.crop for box in first[1]], [box.crop for box in again[3]])
+        self.assertEqual((first[1][0].problem, first[1][0].label), ("1", "image"))
+
+    def test_an_absent_agent_ends_the_reading_and_any_other_failure_leaves_the_page_without_figures(self):
+        from server.app import LOCAL_USER
+
+        class Generator(RecordingGenerator):
+            def __init__(self, error):
+                super().__init__()
+                self.error = error
+
+            def locate(self, user, image_png, key):
+                raise self.error
+
+        absent = RunningServer(Generator(APIError(503, "agent_missing", "에이전트가 없어요.")))
+        self.addCleanup(absent.close)
+        with self.assertRaises(APIError):
+            absent.app.jobs._detect_page_figures(LOCAL_USER, {1: _make_png(200, 200)}, "job")
+        broken = RunningServer(Generator(RuntimeError("bad answer")))
+        self.addCleanup(broken.close)
+        self.assertEqual(broken.app.jobs._detect_page_figures(LOCAL_USER, {1: _make_png(200, 200)}, "job"), {1: []})
 
 
 class FigureRereadTests(unittest.TestCase):
@@ -683,47 +728,6 @@ class FigureRereadTests(unittest.TestCase):
         self.assertEqual(problem["figureFacts"], second[0]["figure_facts"])
         self.assertFalse(problem["figureFactsConfirmed"])
         self.assertTrue(problem["solution"]["unconfirmedFigureFacts"])
-
-
-class PrefetchedFiguresTests(unittest.TestCase):
-    def test_figures_found_at_upload_are_not_found_again_when_the_page_is_read(self):
-        import threading
-        calls, done = [], threading.Event()
-        box = FigureBox(label="image", score=0.9, crop=(0.1, 0.1, 0.5, 0.5))
-
-        def detector(pages, on_page=None, **kwargs):
-            calls.append(len(pages))
-            for index in range(len(pages)):
-                on_page(index, [box])
-            done.set()
-            return [[box] for _ in pages]
-
-        labels_seen = []
-
-        class Generator(RecordingGenerator):
-            def transcribe(self, user, image_png, key, figure_labels=None):
-                labels_seen.append(figure_labels)
-                return [{"number": "1", "text": "그림의 삼각형 넓이를 구하시오.", "choices": [], "figures": ["그림1"],
-                         "needs_figure": True, "figure_facts": ["$\\overline{AB}=3$"]}]
-
-        with patch("server.figures.detect_figures", side_effect=detector) as patched:
-            patched.__signature__ = __import__("inspect").signature(detector)
-            running = RunningServer(Generator(), prefetch_figures=True)
-            self.addCleanup(running.close)
-            browser = running.browser
-            ws = browser.worksheet()
-            ws = browser.request("POST", f"/api/worksheets/{ws['id']}/source", raw=_make_png(200, 200),
-                                 headers={"Content-Type": "image/png", "X-File-Name": "page.png"}).data
-            self.assertTrue(done.wait(5), "detection starts at upload")
-            res = browser.request("POST", f"/api/worksheets/{ws['id']}/transcribe", {"revision": ws["revision"]})
-            resp = browser.events(res.data["jobId"])
-            try:
-                events = terminal(resp)
-            finally:
-                resp.close()
-        self.assertEqual(events[-1]["state"], "completed")
-        self.assertEqual(calls, [1])  # once, at upload
-        self.assertEqual(labels_seen, [["그림1"]])
 
 
 class PageReadAgainTests(unittest.TestCase):

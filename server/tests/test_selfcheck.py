@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from server.config import Config
 from server.selfcheck import (
@@ -16,7 +16,6 @@ from server.selfcheck import (
     EXPECTED_FONTS,
     check_disk,
     check_fonts,
-    check_layout_model,
     check_pandoc,
     check_typst,
     clear_cache,
@@ -114,58 +113,22 @@ class SelfcheckTests(unittest.TestCase):
             self.assertTrue(full_check["ok"])
             self.assertEqual(full_check["missing"], [])
 
-    def test_check_layout_model(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            config = Config(data_path=Path(temp_dir))
-
-            # When paddleocr is not installed
-            with patch("importlib.util.find_spec", return_value=None):
-                result = check_layout_model(config)
-                self.assertFalse(result["ok"])
-                self.assertFalse(result["cached"])
-                self.assertIn("not found", result["detail"])
-
-            # When paddleocr is installed but weights are not cached
-            with patch("importlib.util.find_spec", return_value=MagicMock()):
-                result = check_layout_model(config)
-                self.assertTrue(result["ok"])
-                self.assertFalse(result["cached"])
-                self.assertIn("not cached", result["detail"])
-
-                # When weights folder exists
-                models_dir = config.data_path / "models"
-                (models_dir / "PP-DocLayoutV2_server").mkdir(parents=True)
-                cached_result = check_layout_model(config)
-                self.assertTrue(cached_result["ok"])
-                self.assertTrue(cached_result["cached"])
-                self.assertIn("cached", cached_result["detail"])
-
-    def test_layout_weights_under_official_models_count_as_cached(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            config = Config(data_path=Path(temp_dir))
-            (config.data_path / "models" / "official_models" / "PP-DocLayoutV2").mkdir(parents=True)
-            with patch("importlib.util.find_spec", return_value=MagicMock()):
-                self.assertTrue(check_layout_model(config)["cached"])
-
     def test_degraded_and_startup_lines(self) -> None:
         failing_checks = {
             "pandoc": {"ok": False, "version": "3.1.3", "detail": "older than required 3.9"},
             "typst": {"ok": True, "detail": "typst package available"},
             "fonts": {"ok": False, "missing": ["Pretendard-Bold.otf"]},
-            "layout_model": {"ok": False, "cached": False, "detail": "paddleocr package not found"},
         }
-        self.assertEqual(degraded(failing_checks), ["pandoc", "fonts", "layout_model"])
+        self.assertEqual(degraded(failing_checks), ["pandoc", "fonts"])
         lines = startup_lines(failing_checks)
-        self.assertEqual(len(lines), 3)
+        self.assertEqual(len(lines), 2)
         self.assertTrue(any("pandoc 3.9" in line for line in lines))
         self.assertTrue(any("필수 글꼴" in line for line in lines))
-        self.assertTrue(any("paddleocr" in line for line in lines))
 
         passing_checks = {
             "pandoc": {"ok": True, "version": "3.9.0.2", "detail": "pandoc 3.9.0.2"},
             "typst": {"ok": True, "detail": "typst package available"},
             "fonts": {"ok": True, "missing": []},
-            "layout_model": {"ok": True, "cached": True, "detail": "paddleocr available (weights cached)"},
         }
         self.assertEqual(degraded(passing_checks), [])
         self.assertEqual(startup_lines(passing_checks), [])
@@ -251,9 +214,9 @@ class SelfcheckTests(unittest.TestCase):
         self.assertTrue(response.data["ok"])
         self.assertIn("generation", response.data)
         self.assertLessEqual(set(response.data["degraded"]),
-                             {"pandoc", "typst", "fonts", "layout_model", "office", "sandbox", "disk"})
+                             {"pandoc", "typst", "fonts", "office", "sandbox", "disk"})
         # Readiness flags and a free-space number, never the version or path behind them
         self.assertEqual(set(response.data["checks"]),
-                         {"pandoc", "typst", "fonts", "paddle_weights", "office", "sandbox", "disk_free_mb", "db_ok"})
+                         {"pandoc", "typst", "fonts", "office", "sandbox", "disk_free_mb", "db_ok"})
         self.assertNotIn("version", json.dumps(response.data))
 

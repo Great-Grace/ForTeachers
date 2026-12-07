@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 import tempfile
-import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -13,11 +12,7 @@ from PIL import Image
 from pydantic import ValidationError
 
 from server.config import Config
-from server.figures import (
-    DETECTION_SEMAPHORE,
-    crop_many,
-    crop_png,
-)
+from server.figures import crop_many, crop_png
 from server.harness import GenerationInput, LiveHarness
 from server.models import (
     APIError,
@@ -435,19 +430,8 @@ class HardeningTests(unittest.TestCase):
                 self.assertEqual(created_pngs, [])
 
     # -------------------------------------------------------------------------
-    # Finding 6 & 8: Semaphore & crop_many helpers
+    # Finding 8: crop_many helper
     # -------------------------------------------------------------------------
-    def test_finding_6_detection_semaphore_bounded_to_1(self):
-        self.assertIsInstance(DETECTION_SEMAPHORE, threading.BoundedSemaphore)
-        # Verify it can be acquired once and a second non-blocking acquire fails
-        acquired1 = DETECTION_SEMAPHORE.acquire(blocking=False)
-        self.assertTrue(acquired1)
-        try:
-            acquired2 = DETECTION_SEMAPHORE.acquire(blocking=False)
-            self.assertFalse(acquired2)
-        finally:
-            DETECTION_SEMAPHORE.release()
-
     def test_finding_8_crop_many_matches_crop_png(self):
         png = _make_png(100, 100)
         crop1 = (0.1, 0.1, 0.4, 0.4)

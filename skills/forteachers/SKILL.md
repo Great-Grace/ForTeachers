@@ -34,7 +34,7 @@ ForTeachers는 선생님 PC에서 도는 해설지 도구예요. 대시보드(`h
 
    | 키 | 내용 |
    |---|---|
-   | `stage` | 단계 이름(`extract`, `explore`, `crosscheck`, `narrate`, `illustrate`, `transcribe`, `classify`, `revise`) |
+   | `stage` | 단계 이름(`extract`, `explore`, `crosscheck`, `narrate`, `illustrate`, `locate`, `transcribe`, `classify`, `revise`). `locate`는 쪽의 그림·표 상자를 `input`의 `image_pixels` 크기 이미지의 픽셀로 답해요 |
    | `instructions` | 이 단계가 할 일. **이 파일이 지시의 전부예요** |
    | `input` | 문항·조건·앞 단계 결과가 담긴 입력 JSON |
    | `schema` | 답이 지켜야 할 JSON 스키마 |

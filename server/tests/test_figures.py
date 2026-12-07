@@ -3,19 +3,13 @@
 from __future__ import annotations
 
 import io
-import os
-import sys
-import tempfile
-import threading
 import unittest
-from pathlib import Path
-from unittest import mock
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from server.figures import (
     FigureBox,
-    boxes_from_worker,
+    boxes_from_regions,
     crop_png,
     detect_figures,
     label_page,
@@ -32,118 +26,46 @@ def _make_solid_png(width: int = 200, height: int = 200, color: tuple[int, int, 
 
 
 class FigureDetectionTests(unittest.TestCase):
-    def test_boxes_from_worker_normalization_and_clamping(self):
-        # Given: worker payload with out-of-bound and standard pixel coordinates
-        payload = {
-            "pages": [
-                [
-                    {
-                        "label": "image",
-                        "score": 0.95,
-                        "box": [-50, -30, 1050, 1020],
-                        "width": 1000,
-                        "height": 1000,
-                    },
-                    {
-                        "label": "chart",
-                        "score": 0.88,
-                        "box": [100, 200, 400, 500],
-                        "width": 1000,
-                        "height": 1000,
-                    },
-                ]
-            ]
-        }
-
+    def test_regions_become_boxes_in_reading_order_with_kind_placement_and_problem(self):
+        # Given: the reader's regions on a two-column page, out of reading order
+        regions = [
+            {"kind": "figure", "crop": [0.6, 0.1, 0.8, 0.2], "problem": "3", "placement": "below"},
+            {"kind": "table", "crop": [0.1, 0.6, 0.3, 0.8], "problem": "2", "placement": "right"},
+            {"kind": "figure", "crop": [0.1, 0.1, 0.3, 0.2], "problem": "1", "placement": "right"},
+            {"kind": "figure", "crop": [0.5, 0.5, 0.5, 0.7], "problem": "", "placement": "below"},  # no width
+        ]
         # When
-        pages = boxes_from_worker(payload)
+        boxes = boxes_from_regions(regions)
+        # Then: left column top to bottom, then the right column; tables named apart
+        self.assertEqual([(name, box.label, box.placement, box.problem) for name, box in labelled_boxes(boxes)],
+                         [("그림1", "image", "right", "1"), ("표1", "table", "right", "2"),
+                          ("그림2", "image", "below", "3")])
+        self.assertEqual(boxes[0].crop, (0.1, 0.1, 0.3, 0.2))
 
-        # Then: coordinates are clamped within [0, 1]
-        self.assertEqual(len(pages), 1)
-        boxes = pages[0]
-        self.assertEqual(len(boxes), 2)
-        # Clamped box
-        clamped = next(b for b in boxes if b.label == "image")
-        self.assertEqual(clamped.crop, (0.0, 0.0, 1.0, 1.0))
-        # Standard normalized box
-        standard = next(b for b in boxes if b.label == "chart")
-        self.assertAlmostEqual(standard.crop[0], 0.1)
-        self.assertAlmostEqual(standard.crop[1], 0.2)
-        self.assertAlmostEqual(standard.crop[2], 0.4)
-        self.assertAlmostEqual(standard.crop[3], 0.5)
+    def test_detect_figures_asks_the_reader_for_each_page_and_reports_as_it_goes(self):
+        pages = [b"page-1", b"page-2", b"page-3"]
+        asked, seen, done = [], [], []
 
-    def test_boxes_from_worker_discards_degenerate_and_unwanted_boxes(self):
-        # Given: payload with inverted coordinates, zero area, low score, and unsupported label
-        payload = {
-            "pages": [
-                [
-                    {"label": "image", "score": 0.9, "box": [500, 100, 200, 400], "width": 1000, "height": 1000},
-                    {"label": "image", "score": 0.9, "box": [100, 400, 300, 400], "width": 1000, "height": 1000},
-                    {"label": "image", "score": 0.45, "box": [100, 100, 300, 300], "width": 1000, "height": 1000},
-                    {"label": "header_image", "score": 0.95, "box": [100, 100, 300, 300], "width": 1000, "height": 1000},
-                    {"label": "table", "score": 0.95, "box": [70, 160, 930, 970], "width": 1000, "height": 1000},
-                    {"label": "text", "score": 0.95, "box": [100, 100, 300, 300], "width": 1000, "height": 1000},
-                ]
-            ]
-        }
+        def locate(index, png):
+            asked.append((index, png))
+            return [{"kind": "figure", "crop": [0.1, 0.1, 0.4, 0.4], "problem": str(index + 1), "placement": "below"}]
 
-        # When
-        pages = boxes_from_worker(payload)
+        found = detect_figures(pages, locate=locate, progress=done.append,
+                               on_page=lambda index, boxes: seen.append(index), workers=2)
+        self.assertEqual(sorted(asked), list(enumerate(pages)))
+        self.assertEqual([[box.problem for box in page] for page in found], [["1"], ["2"], ["3"]])
+        self.assertEqual((sorted(seen), sorted(done)), ([0, 1, 2], [1, 2, 3]))
 
-        # Then: invalid boxes, other labels, a page-sized "table" (a page frame) and text are not regions
-        self.assertEqual(len(pages), 1)
-        self.assertEqual(pages[0], [])
+    def test_without_a_reader_no_page_has_figures(self):
+        self.assertEqual(detect_figures([b"a", b"b"]), [[], []])
+        self.assertEqual(detect_figures([], locate=lambda index, png: []), [])
 
-    def test_tables_are_regions_named_apart_and_placed_beside_text_when_text_shares_their_height(self):
-        # Given: a two-column page with a small table right of a text line, and a figure under text
-        def item(label, box):
-            return {"label": label, "score": 0.9, "box": box, "width": 1000, "height": 1000}
+    def test_an_error_out_of_the_reader_ends_the_search(self):
+        def locate(index, png):
+            raise APIError(503, "agent_missing", "에이전트가 없어요.")
 
-        payload = {"pages": [[
-            item("text", [520, 100, 760, 160]), item("table", [780, 110, 930, 200]),
-            item("text", [60, 100, 480, 200]), item("image", [150, 230, 400, 420]),
-            item("text", [60, 260, 140, 300]),  # a text line in the left column, but left of the figure: beside it
-        ]]}
-        # When
-        boxes = boxes_from_worker(payload)[0]
-        # Then
-        self.assertEqual([(name, box.label, box.placement) for name, box in labelled_boxes(boxes)],
-                         [("그림1", "image", "right"), ("표1", "table", "right")])
-        payload["pages"][0].pop()
-        self.assertEqual([box.placement for box in boxes_from_worker(payload)[0]], ["below", "right"])
-
-    def test_boxes_from_worker_two_column_reading_order(self):
-        # Given: 4 boxes on a 1000x1000 page across two columns (col split at cx=0.5)
-        # Box 1: Right col, top
-        # Box 2: Left col, bottom
-        # Box 3: Left col, top
-        # Box 4: Right col, bottom
-        payload = {
-            "pages": [
-                [
-                    {"label": "image", "score": 0.9, "box": [600, 100, 800, 200], "width": 1000, "height": 1000},
-                    {"label": "image", "score": 0.9, "box": [100, 600, 300, 800], "width": 1000, "height": 1000},
-                    {"label": "chart", "score": 0.9, "box": [100, 100, 300, 200], "width": 1000, "height": 1000},
-                    {"label": "chart", "score": 0.9, "box": [600, 600, 800, 800], "width": 1000, "height": 1000},
-                ]
-            ]
-        }
-
-        # When
-        pages = boxes_from_worker(payload)
-
-        # Then: reading order is left column top-to-bottom, then right column top-to-bottom
-        boxes = pages[0]
-        self.assertEqual(len(boxes), 4)
-        crops = [b.crop for b in boxes]
-        # Box 3 (Left-top)
-        self.assertEqual(crops[0], (0.1, 0.1, 0.3, 0.2))
-        # Box 2 (Left-bottom)
-        self.assertEqual(crops[1], (0.1, 0.6, 0.3, 0.8))
-        # Box 1 (Right-top)
-        self.assertEqual(crops[2], (0.6, 0.1, 0.8, 0.2))
-        # Box 4 (Right-bottom)
-        self.assertEqual(crops[3], (0.6, 0.6, 0.8, 0.8))
+        with self.assertRaises(APIError):
+            detect_figures([b"a"], locate=locate)
 
     def test_label_page_adds_red_outline_and_preserves_dimensions(self):
         # Given: 200x200 solid white image and a figure box in normalized coords (0.1, 0.1, 0.5, 0.5)
@@ -180,71 +102,3 @@ class FigureDetectionTests(unittest.TestCase):
 
         with Image.open(io.BytesIO(cropped_boundary)) as img:
             self.assertEqual(img.size, (504, 504))
-
-    def test_detect_figures_raises_503_on_worker_failure(self):
-        # Given: worker fails with non-zero exit code
-        fail_cmd = [sys.executable, "-c", "import sys; sys.exit(1)"]
-        with mock.patch("server.figures._worker_command", return_value=fail_cmd):
-            # When / Then
-            with self.assertRaises(APIError) as ctx:
-                detect_figures([b"not-real-png"], cache_dir=Path("/tmp"))
-            self.assertEqual(ctx.exception.status, 503)
-            self.assertEqual(ctx.exception.code, "figure_detection_unavailable")
-
-    def test_detect_figures_time_limit_grows_with_the_page_count(self):
-        # Review risk: uploads take 60 pages but the whole detection had 300 s (5 s a page). The limit keeps 300 s for
-        # a short sheet and grows with the pages, so a long PDF on a loaded machine is not cut off.
-        limits: list[float] = []
-
-        class Recording(threading.Timer):
-            def __init__(self, interval, function, *args, **kwargs):
-                limits.append(interval)
-                super().__init__(interval, function, *args, **kwargs)
-
-        fail_cmd = [sys.executable, "-c", "import sys; sys.exit(1)"]
-        with mock.patch("server.figures._worker_command", return_value=fail_cmd), \
-                mock.patch("server.figures.threading.Timer", Recording):
-            for pages in (1, 60):
-                with self.assertRaises(APIError):
-                    detect_figures([b"not-real-png"] * pages, cache_dir=Path("/tmp"))
-        self.assertEqual(limits[0], 300)
-        self.assertGreaterEqual(limits[1], 60 * 10)
-
-    def test_detect_figures_raises_503_on_invalid_output(self):
-        # Given: worker outputs non-JSON garbage
-        invalid_cmd = [sys.executable, "-c", "import sys; sys.stdout.write('invalid json\\n')"]
-        with mock.patch("server.figures._worker_command", return_value=invalid_cmd):
-            # When / Then
-            with self.assertRaises(APIError) as ctx:
-                detect_figures([b"not-real-png"], cache_dir=Path("/tmp"))
-            self.assertEqual(ctx.exception.status, 503)
-            self.assertEqual(ctx.exception.code, "figure_detection_unavailable")
-
-    def test_detect_figures_empty_pages_returns_empty_list(self):
-        # Given / When
-        boxes = detect_figures([], cache_dir=Path("/tmp"))
-        # Then
-        self.assertEqual(boxes, [])
-
-    @unittest.skipUnless(os.environ.get("FORTEACHERS_FIGURE_LIVE"), "FORTEACHERS_FIGURE_LIVE not set")
-    def test_detect_figures_live_synthetic_chart(self):
-        # Given: synthetic page with a drawn chart rectangle
-        img = Image.new("RGB", (800, 1000), color=(255, 255, 255))
-        draw = ImageDraw.Draw(img)
-        # Draw chart axes and bars in the center
-        draw.rectangle([200, 300, 600, 700], outline=(0, 0, 0), width=2)
-        draw.rectangle([250, 450, 320, 690], fill=(100, 100, 100))
-        draw.rectangle([360, 400, 430, 690], fill=(100, 100, 100))
-        draw.rectangle([470, 350, 540, 690], fill=(100, 100, 100))
-
-        buf = io.BytesIO()
-        img.save(buf, format="PNG")
-        page_png = buf.getvalue()
-
-        # When
-        with tempfile.TemporaryDirectory(prefix="live-figure-cache-") as cache_tmp:
-            results = detect_figures([page_png], cache_dir=Path(cache_tmp), timeout=300)
-
-        # Then: figure detection executed and returned a list of FigureBoxes
-        self.assertEqual(len(results), 1)
-        self.assertTrue(all(isinstance(b, FigureBox) for b in results[0]))

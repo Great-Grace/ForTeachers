@@ -52,8 +52,6 @@ pypdfium2                 BSD-3-Clause, Apache-2.0 and its dependencies' licence
 jsonschema                MIT
 typst (Python package)    Apache-2.0
 python-hwpx               Apache-2.0
-PaddleOCR                 Apache-2.0
-PaddlePaddle              Apache-2.0
 
 
 3. Tools installed in the container image, not distributed in this repository
@@ -68,7 +66,3 @@ H2Orestart (LibreOffice extension)  GPL-3.0 (see upstream)
 pandoc                              GPL-2.0-or-later (see upstream)
 Ubuntu base image and its packages (Noto CJK and Nanum fonts, libheif,
   a Java runtime, uv)               see upstream
-
-The PP-DocLayoutV2 layout model weights are not in the repository or the
-image: PaddleOCR downloads them into ./data/models on first use (see upstream
-for their licence).

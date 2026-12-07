@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import importlib.util
 import re
 import shutil
 import subprocess
@@ -85,33 +84,6 @@ def check_fonts(directory: Path | str | None = None) -> dict[str, Any]:
     }
 
 
-def check_layout_model(config: Config) -> dict[str, Any]:
-    spec = importlib.util.find_spec("paddleocr")
-    ok = spec is not None
-    data_path = getattr(config, "data_path", None)
-    models_dir = Path(data_path) / "models" if data_path is not None else None
-    cached = False
-    if models_dir is not None and models_dir.is_dir():
-        try:
-            # PaddleX keeps downloads under <cache>/official_models/<model>; older layouts had them at the top
-            cached = any(
-                "PP-DocLayoutV2" in entry.name and entry.is_dir()
-                for folder in (models_dir, models_dir / "official_models")
-                if folder.is_dir()
-                for entry in folder.iterdir()
-            )
-        except OSError:
-            cached = False
-    detail = "paddleocr available" if ok else "paddleocr package not found"
-    if ok:
-        detail += " (weights cached)" if cached else " (weights not cached)"
-    return {
-        "ok": ok,
-        "cached": cached,
-        "detail": detail,
-    }
-
-
 def check_office() -> dict[str, Any]:
     """한글·Word uploads (server/office.py); without LibreOffice and its prepared profile they ask for a PDF instead."""
     ok = office_ready()
@@ -153,7 +125,6 @@ def run_checks(config: Config) -> dict[str, Any]:
         "pandoc": check_pandoc(),
         "typst": check_typst(),
         "fonts": check_fonts(),
-        "layout_model": check_layout_model(config),
         "office": check_office(),
         "sandbox": sandbox.check(),
         "disk": check_disk(config),
@@ -165,13 +136,11 @@ def run_checks(config: Config) -> dict[str, Any]:
 def health_checks(config: Config) -> dict[str, Any]:
     """Public health detail: readiness of each dependency, as plain flags and one number (no paths, no versions)."""
     checks = run_checks(config)
-    layout = checks.get("layout_model") or {}
     disk_free_mb = int((checks.get("disk") or {}).get("free_mb", 0))
     return {
         "pandoc": bool((checks.get("pandoc") or {}).get("ok")),
         "typst": bool((checks.get("typst") or {}).get("ok")),
         "fonts": bool((checks.get("fonts") or {}).get("ok")),
-        "paddle_weights": bool(layout.get("ok") and layout.get("cached")),
         "office": bool((checks.get("office") or {}).get("ok")),
         "sandbox": bool((checks.get("sandbox") or {}).get("ok")),
         "disk_free_mb": disk_free_mb,
@@ -200,10 +169,6 @@ def startup_lines(checks: dict[str, Any]) -> list[str]:
         detail = f" ({', '.join(missing)})" if missing else ""
         lines.append(f"필수 글꼴이 누락되었습니다{detail}: PDF 내보내기 품질이 저하될 수 있습니다")
 
-    layout_info = checks.get("layout_model")
-    if isinstance(layout_info, dict) and not layout_info.get("ok", False):
-        lines.append("paddleocr 패키지가 필요합니다: 레이아웃 모델 및 문제 영역 인식을 사용할 수 없습니다")
-
     office_info = checks.get("office")
     if isinstance(office_info, dict) and not office_info.get("ok", False):
         lines.append("LibreOffice 변환 프로필이 필요합니다(Docker 이미지가 빌드할 때 준비합니다. Dockerfile 참고): 한글·Word 업로드를 받을 수 없습니다")
@@ -218,7 +183,7 @@ def startup_lines(checks: dict[str, Any]) -> list[str]:
         lines.append(f"데이터 폴더의 여유 공간이 {free_mb}MB입니다({min_mb}MB 이상 필요): 오래된 내보내기·백업을 정리해 주세요")
 
     for name in degraded(checks):
-        if name not in ("pandoc", "typst", "fonts", "layout_model", "office", "sandbox", "disk"):
+        if name not in ("pandoc", "typst", "fonts", "office", "sandbox", "disk"):
             info = checks.get(name)
             detail = info.get("detail", "") if isinstance(info, dict) else ""
             lines.append(f"{name} 점검 실패: {detail}" if detail else f"{name} 점검 실패")

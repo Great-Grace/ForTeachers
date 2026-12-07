@@ -19,8 +19,8 @@ REUSABLE = ("verified", "cross_checked")
 
 
 # Bump when a change to the page reader or its checks should stop old readings from being reused.
-# 2: pages are read by Haiku first (routing.CLAUDE_ROUTES); 3: a reading that skips a condition box is sent back; 4: also a <보기> box or the question; 5: also a detected table the text points to; 6: pages are read by Sonnet first
-PAGE_CACHE_VERSION = 6
+# 2: pages are read by Haiku first (routing.CLAUDE_ROUTES); 3: a reading that skips a condition box is sent back; 4: also a <보기> box or the question; 5: also a detected table the text points to; 6: pages are read by Sonnet first; 7: the regions come from the reading model, not the layout model
+PAGE_CACHE_VERSION = 7
 
 
 def page_key(identity: str, page_png: bytes, boxes: list, expected: list[dict] | None) -> str:
@@ -29,6 +29,13 @@ def page_key(identity: str, page_png: bytes, boxes: list, expected: list[dict] |
     material = {"version": PAGE_CACHE_VERSION, "identity": identity, "page": hashlib.sha256(page_png).hexdigest(),
                 "boxes": [[[round(v, 4) for v in box.crop], box.is_table, box.placement] for box in boxes], "expected": expected}
     return hashlib.sha256(json.dumps(material, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def regions_key(identity: str, page_png: bytes) -> str:
+    """Where one page image's figures and tables are, as one generator's reader located them (engine page_figures):
+    kept beside the page readings, so the boxes a reading was shown are the same when the page is read again."""
+    material = {"version": PAGE_CACHE_VERSION, "identity": identity, "regions": hashlib.sha256(page_png).hexdigest()}
+    return "regions:" + hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 
 def lookup_page(db: sqlite3.Connection, owner: str, key: str) -> list[dict] | None:

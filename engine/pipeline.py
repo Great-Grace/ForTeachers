@@ -67,6 +67,7 @@ from method_levels import (
 )
 from open_stages import OpenStages, read_paths, still_eligible
 from open_verification import figure_length_notes, normalize_moves, unused_conditions
+from page_figures import PageFigures
 from page_transcription import PageTranscription
 from policy import compile_policy, prompt_policy, select_path
 from problem_profile import (
@@ -317,7 +318,7 @@ class _SceneAttempts:
         return None
 
 
-class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscription, RunFrame):
+class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscription, PageFigures, RunFrame):
     def __init__(self, data_dir, provider, *, router=None, ledger=None, run_store=None,
                  output_dir=None, observer: Callable | None = None, method_check: bool = False,
                  resume_solved: bool = True):

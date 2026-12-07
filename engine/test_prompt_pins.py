@@ -20,6 +20,7 @@ import contracts
 import doc_narration
 import method_levels
 import open_stages
+import page_figures
 import page_transcription
 import scene
 from contracts import PROMPT_VERSION, stable_hash
@@ -27,8 +28,8 @@ from pipeline import HarnessPipeline
 from routing import ModelRouter
 
 PINS = Path(__file__).with_name("prompt_pins.json")
-STAGES = ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "classify", "illustrate")
-SCHEMA_MODULES = (contracts, doc_narration, open_stages, scene, page_transcription, block_revision, method_levels)
+STAGES = ("extract", "explore", "crosscheck", "narrate", "revise", "transcribe", "locate", "classify", "illustrate")
+SCHEMA_MODULES = (contracts, doc_narration, open_stages, scene, page_transcription, page_figures, block_revision, method_levels)
 
 
 def instructions(stage: str, context: dict, repair: bool = False) -> str:

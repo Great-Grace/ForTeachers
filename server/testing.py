@@ -174,12 +174,12 @@ def terminal(stream: JobStream) -> list[dict]:
 
 class RunningServer:
     def __init__(self, generator: Generator | None = None, *, prepare: bool = True, job_retry: bool = True,
-                 text_problems: bool = False, read_workers: int = 10, prefetch_figures: bool = False,
+                 text_problems: bool = False, read_workers: int = 10,
                  provider: str = "agent", model_profile: str = "claude", published_port: int | None = None):
         self.temporary = tempfile.TemporaryDirectory(prefix="forteachers-http-")
         self.config = Config(data_path=Path(self.temporary.name), port=0, event_timeout=2, prepare=prepare,
                              job_retry=job_retry, text_problems=text_problems, read_workers=read_workers,
-                             prefetch_figures=prefetch_figures, provider=provider, model_profile=model_profile,
+                             provider=provider, model_profile=model_profile,
                              published_port=published_port)
         self.app = Application(self.config, generator)
         self.server = HTTPServer(self.app)

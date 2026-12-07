@@ -1,39 +1,26 @@
-"""Layout detection and figure labeling using the PP-DocLayoutV2 model."""
+"""Figure and table regions of a page, as the reading model locates them (engine page_figures), and what is made
+from them: the page with each region outlined and named for the reader, and the crops."""
 
 from __future__ import annotations
 
 import io
-import json
 import logging
-import os
-import subprocess
-import sys
-import tempfile
-import threading
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from server.models import APIError
-
 log = logging.getLogger(__name__)
-
-DETECTION_SEMAPHORE: threading.BoundedSemaphore = threading.BoundedSemaphore(1)
 
 FIGURE_LABELS: frozenset[str] = frozenset({"image", "chart"})
 TABLE_LABELS: frozenset[str] = frozenset({"table"})
-# Text regions are kept only to place a figure: text beside it (same height, to its left) means the page sets the
-# figure to the right of the text, as exam pages do with small tables and diagrams (F7).
-TEXT_LABELS: frozenset[str] = frozenset({"text", "display_formula", "inline_formula", "paragraph_title"})
-WORKER_LABELS: frozenset[str] = FIGURE_LABELS | TABLE_LABELS | TEXT_LABELS
-# A two-column exam page's frame and column rule read as one page-sized table (5 of 18 scanned pages, 2026-10-25);
-# a data table is far smaller.
-MAX_TABLE_AREA, MAX_TABLE_HEIGHT = 0.2, 0.4
-MIN_SCORE: float = 0.5
 FONT_PATH: Path = Path(__file__).parent / "fonts" / "Pretendard-Bold.otf"
+# A crop keeps this much of the page around its box: enough for anti-aliased edges, not the rule above a figure.
+# The reading model, like the layout model before it, sometimes cuts a label at a figure's edge (FIGURE_BOXES_EVAL,
+# 2026-12-07: 1 and 2 of 20 figures); a wider margin would take in that rule.
+CROP_MARGIN = 0.004
 
 
 @dataclass(frozen=True)
@@ -41,7 +28,8 @@ class FigureBox:
     label: str
     score: float
     crop: tuple[float, float, float, float]
-    placement: str = "below"  # "right" when text sits beside the region on the page (F7)
+    placement: str = "below"  # "right" when the problem's text runs beside the region on the page (F7)
+    problem: str = ""  # the problem number the reader says the region belongs to; "" when it could not tell
 
     @property
     def is_table(self) -> bool:
@@ -61,18 +49,6 @@ def labelled_boxes(boxes: Sequence[FigureBox]) -> list[tuple[str, FigureBox]]:
 
 def box_labels(boxes: Sequence[FigureBox]) -> list[str]:
     return [name for name, _ in labelled_boxes(boxes)]
-
-
-def _placement(region: tuple[float, float, float, float], texts: list[tuple[float, float, float, float]]) -> str:
-    """'right' when a text region shares the region's height (over a third of the shorter one) and ends at or before
-    its left edge, within the same half of a two-column page; otherwise 'below'."""
-    x0, y0, x1, y1 = region
-    same_half = (lambda tx0, tx1: (tx0 + tx1) / 2 < 0.5) if (x0 + x1) / 2 < 0.5 else (lambda tx0, tx1: (tx0 + tx1) / 2 >= 0.5)
-    for tx0, ty0, tx1, ty1 in texts:
-        overlap = min(y1, ty1) - max(y0, ty0)
-        if overlap > min(y1 - y0, ty1 - ty0) / 3 and tx1 <= x0 + 0.01 and same_half(tx0, tx1):
-            return "right"
-    return "below"
 
 
 def merge_neighbours(boxes: Sequence[FigureBox], gap: float = 0.03) -> list[FigureBox]:
@@ -96,7 +72,7 @@ def merge_neighbours(boxes: Sequence[FigureBox], gap: float = 0.03) -> list[Figu
                 union = (min(a.crop[0], b.crop[0]), min(a.crop[1], b.crop[1]),
                          max(a.crop[2], b.crop[2]), max(a.crop[3], b.crop[3]))
                 merged[i] = FigureBox(a.label, max(a.score, b.score), union,
-                                      a.placement if a.placement == b.placement else "below")
+                                      a.placement if a.placement == b.placement else "below", a.problem or b.problem)
                 del merged[j]
                 changed = True
                 break
@@ -105,201 +81,50 @@ def merge_neighbours(boxes: Sequence[FigureBox], gap: float = 0.03) -> list[Figu
     return sorted(merged, key=_reading_order_key)
 
 
-def _worker_command() -> list[str]:
-    return [sys.executable, "-m", "server.figure_worker"]
-
-
 def _reading_order_key(box: FigureBox) -> tuple[int, float, float]:
     cx = (box.crop[0] + box.crop[2]) / 2.0
     col = 0 if cx < 0.5 else 1
     return (col, box.crop[1], box.crop[0])
 
 
-def boxes_from_worker(payload: Any) -> list[list[FigureBox]]:
-    """Parse worker payload, normalize and clamp coordinates, discard degenerate boxes, and sort by reading order."""
-    pages_raw: list[Any]
-    if isinstance(payload, dict):
-        pages_raw = payload.get("pages", [])
-    elif isinstance(payload, list):
-        pages_raw = payload
-    else:
-        return []
-
-    result: list[list[FigureBox]] = []
-    for page_items in pages_raw:
-        if not isinstance(page_items, list):
-            result.append([])
+def boxes_from_regions(regions: Sequence[dict]) -> list[FigureBox]:
+    """The reader's regions ({kind, crop, problem, placement}, engine page_figures.check_regions) as boxes in
+    reading order."""
+    boxes = []
+    for region in regions:
+        crop = tuple(float(v) for v in region.get("crop") or ())
+        if len(crop) != 4 or crop[0] >= crop[2] or crop[1] >= crop[3]:
             continue
-        page_boxes: list[FigureBox] = []
-        texts: list[tuple[float, float, float, float]] = []
-        for item in page_items:
-            if not isinstance(item, dict):
-                continue
-            label = str(item.get("label", ""))
-            if label not in WORKER_LABELS:
-                continue
-            try:
-                score = float(item.get("score", 0.0))
-            except (TypeError, ValueError):
-                continue
-            if score < MIN_SCORE:
-                continue
-
-            coords = item.get("box") or item.get("coordinate")
-            if not coords or not isinstance(coords, (list, tuple)) or len(coords) != 4:
-                continue
-
-            try:
-                w = float(item.get("width", 1.0))
-                h = float(item.get("height", 1.0))
-            except (TypeError, ValueError):
-                continue
-            if w <= 0 or h <= 0:
-                continue
-
-            try:
-                raw_x0, raw_y0, raw_x1, raw_y1 = (float(c) for c in coords)
-            except (TypeError, ValueError):
-                continue
-
-            x0 = max(0.0, min(1.0, raw_x0 / w))
-            y0 = max(0.0, min(1.0, raw_y0 / h))
-            x1 = max(0.0, min(1.0, raw_x1 / w))
-            y1 = max(0.0, min(1.0, raw_y1 / h))
-
-            if x0 >= x1 or y0 >= y1:
-                # Discard degenerate box
-                continue
-
-            if label in TEXT_LABELS:
-                texts.append((x0, y0, x1, y1))
-            elif label in TABLE_LABELS and ((x1 - x0) * (y1 - y0) > MAX_TABLE_AREA or y1 - y0 > MAX_TABLE_HEIGHT):
-                continue
-            else:
-                page_boxes.append(FigureBox(label=label, score=score, crop=(x0, y0, x1, y1)))
-
-        page_boxes = [FigureBox(box.label, box.score, box.crop, _placement(box.crop, texts)) for box in page_boxes]
-        page_boxes.sort(key=_reading_order_key)
-        result.append(page_boxes)
-
-    return result
+        boxes.append(FigureBox("table" if region.get("kind") == "table" else "image", 1.0, crop,  # type: ignore[arg-type]
+                               "right" if region.get("placement") == "right" else "below",
+                               str(region.get("problem") or "")))
+    return sorted(boxes, key=_reading_order_key)
 
 
-DETECTION_SECONDS = 300.0  # the least a run gets: the worker loads the model once per run
-PAGE_SECONDS = 10.0  # a page took 1.2-1.9 s on this Mac's CPU (spec F1); the rest is room for a loaded machine
+Locate = Callable[[int, bytes], list[dict]]
 
 
-def detect_figures(pages: list[bytes], cache_dir: Path, timeout: float | None = None,
-                   progress: Callable[[int], None] | None = None,
-                   on_page: Callable[[int, list[FigureBox]], None] | None = None) -> list[list[FigureBox]]:
-    """Detect figure regions in page PNGs using the background worker process. The worker reports each page as it
-    is done (one JSON line per page); `progress` gets the number of pages done so far, so a job card can move, and
-    `on_page` gets each page's boxes (by its index in `pages`) as soon as it is done, so reading can start on it.
-    The whole run's time limit grows with the pages (an upload takes up to 60), never below DETECTION_SECONDS."""
-    if not pages:
-        return []
-    if timeout is None:
-        timeout = max(DETECTION_SECONDS, PAGE_SECONDS * len(pages))
+def detect_figures(pages: list[bytes], locate: Locate | None = None, progress: Callable[[int], None] | None = None,
+                   on_page: Callable[[int, list[FigureBox]], None] | None = None,
+                   workers: int = 1) -> list[list[FigureBox]]:
+    """Each page's regions, located by `locate(index, png)` (the reading model; none without it), several pages at a
+    time. `progress` hears how many pages are done and `on_page` each page's boxes as it is done. An error out of
+    `locate` (an absent agent, a spent quota) ends the whole search."""
+    if not pages or locate is None:
+        return [[] for _ in pages]
+    found: dict[int, list[FigureBox]] = {}
 
-    with DETECTION_SEMAPHORE, tempfile.TemporaryDirectory(prefix="forteachers-figures-") as temporary:
-        temp_dir = Path(temporary)
-        paths: list[str] = []
-        for idx, page_bytes in enumerate(pages):
-            page_path = temp_dir / f"page_{idx}.png"
-            page_path.write_bytes(page_bytes)
-            paths.append(str(page_path))
+    def one(index: int) -> None:
+        boxes = boxes_from_regions(locate(index, pages[index]))
+        found[index] = boxes
+        if on_page is not None:
+            on_page(index, boxes)
+        if progress is not None:
+            progress(len(found))
 
-        payload = {"paths": paths, "cache_dir": str(cache_dir)}
-        stderr_path = temp_dir / "worker_stderr.log"
-        found: dict[int, Any] = {}
-        failure: dict | None = None
-        timed_out: list[bool] = []
-
-        try:
-            with open(stderr_path, "w+t", encoding="utf-8") as stderr_file:
-                process = subprocess.Popen(
-                    _worker_command(), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr_file, text=True,
-                    env={"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8"},
-                    cwd=Path(__file__).parent.parent,
-                )
-        except OSError as exc:
-            log.warning("figure detection: worker failed to execute: %s", exc)
-            raise APIError(
-                503, "figure_detection_unavailable", "그림 찾기를 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요."
-            ) from exc
-
-        def expire() -> None:
-            timed_out.append(True)
-            process.kill()
-
-        timer = threading.Timer(timeout, expire)
-        timer.start()
-        try:
-            assert process.stdin is not None and process.stdout is not None
-            try:
-                process.stdin.write(json.dumps(payload))
-                process.stdin.close()
-            except (BrokenPipeError, OSError):
-                pass  # the worker died early; its exit code and stderr say why below
-            for line in process.stdout:
-                if not line.strip():
-                    continue
-                try:
-                    item = json.loads(line)
-                except ValueError as error:
-                    log.warning("figure detection: worker output is not JSON: %s", error)
-                    raise APIError(
-                        503, "figure_detection_unavailable", "그림 찾기 결과를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요."
-                    ) from None
-                if not isinstance(item, dict):
-                    continue
-                if "error" in item:
-                    failure = item
-                    break
-                if "pages" in item:  # a worker answering all pages at once
-                    found = dict(enumerate(item.get("pages") or []))
-                elif "index" in item:
-                    found[int(item["index"])] = item.get("boxes", [])
-                    if on_page is not None:
-                        on_page(int(item["index"]), boxes_from_worker([found[int(item["index"])]])[0])
-                    if progress is not None:
-                        progress(len(found))
-            process.wait()
-        finally:
-            timer.cancel()
-            if process.poll() is None:
-                process.kill()
-                process.wait()
-
-        if timed_out:
-            raise APIError(503, "figure_detection_unavailable", "그림 찾기가 시간 안에 끝나지 않았어요.")
-        if failure is not None:
-            log.warning("figure detection: worker reported %s: %s", failure.get("error"), failure.get("message"))
-            raise APIError(503, "figure_detection_unavailable", "그림을 찾지 못했어요. 잠시 뒤 다시 시도해 주세요.")
-        if process.returncode != 0:
-            tail = ""
-            try:
-                if stderr_path.exists():
-                    with open(stderr_path, "rb") as f:
-                        f.seek(0, os.SEEK_END)
-                        size = f.tell()
-                        f.seek(max(0, size - 2000))
-                        tail = f.read().decode("utf-8", errors="replace").strip()
-            except OSError:
-                tail = ""
-            log.warning("figure detection: worker exited with code %s", process.returncode)
-            if tail:
-                log.warning("figure detection: worker stderr tail: %s", tail)
-            raise APIError(
-                503, "figure_detection_unavailable", "그림 찾기가 중간에 멈췄어요. 잠시 뒤 다시 시도해 주세요."
-            )
-        if len(found) < len(pages):
-            log.warning("figure detection: worker read %d of %d pages", len(found), len(pages))
-            raise APIError(
-                503, "figure_detection_unavailable", "그림 찾기가 모든 쪽을 보기 전에 끝났어요. 잠시 뒤 다시 시도해 주세요."
-            )
-
-        return boxes_from_worker([found.get(i, []) for i in range(len(pages))])
+    with ThreadPoolExecutor(max_workers=max(1, min(workers, len(pages))), thread_name_prefix="locate") as pool:
+        list(pool.map(one, range(len(pages))))
+    return [found.get(index, []) for index in range(len(pages))]
 
 
 def label_page(png: bytes, boxes: list[FigureBox]) -> bytes:
@@ -354,7 +179,7 @@ def crop_many(png: bytes, crops: Sequence[tuple[float, float, float, float] | Fi
     """Crop multiple regions from a single page PNG, decoding the page only once."""
     if not crops:
         return []
-    margin = 0.004
+    margin = CROP_MARGIN
     results: list[bytes] = []
     with Image.open(io.BytesIO(png)) as image:
         w, h = image.size

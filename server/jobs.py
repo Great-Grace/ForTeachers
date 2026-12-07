@@ -11,7 +11,7 @@ import queue
 import secrets
 import sqlite3
 import threading
-from collections import Counter, OrderedDict
+from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
@@ -144,12 +144,17 @@ def _attach_figures(worksheet: Worksheet, boxes: dict[int, list[FigureBox]], png
         # beside each other share the same heights (QA 2026-11-08, 확률과 통계 25-28 all flagged). The
         # territory is the number's band from the layer; a number the layer does not place once (not a
         # number, read twice, a run that does not increase) falls back to the problem's own band.
+        # The reader names the problem a picture belongs to; a number the page has once decides, before territory.
         territory = problem.crop
         if problem.number.isdigit() and numbered[(problem.page, problem.number)] == 1 and problem.page in regions:
             territory = regions[problem.page][1].get(int(problem.number), problem.crop)
+
+        def named(box: FigureBox, page: int | None = problem.page) -> bool:
+            return bool(box.problem) and numbered[(page, box.problem)] == 1
+
         mine = merge_neighbours([
             box for box in boxes.get(problem.page, []) if problem.crop is not None and not problem.assets
-            and not box.is_table and _inside(territory, box.crop)])
+            and not box.is_table and (box.problem == problem.number if named(box) else _inside(territory, box.crop))])
         if mine:
             refs = [SourceRef(sourceId=source_id, documentHash=document_hash, page=problem.page, crop=box.crop)
                     for box in mine]
@@ -196,31 +201,6 @@ class _Made:
     ended: set[str] = field(default_factory=set)
 
 
-class _PageFigures:
-    """Figure boxes per page as the layout model finds them: a page's reading waits only for its own page, so the
-    first pages are read while the model is still on the later ones (it took 1.2-2 s a page before any reading
-    started, about half of a 20-page reading, 2026-11-24). A page the model never reached has no figures."""
-
-    def __init__(self, pages: list[int]):
-        self._boxes: dict[int, list[FigureBox]] = {}
-        self._ready = {page: threading.Event() for page in pages}
-
-    def put(self, page: int, boxes: list[FigureBox]) -> None:
-        self._boxes[page] = boxes
-        if page in self._ready:
-            self._ready[page].set()
-
-    def finish(self) -> None:
-        for event in self._ready.values():
-            event.set()
-
-    def get(self, page: int, default: list[FigureBox] | None = None) -> list[FigureBox]:
-        event = self._ready.get(page)
-        if event is not None:
-            event.wait()
-        return self._boxes.get(page, [] if default is None else default)
-
-
 @dataclass(frozen=True)
 class _Reading:
     """What the pages of one transcription job are read with."""
@@ -231,7 +211,7 @@ class _Reading:
     upload_id: str | None
     source_id: str | None
     document_hash: str | None
-    figures: _PageFigures
+    can_attach_figures: bool  # figures are crops of the original upload; without one they have nothing to point at
     bands: dict[int, dict[int, tuple[float, float, float, float]]]
     takes_figure_labels: bool
     takes_anchors: bool
@@ -249,11 +229,6 @@ class Jobs:
         self.slots = threading.BoundedSemaphore(config.problem_workers)
         self.prepare_pool = ThreadPoolExecutor(max_workers=config.problem_workers, thread_name_prefix="prepare")
         self.prepared: dict[tuple[str, str], Future[Solution]] = {}
-        # Figure boxes found ahead of the reading, by page image hash: detection starts when a file is uploaded, so
-        # the teacher's 읽기 click finds the first pages done (the model takes 1.2-2 s a page, 2026-11-24).
-        self.figure_memo: OrderedDict[str, list[FigureBox]] = OrderedDict()
-        self.figure_pending: dict[str, threading.Event] = {}
-        self.figure_lock = threading.Lock()
         self.cancelled: set[str] = set()  # jobs the teacher stopped; their workers end between problems
         # Jobs that ended while their end could not be stored (a full disk): read from here instead of the stored
         # "running", and stored with the next job write that succeeds (_writing). A restart marks them failed.
@@ -555,7 +530,7 @@ class Jobs:
                 """The detector finished another page: the card moves from 0 / N쪽 instead of jumping at the end."""
                 run.report(completed=min(done, len(pages)))
 
-            boxes = self._detect_page_figures(pngs, tolerate_unavailable=False, progress=advance) if pngs else {}
+            boxes = self._detect_page_figures(user, pngs, job.id, progress=advance) if pngs else {}
             with self.lock, self.db.transaction() as db:
                 stop = self._interrupted(job)
                 if stop is not None:
@@ -580,71 +555,6 @@ class Jobs:
         """The rendered PNG of one source page, or None when the worksheet has no such page."""
         with self.db.lock:
             return sources.page_png(self.db.connection, worksheet_id, page)
-
-    FIGURE_MEMO_PAGES = 400
-
-    def prefetch_figures(self, user: User, worksheet_id: str) -> None:
-        """Starts finding the figures of an uploaded file's unread pages in the background; the reading job takes
-        what is done and waits for the rest. Nothing is charged: the layout model runs on this machine."""
-        if not self.config.prefetch_figures:
-            return
-        with self.db.lock:
-            row = self.db.connection.execute("SELECT document FROM worksheets WHERE id=? AND owner=?",
-                                             (worksheet_id, user.id)).fetchone()
-            pages = sources.page_numbers(self.db.connection, worksheet_id) if row else []
-        if not row or not pages:
-            return
-        unread = _unread_pages(Worksheet.model_validate_json(row["document"]), pages)
-        pngs = self._page_pngs(worksheet_id, unread)
-        todo = self._claim_figures(pngs)
-        if todo:
-            threading.Thread(target=self._find_figures, args=(todo,), name=f"prefetch-{worksheet_id}",
-                             daemon=True).start()
-
-    @staticmethod
-    def _png_key(png: bytes) -> str:
-        return hashlib.sha256(png).hexdigest()
-
-    def _claim_figures(self, pngs: dict[int, bytes]) -> dict[int, bytes]:
-        """The pages no one has found or is finding the figures of, now marked as being found."""
-        todo = {}
-        with self.figure_lock:
-            for page, png in pngs.items():
-                key = self._png_key(png)
-                if key not in self.figure_memo and key not in self.figure_pending:
-                    self.figure_pending[key] = threading.Event()
-                    todo[page] = png
-        return todo
-
-    def _find_figures(self, pngs: dict[int, bytes],
-                      on_page: Callable[[int, list[FigureBox]], None] | None = None) -> None:
-        """Runs the layout model over these pages, keeping each page's boxes as it is done. A page the model never
-        reached is released with no entry, so whoever waits on it finds it again or reads it without figures."""
-        order = list(pngs)
-
-        def keep(index: int, boxes: list[FigureBox]) -> None:
-            key = self._png_key(pngs[order[index]])
-            with self.figure_lock:
-                self.figure_memo[key] = boxes
-                self.figure_memo.move_to_end(key)
-                while len(self.figure_memo) > self.FIGURE_MEMO_PAGES:
-                    self.figure_memo.popitem(last=False)
-                event = self.figure_pending.pop(key, None)
-            if event is not None:
-                event.set()
-            if on_page is not None:
-                on_page(index, boxes)
-
-        try:
-            self._detect_page_figures(pngs, tolerate_unavailable=True, on_page=keep)
-        except Exception:  # the pages are read without figures rather than not at all
-            logging.getLogger(__name__).exception("figures.prefetch_failed")
-        finally:
-            with self.figure_lock:
-                for png in pngs.values():
-                    event = self.figure_pending.pop(self._png_key(png), None)
-                    if event is not None:
-                        event.set()
 
     def _page_pngs(self, worksheet_id: str, pages: list[int]) -> dict[int, bytes]:
         """The rendered PNG of each of these pages that the worksheet's source has."""
@@ -949,7 +859,8 @@ class Jobs:
             image_png = self.page_png(run.job.worksheetId, problem.page)
             if image_png is None:
                 return None
-            boxes = self._detect_page_figures({problem.page: image_png}, tolerate_unavailable=True).get(problem.page, [])
+            boxes = self._detect_page_figures(run.user, {problem.page: image_png},
+                                              f"{run.job.id}:page-{problem.page}").get(problem.page, [])
             image = label_page(image_png, boxes) if boxes else image_png
             focus = {"number": problem.number, "text": problem.text, "figure_facts_read": problem.figureFacts}
             keywords: dict[str, object] = {"focus": focus}
@@ -1022,28 +933,47 @@ class Jobs:
         crops = [found[index] for index in sorted(found)]
         return compose_figure_png(crops) if crops else None
 
-    def _detect_page_figures(self, pngs: dict[int, bytes], tolerate_unavailable: bool,
-                             progress: Callable[[int], None] | None = None,
-                             on_page: Callable[[int, list[FigureBox]], None] | None = None,
-                             ) -> dict[int, list[FigureBox]]:
-        """Figure boxes per page from the layout model. When the model is unavailable (503) and that is tolerated,
-        the pages simply have no figures. `progress` hears how many pages are done as the model reads them."""
-        if not pngs:
-            return {}
-        models_dir = self.config.data_path / "models"
-        models_dir.mkdir(parents=True, exist_ok=True)
+    def _detect_page_figures(self, user: User, pngs: dict[int, bytes], key: str,
+                             progress: Callable[[int], None] | None = None) -> dict[int, list[FigureBox]]:
+        """Figure and table boxes per page, located by the reading model (one call a page, `key` plus the page) and
+        kept per teacher by page image, so the same page read again or searched again costs nothing. Without a
+        reader the pages have none; an absent agent or a spent quota ends the job (FATAL); any other failure leaves
+        that page without boxes."""
+        locate = getattr(self.generator, "locate", None)
+        identity = getattr(self.generator, "cache_identity", None)
+        order = list(pngs)
+
+        def one(index: int, png: bytes) -> list[dict]:
+            if locate is None:
+                return []
+            cache = generation_cache.regions_key(identity, png) if isinstance(identity, str) else None
+            if cache is not None:
+                with self.db.lock:
+                    reused = generation_cache.lookup_page(self.db.connection, user.id, cache)
+                if reused is not None:
+                    return reused
+            try:
+                regions = locate(user, png, f"{key}:page-{order[index]}" if len(order) > 1 else key)
+            except APIError as error:
+                if error.code in FATAL:
+                    raise
+                return []
+            except Exception:
+                logging.getLogger(__name__).exception("figures.locate_failed")
+                return []
+            if cache is not None:
+                with self.db.transaction() as db:
+                    generation_cache.store_page(db, user.id, cache, "", regions)
+            return regions
+
         try:
-            streams = on_page is not None and _accepts(server.figures.detect_figures, "on_page")
-            found = server.figures.detect_figures(list(pngs.values()), cache_dir=models_dir, progress=progress,
-                                                  **({"on_page": on_page} if streams else {}))
-        except APIError as exc:
-            if tolerate_unavailable and exc.status == 503:
-                return {}
-            raise
-        if on_page is not None:  # a detector that answers all pages at once (and every page, once more)
-            for index, boxes in enumerate(found):
-                on_page(index, boxes)
-        return dict(zip(pngs, found))
+            found = server.figures.detect_figures(list(pngs.values()), locate=one, progress=progress,
+                                                  workers=self.config.read_workers)
+        except APIError as error:  # the pages are read without figures rather than not at all
+            if error.code in FATAL:
+                raise
+            return {}
+        return dict(zip(pngs, found, strict=True))
 
     def _run_transcribe(self, user: User, job: Job, pages: list[int]) -> None:
         assert self.generator is not None
@@ -1077,57 +1007,16 @@ class Jobs:
         started_from = Worksheet.model_validate_json(ws_row["document"]) if ws_row else None
         upload_id, upload_hash = self._upload_identity(job.worksheetId)
         source_id, document_hash = _source_identity(started_from.source if started_from else None, upload_id, upload_hash)
-        # Figures are kept as crops of the original upload; without one there is nothing to point at.
-        can_attach_figures = source_id is not None and document_hash is not None
-        figures_by_page = _PageFigures(list(pngs))
-        if can_attach_figures and pngs:
-            threading.Thread(target=self._gather_figures, args=(pngs, figures_by_page), name=f"figures-{job.id}",
-                             daemon=True).start()
-        else:
-            figures_by_page.finish()
         # The text layer of a PDF read from its images (a 한글 export, a LibreOffice drawing) still places the
         # problem numbers: each problem read takes the band its number heads, so the source pane shows it alone.
         bands_by_page = self._source_bands(job.worksheetId, pages) if upload_id is not None else {}
         return _Reading(
             user=user, job=job, pngs=pngs, started_from=started_from, upload_id=upload_id, source_id=source_id,
-            document_hash=document_hash, figures=figures_by_page, bands=bands_by_page,
+            document_hash=document_hash, can_attach_figures=source_id is not None and document_hash is not None,
+            bands=bands_by_page,
             takes_figure_labels=_accepts(self.generator.transcribe, "figure_labels"),
             takes_anchors=_accepts(self.generator.transcribe, "expected"),
             identity=getattr(self.generator, "cache_identity", None))
-
-    def _gather_figures(self, pngs: dict[int, bytes], figures: _PageFigures) -> None:
-        """Each page's figure boxes into `figures` as soon as they are known: found at upload (prefetch_figures),
-        being found there, or found now."""
-        try:
-            todo = self._claim_figures(pngs)
-            waiting = []
-            for page, png in pngs.items():
-                if page in todo:
-                    continue
-                key = self._png_key(png)
-                with self.figure_lock:
-                    boxes, event = self.figure_memo.get(key), self.figure_pending.get(key)
-                if boxes is not None:
-                    figures.put(page, boxes)
-                elif event is not None:
-                    waiting.append((page, key, event))
-            if todo:
-                order = list(todo)
-                finder = threading.Thread(target=self._find_figures, args=(
-                    todo, lambda index, boxes: figures.put(order[index], boxes)), daemon=True)
-                finder.start()
-            for page, key, event in waiting:
-                event.wait(timeout=600)
-                with self.figure_lock:
-                    boxes = self.figure_memo.get(key)
-                if boxes is not None:
-                    figures.put(page, boxes)
-            if todo:
-                finder.join()
-        except Exception:
-            logging.getLogger(__name__).exception("transcription.figures_failed")
-        finally:
-            figures.finish()
 
     def _ask(self, reading: _Reading, page_num: int, image: bytes, labels: list[str] | None,
              expected: list[dict] | None, again: bool = False) -> list[dict]:
@@ -1175,8 +1064,9 @@ class Jobs:
         image_png = reading.pngs.get(page_num)
         if image_png is None:
             return True, False
-        boxes = reading.figures.get(page_num, [])
         try:
+            boxes = (self._detect_page_figures(user, {page_num: image_png}, f"{job.id}:page-{page_num}").get(page_num, [])
+                     if reading.can_attach_figures else [])
             canned = self._read_page(reading, page_num, image_png, boxes)
             new_problems = with_bands([
                 transcribed_problem(p, idx, page_num, image_png, boxes, reading.source_id, reading.document_hash)
