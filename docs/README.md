@@ -3,6 +3,7 @@
 처음이면 저장소의 [README](../README.md) → [ARCHITECTURE](ARCHITECTURE.md) → [ADR-015](adr/015-local-agent-driven.md) 순서로 본다.
 
 ## 구조
+- [SETUP](SETUP.md): 설치와 설정. 에이전트별 연결, 명령 전체, API 키 모드, 환경 변수, 저장소 구조
 - [ARCHITECTURE](ARCHITECTURE.md): 구성 요소, 문항 하나가 초안이 되는 흐름, 에이전트 프로토콜, 신뢰 경계, 데이터 폴더
 - [HARNESS_CONTRACTS](HARNESS_CONTRACTS.md): 단계 산출물 계약(복원·확인·풀이·검증·해설·승인·내보내기), 스키마 [`harness-contracts.schema.json`](harness-contracts.schema.json)
 
