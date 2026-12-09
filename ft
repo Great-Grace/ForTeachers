@@ -29,8 +29,20 @@ export FORTEACHERS_PORT=$PORT
 export FORTEACHERS_URL=${FORTEACHERS_URL:-http://127.0.0.1:$PORT}
 export FT_UID=${FT_UID:-$(id -u)} FT_GID=${FT_GID:-$(id -g)}
 
+# Colour only on a terminal, never under NO_COLOR or TERM=dumb (no-color.org); FORCE_COLOR turns it on anyway.
+if { [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; } || [ -n "${FORCE_COLOR:-}" ]; then
+  C_OK=$'\e[32m' C_BAD=$'\e[31m' C_DIM=$'\e[38;5;244m' C_BOLD=$'\e[1m' C_ID=$'\e[36m' C_END=$'\e[0m'
+else
+  C_OK='' C_BAD='' C_DIM='' C_BOLD='' C_ID='' C_END=''
+fi
 say() { printf '%s\n' "$*"; }
-die() { printf '%s\n' "$*" >&2; exit 1; }
+die() { printf '%s%s%s\n' "$C_BAD" "$*" "$C_END" >&2; exit 1; }
+# One doctor line: a mark, the name in a fixed column, what was found.
+check() { local mark=$1 name=$2; shift 2; if [ "$mark" = ok ]; then mark="${C_OK}✓${C_END}"; else mark="${C_BAD}✗${C_END}"; fi
+  # Pad by terminal columns, not bytes or the locale's idea of a character: Hangul is three bytes and two columns.
+  local bytes wide; bytes=$(printf '%s' "$name" | LC_ALL=C wc -c); wide=$(printf '%s' "$name" | LC_ALL=C tr -d '\000-\177' | LC_ALL=C wc -c)
+  local cols=$(( bytes - wide / 3 ))
+  printf '%s %s%*s %s\n' "$mark" "$name" $(( cols < 10 ? 10 - cols : 0 )) '' "$*"; }
 
 python() {
   command -v python3 >/dev/null 2>&1 || die "python3가 필요해요. macOS는 'xcode-select --install', Ubuntu는 'sudo apt install python3'로 설치해 주세요."
@@ -103,15 +115,18 @@ case "$command" in
     ;;
   doctor)
     ok=0
-    if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then say "Docker: 켜져 있어요"; else say "Docker: 꺼져 있거나 없어요"; ok=1; fi
-    if healthy; then say "서버: 켜져 있어요 ($FORTEACHERS_URL)"; else say "서버: 꺼져 있어요 (./ft up)"; ok=1; fi
-    if [ -f data/agent-token ]; then say "연결 정보: 있어요 (data/agent-token)"; else say "연결 정보: 아직 없어요 (서버를 한 번 켜면 생겨요)"; ok=1; fi
+    if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then check ok Docker "켜져 있어요"; else check bad Docker "꺼져 있거나 없어요"; ok=1; fi
+    if healthy; then check ok 서버 "켜져 있어요 ${C_DIM}$FORTEACHERS_URL${C_END}"; else check bad 서버 "꺼져 있어요 ${C_DIM}(./ft up)${C_END}"; ok=1; fi
+    if [ -f data/agent-token ]; then check ok 연결정보 "있어요 ${C_DIM}data/agent-token${C_END}"; else check bad 연결정보 "아직 없어요 ${C_DIM}(서버를 한 번 켜면 생겨요)${C_END}"; ok=1; fi
     for name in claude codex; do
-      if command -v "$name" >/dev/null 2>&1; then say "$name: $(command -v "$name")"; else say "$name: 없음"; fi
+      if command -v "$name" >/dev/null 2>&1; then check ok "$name" "${C_DIM}$(command -v "$name")${C_END}"; else check bad "$name" "없음"; fi
     done
-    command -v python3 >/dev/null 2>&1 && say "python3: $(python3 --version 2>&1)" || { say "python3: 없음"; ok=1; }
+    if command -v python3 >/dev/null 2>&1; then check ok python3 "$(python3 --version 2>&1)"; else check bad python3 "없음"; ok=1; fi
     exit $ok
     ;;
-  help|-h|--help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}" ;;
+  # Section lines (no leading spaces) in bold, the commands in the id colour, the rest as written.
+  help|-h|--help) awk -v b="$C_BOLD" -v c="$C_ID" -v e="$C_END" 'NR == 1 { next }
+    /^#/ { sub(/^# ?/, ""); if ($0 ~ /^[^ ]/ && NR > 2) print b $0 e; else if (match($0, /^  \.\/ft [^ ]+( [^ ]+)*  +/)) { cmd = substr($0, 1, RLENGTH); sub(/ +$/, "", cmd); pad = substr($0, length(cmd) + 1, RLENGTH - length(cmd)); print c cmd e pad substr($0, RLENGTH + 1) } else print; next }
+    { exit }' "${BASH_SOURCE[0]}" ;;
   *) die "모르는 명령이에요: $command (./ft help)" ;;
 esac

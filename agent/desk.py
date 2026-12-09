@@ -25,6 +25,7 @@ import argparse
 import datetime
 import json
 import mimetypes
+import shutil
 import sys
 import time
 import urllib.error
@@ -34,7 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from worker import server_url  # the sibling script, found through the path set above
+import term  # the sibling modules, found through the path set above
+from worker import server_url
 
 UPLOADS = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
            ".webp": "image/webp", ".heic": "image/heic", ".heif": "image/heif", ".txt": "text/plain",
@@ -138,6 +140,12 @@ def listing(_args) -> int:
     rows = call("GET", "/api/worksheets")["worksheets"]
     if not rows:
         print("해설지가 아직 없어요. ./ft new 로 만들 수 있어요.")
+    if rows and term.enabled():
+        print(term.table(["ID", "문항", "고친 때", "제목"],
+                         [[row["id"][:SHORT_ID], f"{row['problemCount']}", local_time(row["updatedAt"]), row["title"]] for row in rows],
+                         right={1}, styles={0: ("cyan",)}, max_width=shutil.get_terminal_size().columns))
+        print(term.hint("열기: ./ft open ID   새로 만들기: ./ft new 제목 파일"))
+        return 0
     for row in rows:
         print(f"{row['id'][:SHORT_ID]}  {row['title']}  ({row['problemCount']}문항, {local_time(row['updatedAt'])})")
     return 0
@@ -251,13 +259,34 @@ def make(args) -> int:
                   f"해설 만들기 {len(ids)}문항")
 
 
+JOB_NAMES = {"generate": "해설", "transcribe": "쪽 읽기", "figures": "그림 찾기"}
+SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+
 def job(args) -> int:
-    deadline = time.monotonic() + args.wait
+    started = time.monotonic()
+    deadline = started + args.wait
+    live = args.wait > 0 and term.enabled(sys.stderr)
+    tick = 0
     while True:
         state = call("GET", f"/api/jobs/{args.job}")
         if state["state"] in ("completed", "failed") or time.monotonic() >= deadline:
             break
+        if live:  # one line rewritten in place on the terminal; the JSON below is what a script or agent reads
+            spent = int(time.monotonic() - started)
+            unit = "문항" if state.get("kind") == "generate" else "쪽"
+            sys.stderr.write(f"\r\x1b[2K{term.paint(SPINNER[tick % len(SPINNER)], 'cyan', stream=sys.stderr)} "
+                             f"{JOB_NAMES.get(state.get('kind'), '작업')} {state.get('completed', 0)}/{state.get('total', 0)}{unit}"
+                             f" {term.paint(f'· {spent // 60}분 {spent % 60:02d}초', 'muted', stream=sys.stderr)}")
+            sys.stderr.flush()
+            tick += 1
         time.sleep(2)
+    if live:
+        sys.stderr.write("\r\x1b[2K")
+        done = state["state"] == "completed"
+        sys.stderr.write(f"{term.mark('ok' if done else 'fail' if state['state'] == 'failed' else 'wait', sys.stderr)} "
+                         f"{JOB_NAMES.get(state.get('kind'), '작업')} {state.get('completed', 0)}/{state.get('total', 0)}"
+                         f" {'끝났어요' if done else '멈췄어요' if state['state'] == 'failed' else '아직 하는 중이에요'}\n")
     print(json.dumps({key: state.get(key) for key in ("state", "kind", "completed", "total", "message", "missed") if key in state},
                      ensure_ascii=False, indent=1))
     return 0 if state["state"] != "failed" else 1
@@ -281,7 +310,14 @@ def export(args) -> int:
 
 
 def versions(args) -> int:
-    for row in call("GET", f"/api/worksheets/{args.id}/versions")["versions"]:
+    rows = call("GET", f"/api/worksheets/{args.id}/versions")["versions"]
+    if rows and term.enabled():
+        print(term.table(["판", "저장한 때", "문항", "승인"],
+                         [[f"{row['revision']}", local_time(row["updatedAt"]), f"{row['problemCount']}", f"{row['approvedCount']}"] for row in rows],
+                         right={0, 2, 3}, styles={0: ("cyan",)}))
+        print(term.hint(f"되돌리기: ./ft restore {args.id[:SHORT_ID]} 판"))
+        return 0
+    for row in rows:
         print(f"revision {row['revision']}  {local_time(row['updatedAt'])}  "
               f"{row['problemCount']}문항, 승인 {row['approvedCount']}")
     return 0
@@ -356,10 +392,11 @@ def main(argv: list[str] | None = None) -> int:
             args.id = resolve(args.id)
         return args.handler(args)
     except Refused as error:
-        print(f"서버가 받지 않았어요: {error}")
+        print(f"{term.mark('fail')} 서버가 받지 않았어요: {error}" if term.enabled() else f"서버가 받지 않았어요: {error}")
         return 1
     except OSError as error:
-        print(f"서버에 닿지 못했어요: {error}  (./ft doctor 로 확인해 주세요)")
+        print(f"{term.mark('fail')} 서버에 닿지 못했어요: {error}  {term.hint('(./ft doctor 로 확인해 주세요)')}" if term.enabled()
+              else f"서버에 닿지 못했어요: {error}  (./ft doctor 로 확인해 주세요)")
         return 1
 
 
