@@ -6,8 +6,8 @@
 /* Buttons (DESIGN.md 5.1). Colour never transitions, so a theme switch cannot flash. */
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-block-size: var(--target); padding: 0 var(--space-4);
-  font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm);
+  min-block-size: var(--target); padding: 0 var(--space-3);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--lh-sm);
   color: var(--ink); background: var(--bg-surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   text-decoration: none; overflow-wrap: normal; line-break: strict;
   transition: transform var(--dur-1) var(--ease-out);
@@ -22,6 +22,9 @@
 .button:disabled, .button[aria-disabled="true"] { color: var(--ink-3); background: transparent; border-color: var(--line); cursor: not-allowed; }
 .button.quiet:disabled { border-color: transparent; }
 .button svg, .icon-button svg { flex: none; }
+/* Workbench icons are 16px beside 13px labels (lucide's 20px reads as app chrome). */
+.button svg { inline-size: 16px; block-size: 16px; }
+.icon-button svg { inline-size: 18px; block-size: 18px; }
 .icon-button {
   display: inline-grid; place-items: center; flex: none; inline-size: var(--target); block-size: var(--target);
   padding: 0; color: var(--ink-2); background: transparent; border: 0; border-radius: var(--radius-sm);
@@ -37,8 +40,8 @@
 /* Fields (5.3). :where() keeps these defaults at zero specificity so screen styles still win. The shared size is
    one rule for every text control; at compact width --text-md is 17px, above the 16px iOS zoom threshold (3.2). */
 .field {
-  display: flex; flex-direction: column; gap: var(--space-2); color: var(--ink);
-  font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm);
+  display: flex; flex-direction: column; gap: 6px; color: var(--ink);
+  font-size: var(--text-meta); font-weight: var(--weight-semibold); line-height: var(--lh-sm);
 }
 .field :where(input, textarea, select) { inline-size: 100%; font-weight: var(--weight-regular); }
 .field-hint, .field .muted { color: var(--ink-2); font-weight: var(--weight-regular); }
@@ -48,9 +51,9 @@
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em;
 }
 :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"]), textarea, select) {
-  min-block-size: var(--target); padding: var(--space-2) var(--space-3);
+  min-block-size: var(--target); padding: 5px var(--space-3);
   color: var(--ink); background-color: var(--bg-surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-  font-size: var(--text-md); line-height: var(--lh-md);
+  font-size: var(--text-md); line-height: var(--lh-sm);
 }
 :where(input, textarea)::placeholder { color: var(--ink-3); opacity: 1; }
 :where(select) {
@@ -84,13 +87,13 @@
 
 /* Segmented control (5.2): native radios, so arrow keys move the choice. */
 .segmented {
-  display: flex; gap: var(--space-1); margin: 0; padding: var(--space-1); min-inline-size: 0;
+  display: flex; gap: 2px; margin: 0; padding: 2px; min-inline-size: 0;
   min-block-size: var(--target); background: var(--bg-sunken); border: 0; border-radius: var(--radius-sm);
 }
 .segment { position: relative; flex: 1 1 0; display: flex; min-inline-size: 0; }
 .segment input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; }
 .segment span {
-  flex: 1; display: grid; place-items: center; padding-inline: var(--space-2); min-block-size: 36px;
+  flex: 1; display: grid; place-items: center; padding-inline: var(--space-2); min-block-size: calc(var(--target) - 4px);
   border-radius: var(--radius-xs); color: var(--ink-2); font-size: var(--text-sm); font-weight: var(--weight-medium);
   white-space: nowrap; pointer-events: none;
 }
@@ -102,7 +105,7 @@
 
 /* Notice (5.4): kind colour on the icon and wash, neutral ink for the text. */
 .notice {
-  display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3);
   color: var(--ink); background: var(--warning-wash); border-radius: var(--radius-md);
   font-size: var(--text-sm); line-height: var(--lh-sm); line-break: strict;
 }

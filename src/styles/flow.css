@@ -1,17 +1,17 @@
 /* Workspace flow pages (DESIGN.md 6.3-6.6): page title, upload, frame select, job card, document toolbar. */
 
-.page-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-6); }
+.page-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-4); }
 .page-title h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-xl); }
-.page-title-meta { font-size: var(--text-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.page-title-meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* Upload well (5.13) */
 .upload-well {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
-  padding: var(--space-12) var(--space-6); margin-block: var(--space-6);
+  padding: var(--space-8) var(--space-5); margin-block: var(--space-4);
   background: var(--bg-canvas); border: 1px dashed var(--line-strong); border-radius: var(--radius-md); text-align: center;
 }
 .upload-well.dragging { border-color: var(--accent-text); background: var(--accent-wash); }
-.upload-well h2 { margin: var(--space-3) 0 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
+.upload-well h2 { margin: var(--space-2) 0 0; font-size: var(--text-md); line-height: var(--lh-lg); }
 .upload-well p { margin: 0; font-size: var(--text-sm); color: var(--ink-2); }
 .upload-well .button.primary { margin-block-start: var(--space-3); }
 .upload-icon { color: var(--ink-3); }
@@ -19,7 +19,7 @@
 /* Dragging a file is a pointer gesture; on a touch screen the hint names something the teacher cannot do. */
 @media (hover: none) and (pointer: coarse) { .upload-hint { display: none; } }
 .upload-alternatives { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); }
-.upload-well.workspace-empty { max-inline-size: 640px; margin: var(--space-12) auto; }
+.upload-well.workspace-empty { max-inline-size: 560px; margin: var(--space-6) auto; }
 /* Reloading ?worksheet=: the empty state must not flash before the saved worksheet arrives (R8). */
 .workspace-opening {
   display: flex; align-items: center; justify-content: center; gap: var(--space-3);
@@ -39,7 +39,7 @@
 /* A scan that has not been read yet: reading it is the page's one primary action. */
 .transcribe-action {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); flex-wrap: wrap;
-  padding: var(--space-4) var(--space-5); margin-block: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4); margin-block: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md);
 }
 .transcribe-action > div { flex: 1 1 18rem; display: flex; flex-direction: column; gap: var(--space-1); }
 .transcribe-action strong { font-size: var(--text-md); }
@@ -51,7 +51,7 @@
 .problem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--space-4); }
 .problem-tile {
   display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3);
-  padding: var(--space-6); min-block-size: 180px; text-align: start; color: var(--ink);
+  padding: var(--space-4); min-block-size: 180px; text-align: start; color: var(--ink);
   background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md);
 }
 .problem-tile-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
@@ -75,7 +75,7 @@
 .frame-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-8); padding: 0; border: 0; }
 .frame-cards legend { margin-block-end: var(--space-3); padding: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .frame-option {
-  position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5);
+  position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
   background: var(--bg-surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
   cursor: pointer; line-break: strict;
 }
@@ -100,7 +100,7 @@
 }
 .frame-option.selected .frame-miniature li::before { background: var(--bg-surface); color: var(--accent-text); }
 .blocking-list { display: flex; flex-direction: column; gap: var(--space-3); }
-.blocking-list:not(:empty) { margin-block-end: var(--space-6); }
+.blocking-list:not(:empty) { margin-block-end: var(--space-4); }
 .frame-section > .notice { margin-block: var(--space-4); }
 
 /* Job card (5.12, 6.5): pinned under the step bar only while the job runs. In the editor the toolbar holds that
@@ -108,7 +108,7 @@
 .job-card {
   position: sticky; inset-block-start: var(--chrome-block); z-index: calc(var(--z-sticky) - 1);
   display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-4) var(--space-5); margin-block-end: var(--space-6);
+  padding: var(--space-3) var(--space-4); margin-block-end: var(--space-4);
   background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md);
 }
 .job-card.done, .workspace-body:has(.document-toolbar) > .job-card { position: static; }
@@ -146,7 +146,7 @@
 /* A grid item with auto margins shrinks to its content; the explicit width keeps the paper from jumping as blocks
    open and close. */
 .editor-paper { inline-size: 100%; max-inline-size: calc(var(--measure-doc) + 2 * var(--space-10)); margin-inline: auto; padding: var(--space-10); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); min-inline-size: 0; }
-.editor-problem { padding: var(--space-4); margin-block-end: var(--space-6); background: var(--bg-sunken); border-radius: var(--radius-sm); font-size: var(--text-md); line-height: var(--lh-md); }
+.editor-problem { padding: var(--space-4); margin-block-end: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-sm); font-size: var(--text-md); line-height: var(--lh-md); }
 .editor-problem p { margin: 0; }
 .doc-kind { display: block; margin-block-end: var(--space-1); font-size: var(--text-meta); color: var(--ink-2); font-weight: var(--weight-medium); }
 .editor-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-block: var(--space-12); text-align: center; }
@@ -157,7 +157,7 @@
 @media (max-width: 680px) {
   .page-title { margin-block-end: var(--space-4); }
   .page-title h2 { font-size: var(--text-xl); }
-  .upload-well { padding: var(--space-8) var(--space-4); }
+  .upload-well { padding: var(--space-5) var(--space-4); }
   .view-toolbar { align-items: stretch; }
   .view-toolbar .segmented { flex: 1 1 100%; }
   .document-toolbar { position: static; }

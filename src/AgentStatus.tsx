@@ -15,12 +15,13 @@ export const useAgent = () => useContext(AgentStatusContext);
 
 const BACKEND_NAMES: Readonly<Record<string, string>> = { claude: "Claude", codex: "Codex" };
 
-/** What the top bar says while something is connected: the first worker by name, and how many more there are. A
- * skill-driven agent (or one this screen does not know) is just "에이전트". */
+/** What the top bar says while something is connected: every kind of worker by name, and how many answer when
+ * there is more than one ("Claude 2개 연결됨" for one worker running two at once). A skill-driven agent (or one
+ * this screen does not know) is just "에이전트". */
 export function connectedLabel(status: AgentStatus): string {
-  const [first, ...others] = status.workers;
-  const name = (first ? BACKEND_NAMES[first.backend] : undefined) ?? "에이전트";
-  return others.length ? `${name} 외 ${others.length}개 연결됨` : `${name} 연결됨`;
+  const names = [...new Set(status.workers.map((worker) => BACKEND_NAMES[worker.backend] ?? "에이전트"))];
+  const who = names.length ? names.join("·") : "에이전트";
+  return status.workers.length > 1 ? `${who} ${status.workers.length}개 연결됨` : `${who} 연결됨`;
 }
 
 const COPIED_MS = 2000;
@@ -114,12 +115,13 @@ export function AgentHelp({ className = "button quiet", align = "start", childre
   </div>;
 }
 
-/** The top bar's connection state. Connected: a quiet line naming what answers. Not connected: a button that
- * opens the help. On an API key, or before the first answer, nothing. */
-export function AgentIndicator() {
+/** The top bar's connection state. Connected: a quiet line naming what answers (`missingOnly` leaves that to the
+ * status bar). Not connected: a button that opens the help. On an API key, or before the first answer, nothing. */
+export function AgentIndicator({ missingOnly = false }: { readonly missingOnly?: boolean }) {
   const status = useAgent();
   if (status?.provider !== "agent") return null;
   if (status.connected) {
+    if (missingOnly) return null;
     return <span className="agent-state" role="status"><Plug size={20} strokeWidth={1.75} aria-hidden />
       <span className="agent-label">{connectedLabel(status)}</span></span>;
   }

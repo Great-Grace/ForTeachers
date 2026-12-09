@@ -19,13 +19,13 @@
 .pdf-preview-frame.pdf-frame-pending { opacity: 0; }
 /* iOS Safari: no frame, a short note and the link that opens the whole sheet (the frame would show one page). */
 .pdf-frame-wrap.unframed { block-size: auto; }
-.pdf-open-only { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6); text-align: center; }
+.pdf-open-only { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-4); text-align: center; }
 .pdf-open-only a.button { text-decoration: none; }
 /* A sheet-shaped skeleton on a neutral canvas: a blank dark frame while the PDF was fetching read as a broken
    page, not as loading (F12). */
 .pdf-loading {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: var(--space-3); padding: var(--space-6); background: var(--bg-canvas);
+  gap: var(--space-3); padding: var(--space-4); background: var(--bg-canvas);
 }
 .pdf-loading-sheet {
   display: flex; flex-direction: column; gap: var(--space-2); inline-size: min(360px, 68%); padding: var(--space-8) var(--space-6);

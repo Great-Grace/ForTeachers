@@ -13,8 +13,8 @@
 }
 .problem-item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2);
-  min-block-size: 52px; padding: var(--space-3); text-align: start; color: var(--ink);
-  background: transparent; border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--lh-sm);
+  min-block-size: var(--target); padding: 6px var(--space-2); text-align: start; color: var(--ink);
+  background: transparent; border: 0; border-radius: var(--radius-xs); font-size: var(--text-sm); line-height: var(--lh-sm);
 }
 .problem-item-heading { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; font-weight: var(--weight-semibold); }
 .problem-item-heading > span { white-space: nowrap; }
@@ -62,7 +62,7 @@
 .problem-figures { display: flex; flex-direction: column; gap: var(--space-3); }
 .problem-figures .figure-strip { margin: 0; }
 
-.memo-block { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.memo-block { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); }
 .memo-block h3 { margin: 0; font-size: var(--text-md); }
 .memo-block p { margin: 0; }
 .confirm-bar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
@@ -78,7 +78,7 @@
 .confirm-control span { padding-block-start: 2px; }
 
 /* Figure section (6.3): a titled card, never a notice that holds a form. */
-.figure-section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.figure-section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); }
 .figure-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); inline-size: 100%; }
 .figure-section h3 { margin: 0; font-size: var(--text-md); }
 .figure-section p { margin: 0; }

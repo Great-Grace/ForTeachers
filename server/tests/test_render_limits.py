@@ -82,14 +82,14 @@ class RenderLimitsTests(unittest.TestCase):
             self.assertIn("문항 수를 줄여", ctx.exception.message)
 
         sleeper = [sys.executable, "-c", "import time; time.sleep(5)"]
-        with (patch("server.pdf_export._worker_command", return_value=sleeper),
+        with (patch("server.typst_worker._worker_command", return_value=sleeper),
               patch("server.pdf_export.WORKER_TIMEOUT", 0.05),
               self.assertRaises(APIError) as ctx):
             build_pdf(ws, "teacher")
         self.assertEqual(ctx.exception.status, 503)
         self.assertEqual(ctx.exception.code, "render_failed")
 
-        with patch("server.pdf_export._worker_command", return_value=[sys.executable, "-c", "import sys; sys.exit(1)"]):
+        with patch("server.typst_worker._worker_command", return_value=[sys.executable, "-c", "import sys; sys.exit(1)"]):
             with self.assertRaises(APIError) as ctx:
                 build_pdf(ws, "teacher")
             self.assertEqual(ctx.exception.status, 503)
@@ -108,7 +108,7 @@ class RenderLimitsTests(unittest.TestCase):
         }
         for reason, code in cases.items():
             with (self.subTest(reason),
-                  patch("server.pdf_export._worker_command", return_value=[sys.executable, "-c", code]),
+                  patch("server.typst_worker._worker_command", return_value=[sys.executable, "-c", code]),
                   self.assertLogs("server.pdf_export", "WARNING") as logs,
                   self.assertRaises(APIError) as ctx):
                 build_pdf(ws, "teacher")
@@ -121,10 +121,13 @@ class RenderLimitsTests(unittest.TestCase):
               self.assertRaises(typst_worker.TypstWorkerError) as refused):
             typst_worker.compile_source("x", fonts=[], root=None, timeout=5)
         self.assertEqual(refused.exception.reason, "unavailable")
-        with (patch("server.typst_worker.compile_source", side_effect=refused.exception),
+        # The export goes through that check too: it once passed its own child command, which skipped it
+        with (patch("server.typst_worker.sandbox.refused", return_value=True),
+              patch("server.typst_worker._sandboxed") as child,
               self.assertRaises(APIError) as ctx):
             build_pdf(ws, "teacher")
         self.assertEqual(ctx.exception.message, RENDER_FAILED["unavailable"])
+        child.assert_not_called()  # no Typst child was started
 
     def test_signal_through_bubblewrap_reads_as_the_signal(self) -> None:
         """bubblewrap outlives its child and exits with 128 + the signal's number."""

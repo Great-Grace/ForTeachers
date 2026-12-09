@@ -8,7 +8,7 @@
 .doc-blocks { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
 .solution-block { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
 .solution-block:first-child { padding-block-start: 0; border-block-start: 0; }
-.solution-block.teacher-only { margin-block: var(--space-2); padding: var(--space-4) var(--space-5); background: var(--bg-sunken); border-radius: var(--radius-md); border-block-start: 0; }
+.solution-block.teacher-only { margin-block: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); border-block-start: 0; }
 .solution-block.locked .block-heading { color: var(--ink-2); }
 .block-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-block-size: var(--target); }
 .block-head .doc-kind { margin: 0; }
@@ -47,10 +47,10 @@ button.button.quiet.add-step { align-self: flex-start; border: 1px dashed var(--
 button.button.quiet.add-step:hover:not(:disabled) { background: var(--bg-sunken); }
 
 /* Review panel (5.8) */
-.proof-review { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.proof-review { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .proof-review h3 { margin: 0 0 var(--space-2); }
 .proof-review p { margin: 0; }
-.review-panel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.review-panel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); }
 .review-panel h3 { margin: 0; font-size: var(--text-md); }
 .review-panel p { margin: 0; }
 .approved-line { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--success); }
@@ -86,7 +86,7 @@ button.button.quiet.add-step:hover:not(:disabled) { background: var(--bg-sunken)
 @media (hover: none) { .block-toolbar { opacity: 1; } }
 
 /* 풀이 방법 (ADR-012): the paths the engine weighed, framed like the proof review; the chosen one is a sentence. */
-.methods-panel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.methods-panel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .methods-panel h3 { margin: 0; font-size: var(--text-md); }
 .methods-panel p { margin: 0; }
 .methods-loading { display: inline-flex; align-items: center; gap: var(--space-2); }

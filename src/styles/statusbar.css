@@ -1,0 +1,49 @@
+/* The workbench status bar (DESIGN.md 6.0): one 26px line under the whole shell, monospace counters, a dot per state.
+   Modelled on an editor's status bar: no fills or cards, the line above it is the only edge. */
+.statusbar {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0;
+  block-size: var(--statusbar-height); padding-inline: var(--space-3);
+  color: var(--ink-2); background: var(--bg-canvas); border-block-start: 1px solid var(--line);
+  font-size: var(--text-meta); line-height: 1; white-space: nowrap;
+}
+.status-item { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
+.status-mono { font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.status-counts { margin-inline-start: var(--space-1); }
+.status-spacer { flex: 1; }
+.status-dot { flex: none; inline-size: 7px; block-size: 7px; border-radius: var(--radius-full); background: var(--ink-3); }
+.status-dot.ok { background: var(--success); }
+.status-dot.busy { background: var(--info); animation: status-pulse 1.2s ease-in-out infinite alternate; }
+.status-dot.warn { background: var(--warning); }
+@keyframes status-pulse { from { opacity: 1; } to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .status-dot.busy { animation: none; } }
+.statusbar .agent-anchor { block-size: 100%; }
+.status-button {
+  block-size: 100%; padding: 0 var(--space-2); margin-inline: calc(-1 * var(--space-2));
+  color: var(--warning); background: transparent; border: 0; border-radius: 0; font-size: inherit;
+}
+@media (hover: hover) { .status-button:hover { background: var(--bg-sunken); } }
+/* The help opens upward from the bottom line. */
+.statusbar .agent-help { inset-block: auto calc(100% + var(--space-1)); white-space: normal; }
+.status-meter { inline-size: 56px; block-size: 4px; border-radius: var(--radius-full); background: var(--bg-sunken); overflow: hidden; }
+.status-meter > span { display: block; block-size: 100%; background: var(--info); transition: inline-size var(--dur-3) var(--ease-out); }
+/* A narrow pane keeps the agent and the job; the server address and version give way first. */
+@media (max-width: 560px) {
+  .statusbar > .status-item:first-child, .status-version, .status-counts { display: none; }
+}
+@media print { .statusbar { display: none; } }
+
+/* The terminal commands under the start choices: a plain ruled list in monospace, no card. */
+.terminal-hints { max-inline-size: 560px; margin: 0 auto var(--space-8); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.terminal-hints h2 { margin: 0 0 var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-semibold); letter-spacing: .02em; color: var(--ink-3); }
+.terminal-hints dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+.terminal-hints dl > div { display: contents; }
+.terminal-hints dd { margin: 0; font-size: var(--text-meta); color: var(--ink-2); align-self: center; }
+.terminal-hints code, .terminal-hints p code { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--ink); }
+.terminal-hints dt code { display: inline-block; padding: 2px var(--space-2); background: var(--bg-sunken); border-radius: var(--radius-xs); }
+.terminal-hints p { margin: var(--space-3) 0 0; font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--ink-3); }
+
+/* A finger needs 44px: the bottom line stays thin, the button's hit area reaches above it (DESIGN 8). */
+@media (pointer: coarse) {
+  .status-button { position: relative; }
+  .status-button::before { content: ""; position: absolute; inset: -20px 0 0; }
+}
