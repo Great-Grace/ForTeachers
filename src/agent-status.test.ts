@@ -149,9 +149,13 @@ describe("AgentIndicator", () => {
     expect(container.textContent).toBe("에이전트 연결됨");
   });
 
-  it("names the first of several and counts the rest", async () => {
+  it("names every kind of worker once and counts them", async () => {
     await show(connected("codex", "claude", "skill"));
-    expect(container.textContent).toBe("Codex 외 2개 연결됨");
+    expect(container.textContent).toBe("Codex·Claude·에이전트 3개 연결됨");
+    await show(connected("claude", "claude"));
+    expect(container.textContent).toBe("Claude 2개 연결됨");
+    await show(connected("replay", "skill"));
+    expect(container.textContent).toBe("에이전트 2개 연결됨");
   });
 
   it("offers the help while nothing is connected", async () => {

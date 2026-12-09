@@ -1,36 +1,36 @@
-/* Design tokens, docs/product/DESIGN.md v2 sections 2-4. Light is the default; dark applies on screen
+/* Design tokens, docs/product/DESIGN.md v3 (workbench) sections 2-4. Light is the default; dark applies on screen
    under prefers-color-scheme (unless data-theme="light") or data-theme="dark". Print keeps light. */
 :root {
   color-scheme: light;
-  --bg-canvas: #F6F5F1;
+  --bg-canvas: #F2F2EF;
   --bg-surface: #FFFFFF;
-  --bg-sunken: #EFEEE8;
+  --bg-sunken: #EAEAE6;
   --bg-raised: #FFFFFF;
-  --ink: #1F201D;
-  --ink-2: #56574F;
-  --ink-3: #6E6E66;
-  --line: #E3E1D9;
-  --line-strong: #8C897E;
-  --accent: #2F3A32;
-  --accent-hover: #3C4A3F;
+  --ink: #191A18;
+  --ink-2: #4E504B;
+  --ink-3: #656761;
+  --line: #DDDDD7;
+  --line-strong: #8A8B84;
+  --accent: #23302A;
+  --accent-hover: #33443B;
   --accent-ink: #FFFFFF;
-  --accent-wash: #E7EEE8;
-  --accent-text: #2B5A39;
-  --success: #2C6A3C;
-  --success-wash: #E5F0E7;
+  --accent-wash: #E3ECE6;
+  --accent-text: #22673D;
+  --success: #24683A;
+  --success-wash: #E2EFE5;
   --warning: #7A520F;
-  --warning-wash: #FAF0D8;
+  --warning-wash: #F7EDD3;
   --danger: #A3372A;
-  --danger-wash: #FAEAE6;
+  --danger-wash: #F8E7E3;
   --danger-ink: #FFFFFF;
   --info: #2A5A86;
-  --info-wash: #E6EEF7;
-  --focus: #3B6B49;
-  --scrim: rgb(22 22 21 / .44);
+  --info-wash: #E4ECF5;
+  --focus: #2F6F48;
+  --scrim: rgb(16 17 16 / .40);
   --elev-0: none;
   --elev-1: 0 1px 0 var(--line);
-  --elev-2: 0 4px 16px rgb(31 32 29 / .08), 0 1px 2px rgb(31 32 29 / .06);
-  --elev-3: 0 16px 48px rgb(31 32 29 / .16), 0 2px 6px rgb(31 32 29 / .08);
+  --elev-2: 0 0 0 1px var(--line), 0 6px 16px rgb(25 26 24 / .08);
+  --elev-3: 0 0 0 1px var(--line), 0 16px 40px rgb(25 26 24 / .16);
   /* Figures, PDFs and the specimen sheet are printed matter: white paper in both themes. */
   --paper-print: #FFFFFF;
 
@@ -41,14 +41,14 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --text-caption: 12px;
-  --text-meta: 13px;
-  --text-sm: 14px;
-  --text-md: 16px;
-  --text-lg: 18px;
-  --text-xl: 22px;
-  --text-2xl: 28px;
-  --text-3xl: 40px;
+  --text-caption: 11px;
+  --text-meta: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-xl: 19px;
+  --text-2xl: 23px;
+  --text-3xl: 30px;
   --lh-caption: 1.4;
   --lh-meta: 1.45;
   --lh-sm: 1.5;
@@ -70,18 +70,20 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  --nav-width: 248px;
-  --rail-width: 232px;
-  --topbar-height: 56px;
+  --nav-width: 232px;
+  --rail-width: 216px;
+  --topbar-height: 44px;
+  --statusbar-height: 26px;
   --measure-doc: 720px;
   --content-max: 1120px;
   --workspace-max: 1440px;
-  --target: 44px;
+  /* A workbench is used with a mouse beside a terminal: 32px rows there; touch screens keep 44px (below). */
+  --target: 32px;
 
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
   --radius-full: 999px;
 
   --dur-1: 120ms;
@@ -104,15 +106,15 @@
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg-canvas: #161615;
-    --bg-surface: #1E1E1C;
-    --bg-sunken: #272724;
-    --bg-raised: #2A2A27;
-    --ink: #EEEDE8;
-    --ink-2: #B8B7AF;
-    --ink-3: #9A998F;
-    --line: #33332E;
-    --line-strong: #76756B;
+    --bg-canvas: #101211;
+    --bg-surface: #171918;
+    --bg-sunken: #1F2220;
+    --bg-raised: #232624;
+    --ink: #E9EBE7;
+    --ink-2: #B3B7B0;
+    --ink-3: #959A92;
+    --line: #2C302D;
+    --line-strong: #6E746C;
     --accent: #D5E3D7;
     --accent-hover: #C2D5C6;
     --accent-ink: #18201A;
@@ -136,15 +138,15 @@
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg-canvas: #161615;
-    --bg-surface: #1E1E1C;
-    --bg-sunken: #272724;
-    --bg-raised: #2A2A27;
-    --ink: #EEEDE8;
-    --ink-2: #B8B7AF;
-    --ink-3: #9A998F;
-    --line: #33332E;
-    --line-strong: #76756B;
+    --bg-canvas: #101211;
+    --bg-surface: #171918;
+    --bg-sunken: #1F2220;
+    --bg-raised: #232624;
+    --ink: #E9EBE7;
+    --ink-2: #B3B7B0;
+    --ink-3: #959A92;
+    --line: #2C302D;
+    --line-strong: #6E746C;
     --accent: #D5E3D7;
     --accent-hover: #C2D5C6;
     --accent-ink: #18201A;
@@ -166,15 +168,20 @@
   }
 }
 
-/* Compact (<= 680px): body and secondary text step up for phones (section 3.2). */
-@media (max-width: 680px) {
+@media (pointer: coarse) {
+  :root { --target: 44px; --topbar-height: 52px; }
+}
+
+/* Compact (<= 680px) on a touch screen: body and secondary text step up for phones (section 3.2). A narrow pane
+   beside a terminal, used with a mouse, keeps the workbench sizes. */
+@media (max-width: 680px) and (pointer: coarse) {
   :root {
-    --text-caption: 13px;
-    --text-meta: 14px;
-    --text-sm: 15px;
-    --text-md: 17px;
-    --text-xl: 20px;
-    --text-2xl: 24px;
-    --text-3xl: 28px;
+    --text-caption: 12px;
+    --text-meta: 13px;
+    --text-sm: 14px;
+    --text-md: 16px;
+    --text-xl: 19px;
+    --text-2xl: 22px;
+    --text-3xl: 26px;
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const DRAWER_QUERY = "(max-width: 1023px)";
+const DRAWER_QUERY = "(max-width: 719px)";
 
 // The navigation becomes a drawer below 1024px. While open it is a modal dialog: the main column is inert,
 // Escape closes it, and focus returns to the control that opened it. On wide screens it stays a plain aside.

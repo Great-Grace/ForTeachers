@@ -337,7 +337,20 @@ def backend(name: str, model: str | None, timeout: float, replay: str | None):
 # --- commands -----------------------------------------------------------------------------------------------------
 
 def say(text: str) -> None:
-    print(time.strftime("%H:%M:%S"), text, flush=True)
+    import term  # the sibling module; only for the terminal's colours
+    print(term.paint(time.strftime("%H:%M:%S"), "muted"), text, flush=True)
+
+
+def stage_line(stage: str, note: str, seconds: float, kept: bool) -> str:
+    """One answered request as the log shows it: the stage, what happened and how long it took. On a terminal the
+    stage is a coloured tag and the outcome a mark; in a file or pipe the line keeps its plain shape."""
+    import term
+    plain = f"[{stage}] {note} · {seconds:.0f}초" + ("" if kept else " · 서버가 받지 않음")
+    if not term.enabled():
+        return plain
+    ok = kept and not note.startswith(("실패", "답을 보내지"))
+    tail = term.paint(f"{seconds:>4.0f}초", "muted") + ("" if kept else " " + term.paint("서버가 받지 않음", "yellow"))
+    return f"{term.mark('ok' if ok else 'fail')} {term.paint(f'{stage:<11}', 'cyan')} {note if ok else term.paint(note, 'red')}  {tail}"
 
 
 LOG: Path | None = None  # where record() writes; run/answer set it from --log (default below, "off" for none)
@@ -409,7 +422,7 @@ def _loop(index: int, engine, stop: threading.Event) -> None:
             kept = send(request["id"], worker, answer)
         except OSError as error:
             kept, note = False, f"답을 보내지 못함({error})"
-        say(f"[{request['stage']}] {note} · {time.monotonic() - started:.0f}초" + ("" if kept else " · 서버가 받지 않음"))
+        say(stage_line(request["stage"], note, time.monotonic() - started, kept))
         record(request, answer, time.monotonic() - started, kept, image is not None, engine.name)
         if answer.get("error") == "quota":
             say("구독 사용 한도에 닿은 것 같아요. 5분 쉬었다가 다시 받아요.")

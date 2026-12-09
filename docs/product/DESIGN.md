@@ -9,6 +9,33 @@ Updated: 2026-11-01 (use-case pass, section 11). v2 dated 2026-10-27; supersedes
 > 10 to 18 are dated audit records: they still name auth and landing screens that existed
 > then, and their capture files were never part of this repository.
 
+## v3: the workbench (2026-12-09)
+
+The dashboard is a workbench that sits beside the teacher's terminal or agent, often in a side pane 600-900px wide,
+not a web service. v3 changes the shell and the tokens; everything else in this document still holds. Where a value
+below differs from `src/styles/tokens.css`, the file is the contract.
+
+- **Density.** Text steps 11/12/13/15/16/19/23/30px (compact phones one step up). Rows, buttons and fields are 32px
+  under a fine pointer (`--target`), 44px under `(pointer: coarse)`; the top bar is 44px. Radii 3/5/7/9px. Panels use
+  16px padding, not 20-24.
+- **Surfaces.** Cooler neutrals (`--bg-canvas #F2F2EF`, dark `#101211`), 1px borders instead of shadows; popovers keep
+  a light shadow over their border. Same green-ink accent.
+- **Shell.** The sidebar stays from 720px (188px wide up to 1023px, 232px above); only below 720px is it a drawer. The
+  selected worksheet is marked by a 2px accent edge. Steps are tabs on the header's bottom edge, the open one underlined
+  (JupyterLab's active tab, an editor's view switcher). Counts, ids and times are set in the monospace face.
+- **Status bar.** One 26px line under the whole shell (VS Code's status bar): server address, who answers the model
+  work with how many requests are answered and waiting, the running job with a meter, and the version. Not connected
+  is a warning-coloured button that opens the connection help upward. The top bar shows the agent only when it is
+  missing.
+- **Start view.** Under the upload well, the same work as terminal commands (`./ft list`, `new`, `make`, `export`).
+- **Terminal (`./ft`).** On a terminal only (not under `NO_COLOR` or `TERM=dumb`, always under `FORCE_COLOR`): aligned
+  tables with a dim underlined header (`list`, `versions`), ✓/✗/! marks (`doctor`, the worker log), a one-line
+  spinner on stderr for `job --wait`, and the next command in grey. A pipe or file gets the old plain lines, which is
+  what agents read. `agent/term.py` holds the rules.
+
+References: OpenHands' web UI (borders over shadows, small type steps), bolt.diy's workbench header, VS Code's status
+bar and welcome-view guidelines, JupyterLab's active tab, GitHub CLI's table printer, no-color.org and clig.dev.
+
 This is the contract for tokens, type and shell, the workspace screens, and the account
 and error pages. Section 10 is the audit that motivated it; every defect there cites a
 capture by file name. File names follow `<screen>-<width>-<theme>.png`, with an `-end`

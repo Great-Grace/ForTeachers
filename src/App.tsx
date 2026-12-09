@@ -4,7 +4,7 @@ import { allApproved, canExport, problemLabel } from "./worksheet-rules";
 import type { Edition } from "./doc-blocks";
 import type { Worksheet } from "./harness-contracts";
 import { AlertDialog, Toast } from "./controls";
-import { Button, JobProgress, Notice, WorkspaceHeader, WorkspaceNavigation } from "./ui";
+import { Button, JobProgress, Notice, RecentWorksheets, WorkspaceHeader, WorkspaceNavigation } from "./ui";
 import { PrintDocument } from "./document";
 import { WorksheetView } from "./WorksheetView";
 import { UploadWell } from "./UploadWell";
@@ -24,6 +24,7 @@ import { leave, navigate, STYLE, usePath, WORKSPACE } from "./router";
 import { SAMPLE_WORKSHEET, sampleFile } from "./sample";
 import { AgentStatusContext } from "./AgentStatus";
 import { useAgentStatus } from "./useAgentStatus";
+import { StatusBar, TerminalHints } from "./StatusBar";
 import "./styles/shell.css";
 import "./styles/message.css";
 import "./styles/workspace.css";
@@ -167,6 +168,7 @@ export function App() {
         <StylePage focusPage={path !== enteredAt} />
       </div>
     </main>
+    <StatusBar job={null} />
   </div></AgentStatusContext.Provider>;
 
 
@@ -225,14 +227,16 @@ export function App() {
           </> : restoring ? <div className="workspace-opening" role="status">
             <LoaderCircle size={24} strokeWidth={1.75} aria-hidden className="spin" />
             <p>해설지를 여는 중…</p>
-          </div> : worksheets.length ? <UploadWell className="workspace-empty" busy={busy === UPLOAD_LABEL} disabled={locked}
+          </div> : worksheets.length ? <><RecentWorksheets worksheets={worksheets} locked={locked} onOpen={openWorksheet} /><UploadWell className="workspace-empty" busy={busy === UPLOAD_LABEL} disabled={locked}
             title="새 문제지를 올려 주세요" hint="만들던 해설지는 내 해설지 목록에서 열 수 있어요."
             onFile={w.startWithFile} onManual={w.startManual}
             onSample={() => w.startWithFile(sampleFile(), SAMPLE_WORKSHEET.title)} />
+            <TerminalHints /></>
             : <GettingStarted busy={busy === UPLOAD_LABEL} disabled={locked} onFile={w.startWithFile} onManual={w.startManual}
               onSample={() => w.startWithFile(sampleFile(), SAMPLE_WORKSHEET.title)} onStyle={openStyle} />}
         </div>
       </main>
+      <StatusBar job={job} />
     </div>
     {worksheet ? <PrintOnly worksheet={worksheet} edition={edition} ready={!dirty && !conflict} /> : null}
     {worksheet ? <AlertDialog open={confirmDelete} tone="danger"

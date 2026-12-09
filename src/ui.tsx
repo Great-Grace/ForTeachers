@@ -63,6 +63,21 @@ export function WorkspaceNavigation({ worksheetId, worksheets, locked, open, pan
       {onStyle ? <Button variant="quiet" onClick={onStyle} aria-current={styleActive ? "page" : undefined}><SlidersHorizontal {...icon} />내 해설 스타일</Button> : null}</footer>
   </aside>;
 }
+/** The saved worksheets on the start view of a narrow pane, where the sidebar is a drawer: the list a workbench
+ * opens on, one row each with its count and time, instead of a menu button the teacher has to find first. */
+export function RecentWorksheets({ worksheets, locked, onOpen }: {
+  readonly worksheets: readonly WorksheetSummary[];
+  readonly locked: boolean;
+  readonly onOpen: (id: string) => void;
+}) {
+  if (!worksheets.length) return null;
+  return <nav className="home-recent" aria-label="최근 해설지"><h2>내 해설지</h2>
+    <ul>{worksheets.slice(0, 6).map((item) => <li key={item.id}>
+      <button type="button" disabled={locked} title={item.title} onClick={() => onOpen(item.id)}>
+        <strong>{item.title}</strong><span>{item.problemCount}문항</span><span>{timeLabel(item.updatedAt)}</span>
+      </button></li>)}</ul>
+  </nav>;
+}
 /** The worksheet title as a heading that turns into a field: Enter or leaving the field commits, Escape restores. */
 function TitleEditor({ title, disabled, onRename }: {
   readonly title: string;
@@ -129,7 +144,7 @@ export function WorkspaceHeader(props: HeaderProps) {
   return <header className="workspace-topbar"><div className="topbar-row">
     <IconButton className="nav-toggle" label="메뉴 열기" aria-expanded={props.menuOpen} onClick={props.onMenu}><Menu {...icon} /></IconButton>
     <div className="workspace-header">{worksheet ? <TitleEditor title={worksheet.title} disabled={worksheet.locked} onRename={worksheet.onRename} /> : <h1 title={props.title}>{props.title}</h1>}
-      <div className="cluster"><AgentIndicator />{worksheet ? <>
+      <div className="cluster"><AgentIndicator missingOnly />{worksheet ? <>
         <SaveState busy={worksheet.busy} dirty={worksheet.dirty} />
         {/* aria-disabled, not disabled: the save itself makes the button unavailable, and a disabled element
             would drop the keyboard user who just pressed it onto the page body. */}
