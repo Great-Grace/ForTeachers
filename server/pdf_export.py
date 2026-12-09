@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import logging
 import re
-import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -336,10 +335,6 @@ RENDER_FAILED = {
 }
 
 
-def _worker_command() -> list[str]:
-    return [sys.executable, "-m", "server.typst_worker"]
-
-
 def _compile_typst(
     source: str,
     fonts: list[str],
@@ -348,8 +343,7 @@ def _compile_typst(
 ) -> bytes:
     from server.typst_worker import TypstWorkerError, compile_source
     try:
-        return compile_source(source, fonts=fonts, root=root, timeout=timeout if timeout is not None else WORKER_TIMEOUT,
-                              command=_worker_command())
+        return compile_source(source, fonts=fonts, root=root, timeout=timeout if timeout is not None else WORKER_TIMEOUT)
     except TypstWorkerError as error:
         logging.getLogger(__name__).warning("pdf.render_failed kind=%s reason=%s", error.reason, error)
         raise APIError(503, "render_failed", RENDER_FAILED.get(error.reason, RENDER_FAILED["failed"])) from None
