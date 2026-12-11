@@ -4,15 +4,18 @@
 .problem-rail {
   position: sticky; inset-block-start: calc(var(--chrome-block) + var(--space-4));
   display: flex; flex-direction: column; gap: var(--space-1);
-  max-block-size: calc(100dvh - var(--chrome-block) - var(--space-8)); overflow-y: auto; padding-block-end: var(--space-4);
+  max-block-size: calc(100dvh - var(--chrome-block) - var(--statusbar-height) - var(--space-8)); overflow-y: auto; padding-block-end: var(--space-4);
 }
-/* In the editor the document toolbar sticks under the header too, so the rail starts below it. */
+/* In the editor the document toolbar sticks under the header too, so the rail starts below it. Both heights leave out
+   the status bar: the scroller ends above it, and a rail that ran under it lost its last 10px there. */
 .document-detail .problem-rail {
   inset-block-start: calc(var(--chrome-block) + var(--doc-toolbar-block) + var(--space-4));
-  max-block-size: calc(100dvh - var(--chrome-block) - var(--doc-toolbar-block) - var(--space-8));
+  max-block-size: calc(100dvh - var(--chrome-block) - var(--doc-toolbar-block) - var(--statusbar-height) - var(--space-8));
 }
+/* flex: none: the rail is a column with a maximum height, and rows that may shrink were squeezed into each other
+   once a worksheet had more problems than fit (20 rows at 36px, badges over the text). The rail scrolls instead. */
 .problem-item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2);
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2);
   min-block-size: var(--target); padding: 6px var(--space-2); text-align: start; color: var(--ink);
   background: transparent; border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--lh-sm);
 }
@@ -137,6 +140,10 @@
 }
 @media (max-width: 960px) {
   .list-detail { grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-4); }
+}
+/* A 140px rail fits two or three words: the text takes a second line there, so a row says more than "일차방정식…". */
+@media (min-width: 681px) and (max-width: 960px) {
+  .problem-item-text { -webkit-line-clamp: 2; }
 }
 @media (max-width: 680px) {
   .list-detail { grid-template-columns: 1fr; }

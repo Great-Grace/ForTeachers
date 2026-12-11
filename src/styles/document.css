@@ -55,6 +55,7 @@ button.button.quiet.add-step:hover:not(:disabled) { background: var(--bg-hover);
 .review-panel p { margin: 0; }
 .approved-line { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--success); }
 .approved-line svg { flex: none; }
+.figure-unconfirmed { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .review-blocked { margin: 0; padding: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--ink); background: var(--warning-wash); border-radius: var(--radius-sm); }
 .check-list { display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; margin: 0; padding: 0; list-style: none; }
 .check-row { display: grid; grid-template-columns: 20px 5.5rem minmax(0, 1fr); gap: var(--space-2); align-items: start; font-size: var(--text-sm); line-height: var(--lh-sm); }

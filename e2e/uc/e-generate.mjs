@@ -116,6 +116,20 @@ export default [
         await t.expect(approved.length === 1 && approved[0].startsWith(`${t.approvedNumber}번`), `${t.approvedNumber}번 stays approved after the job ends (rail ${JSON.stringify(approved)})`);
         await t.expect(labels.every((label) => /검토할 초안|승인됨/.test(label)), `every problem has a draft (rail ${JSON.stringify(labels.filter((label) => !/검토할 초안|승인됨/.test(label)))})`);
       });
+      await t.step("20문항 목록의 줄은 겹치지 않고, 창 자체는 스크롤되지 않는다", async () => {
+        // Rows in the rail's max-height column once shrank into each other (36px rows, badges over the next row),
+        // and an unpositioned scroller let the window itself scroll (DESIGN.md v3.2, problem rail).
+        const layout = await t.page.evaluate(() => {
+          const target = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--target"));
+          const rows = [...document.querySelectorAll("nav.problem-rail .problem-item")];
+          const heights = rows.map((el) => el.getBoundingClientRect().height);
+          const squeezed = rows.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => `${el.getAttribute("aria-label")} ${el.clientHeight}/${el.scrollHeight}px`);
+          return { target, rows: rows.length, shortest: Math.min(...heights), squeezed, page: document.scrollingElement.scrollHeight, window: window.innerHeight };
+        });
+        await t.expect(layout.rows === 20 && layout.shortest >= layout.target - 0.5, `every rail row keeps at least the ${layout.target}px target (shortest ${layout.shortest}px of ${layout.rows})`);
+        await t.expect(layout.squeezed.length === 0, `no rail row is shorter than its content (${layout.squeezed.slice(0, 3).join("; ")})`);
+        await t.expect(layout.page <= layout.window + 1, `the window does not scroll (document ${layout.page}px in a ${layout.window}px window)`);
+      });
       await t.step("저장하면 승인과 초안이 함께 저장된다", async () => {
         await save(t);
         await t.notSee("다른 곳에서");

@@ -120,6 +120,9 @@ export function ConflictRecovery({ conflict, busy, error, onCompare, onResolve, 
   const comparison = useRef<HTMLElement>(null);
   const compared = conflict.latest !== null;
   useEffect(() => { if (compared) comparison.current?.focus({ preventScroll: true }); }, [compared]);
+  // The dialog is never a dead end: when the comparison cannot be fetched, the teacher keeps the edits on screen and
+  // decides later; nothing is saved by closing.
+  const later = <Button variant="quiet" disabled={busy} onClick={onDismiss}>나중에 정할게요 (내 편집본 유지)</Button>;
   // biome-ignore lint/a11y/noRedundantRoles: R11 asks the overlay to expose an explicit dialog role; <dialog> implies it.
   return <dialog ref={attach} className="conflict-dialog" role="dialog" aria-modal="true" aria-labelledby={id}
     onCancel={(event) => event.preventDefault()}>
@@ -128,7 +131,10 @@ export function ConflictRecovery({ conflict, busy, error, onCompare, onResolve, 
       <p>최신 저장본과 비교하고 어느 내용으로 작업할지 골라 주세요. 자동으로 덮어쓰지 않아요.</p>
       {error ? <Notice kind="error" tabIndex={-1}><span>{error}</span>
         {onDismissError ? <Button variant="quiet" onClick={onDismissError}>닫기</Button> : null}</Notice> : null}
-      {!conflict.latest || !diff ? <Button disabled={busy} onClick={onCompare}>최신 저장본과 비교</Button> : <>
+      {!conflict.latest || !diff ? <>
+        <Button disabled={busy} onClick={onCompare}>최신 저장본과 비교</Button>
+        <div className="cluster conflict-later">{later}</div>
+      </> : <>
         <section className="conflict-comparison" ref={comparison} tabIndex={-1} aria-label="최신 저장본과 내 편집본 비교">
           <p className="conflict-versions">
             <span className="conflict-version"><span className="conflict-version-label">최신 저장본</span><Badge>{versionName(conflict.latest.revision)}</Badge></span>
@@ -139,16 +145,13 @@ export function ConflictRecovery({ conflict, busy, error, onCompare, onResolve, 
         <Notice title="내 편집본을 고르면">
           최신 저장본의 제목·양식·대상·문항을 이 편집본으로 바꿔요. 아직 저장하지 않아요. 확인한 뒤 직접 저장해 주세요.
         </Notice>
+        {/* One action row, in the order it is read and tabbed: the way out at the start, the two choices at the end. */}
         <div className="cluster conflict-actions">
+          <span className="conflict-later">{later}</span>
           <Button disabled={busy} onClick={() => onResolve(false)}>최신 저장본 사용</Button>
           <Button variant="primary" disabled={busy} onClick={() => onResolve(true)}>내 편집본으로 계속</Button>
         </div>
       </>}
-      {/* The dialog is never a dead end: when the comparison cannot be fetched, the teacher keeps the edits on
-          screen and decides later; nothing is saved by closing. */}
-      <div className="cluster conflict-later">
-        <Button variant="quiet" disabled={busy} onClick={onDismiss}>나중에 정할게요 (내 편집본 유지)</Button>
-      </div>
     </section>
   </dialog>;
 }

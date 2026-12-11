@@ -2,7 +2,7 @@
 
 .page-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-3); }
 .page-title h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-xl); }
-.page-title-meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.page-title-meta { font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* Upload well (5.13) */
 .upload-well {
@@ -34,7 +34,7 @@
 }
 .source-row-icon { color: var(--ink-2); flex: none; }
 .source-row-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1 1 16rem; min-inline-size: 0; font-size: var(--text-sm); color: var(--ink-2); overflow-wrap: anywhere; }
-.source-row-meta { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.source-row-meta { font-size: var(--text-caption); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .source-row-text strong { color: var(--ink); font-weight: var(--weight-semibold); }
 .source-row .button { margin-inline-start: auto; }
 /* A scan that has not been read yet: reading it is the page's one primary action. */
@@ -65,7 +65,7 @@
 }
 .problem-tile-foot { font-size: var(--text-meta); color: var(--ink-2); }
 .problem-tile .problem-tile-empty { color: var(--ink-3); }
-@media (hover: hover) { .problem-tile:hover { border-color: var(--line-strong); background: var(--bg-canvas); } }
+@media (hover: hover) { .problem-tile:hover { border-color: var(--line-strong); background: var(--bg-hover); } }
 /* The step's way forward sits on a rule under the work, so it reads as the end of the page, not a stray button. */
 .stage-footer { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-2); margin-block-start: var(--space-8); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 
@@ -95,7 +95,7 @@
 .frame-option-desc { font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--ink-2); }
 .frame-option.selected { background: var(--accent-wash); border-color: var(--accent-edge); box-shadow: none; }
 .frame-option.selected .frame-option-head strong { color: var(--accent-text); }
-@media (hover: hover) { .frame-option:hover:not(.selected) { background: var(--bg-canvas); border-color: var(--line-strong); } }
+@media (hover: hover) { .frame-option:hover:not(.selected) { background: var(--bg-hover); border-color: var(--line-strong); } }
 /* The frame's block order, read top to bottom like the sheet itself. */
 .frame-miniature { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-1) 0 0; padding: 0; list-style: none; counter-reset: mini; font-size: var(--text-sm); color: var(--ink); }
 .frame-miniature li { display: flex; align-items: center; gap: var(--space-2); }
@@ -136,8 +136,14 @@
 .job-hint { font-size: var(--text-sm); color: var(--ink-2); }
 .job-card .progress-track { block-size: 6px; border-radius: var(--radius-full); background: var(--bg-sunken); overflow: hidden; }
 .job-card .progress-track span { display: block; block-size: 100%; background: var(--accent); border-radius: var(--radius-full); transition: inline-size var(--dur-2) var(--ease-out); }
-.job-missed { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.job-missed li { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--target); font-size: var(--text-sm); }
+/* The missed list starts under the title's text like the message above it, and its columns line up down the list:
+   badges differ in width, and each row's 열기 used to start wherever its own badge ended. */
+.job-missed { display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; list-style: none; }
+.job-card.done .job-missed { margin-inline-start: calc(var(--space-5) + var(--space-2)); }
+.job-missed li { display: flex; align-items: center; gap: var(--space-2); grid-column: 1 / -1; min-block-size: var(--target); font-size: var(--text-sm); }
+@supports (grid-template-columns: subgrid) {
+  .job-missed li { display: grid; grid-template-columns: subgrid; justify-items: start; }
+}
 
 /* Document stage: toolbar and paper (6.6) */
 .document-toolbar {
@@ -170,6 +176,8 @@
   .view-toolbar { align-items: stretch; }
   .view-toolbar .segmented { flex: 1 1 100%; }
   .document-toolbar { position: static; }
+  /* As on 문항 확인: the view switch fills its row on a phone, and the actions take the next one. */
+  .document-toolbar .segmented { flex: 1 1 100%; }
   .editor-paper { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
   .upload-well.workspace-empty { margin-block: var(--space-6); }
 }

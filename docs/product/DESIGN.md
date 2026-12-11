@@ -15,14 +15,14 @@ The dashboard is a workbench that sits beside the teacher's terminal or agent, o
 not a web service. v3 changes the shell and the tokens; everything else in this document still holds. Where a value
 below differs from `src/styles/tokens.css`, the file is the contract.
 
-- **Density.** Text steps 11/12/13/15/17/20/24/30px (compact phones one step up; v3.1 below). Rows, buttons and fields are 32px
+- **Density.** Text steps 11/12/13/15/17/20/24/30px (compact phones one step up; v3.1 and v3.2 below). Rows, buttons and fields are 32px
   under a fine pointer (`--target`), 44px under `(pointer: coarse)`; the top bar is 44px. Radii 4/6/8/12px. Panels use
   16px padding, not 20-24.
 - **Surfaces.** Cooler neutrals (`--bg-canvas #F2F2EF`, dark `#101211`), 1px borders instead of shadows; popovers keep
   a light shadow over their border. Same green-ink accent.
 - **Shell.** The sidebar stays from 720px (188px wide up to 1023px, 232px above); only below 720px is it a drawer. The
   selected worksheet is marked by a 2px accent edge. Steps are tabs on the header's bottom edge, the open one underlined
-  (JupyterLab's active tab, an editor's view switcher). Counts, ids and times are set in the monospace face.
+  (JupyterLab's active tab, an editor's view switcher). Ids, addresses and commands are set in the monospace face (counts beside Korean are not; v3.2).
 - **Status bar.** One 26px line under the whole shell (VS Code's status bar): server address, who answers the model
   work with how many requests are answered and waiting, the running job with a meter, and the version. Not connected
   is a warning-coloured button that opens the connection help upward. The top bar shows the agent only when it is
@@ -64,7 +64,7 @@ Same workbench, same copy and controls; the tokens and the rhythm were tightened
   `--bg-raised-hover` (light `#EDEDE9`, dark `#2D322F`). Dark's sunken tone is darker than a raised surface
   (1.05:1), so a hovered menu row, quick chip or drawer row did not change; the raised tone is 1.13:1 on
   `--bg-raised`, the lightest step that keeps `--ink-3` on it at 4.5:1. A new raised surface sets `--bg-hover` in
-  the same rule as its `--bg-raised` background.
+  the same rule as its `--bg-raised` background. (v3.2 moved both hover tones one step further; values below.)
 - **Raised edge (dark).** `--elev-2`'s 1px ring is `--line-control` in dark (1.6:1 on `--bg-raised`; `--line` was
   1.2:1 and a menu merged with the sunken box under it). Light keeps `--line`, where the shadow carries the edge.
 - **Selected card (light).** `--accent-edge` is `#A9C7B2` (1.8:1 on white): `#BFD5C6` was 1.55:1, fainter than the
@@ -76,7 +76,7 @@ Same workbench, same copy and controls; the tokens and the rhythm were tightened
   edge to `--line-strong` on hover; no shadow when disabled.
 - **Mono face.** Only numbers take `--font-mono`. In a sidebar row, and in the phone start view's 내 해설지 list, the
   count does and the time (`방금 전`) does not: a monospace space is a full cell and read as two spaces between
-  Korean words.
+  Korean words. (v3.2: a count beside Korean leaves the mono face too.)
 - **Phone sheets.** A `<dialog>` laid out as a bottom sheet or a drawer resets `max-inline-size` (the browser's
   default, `100% - 2em - 6px`, leaves a strip of the page beside it): 판본 기록 and the save-conflict dialog.
 - **One left edge.** `--page-gutter` (24px, 16px below 1024px) is the inline padding of the top bar, the step tabs
@@ -100,6 +100,57 @@ Same workbench, same copy and controls; the tokens and the rhythm were tightened
   problems as a ruled list with mono numbers; the upload icon sits on a paper chip.
 - **Not changed.** Copy, control names, `aria-label`s, targets (32px fine pointer, 44px touch), the status bar, the
   phone drawer, the PDF frame (its dark band is the browser's own viewer).
+
+## v3.2: finish pass (2026-12-11)
+
+A second capture pass over every screen and state (first run, upload, 문항 확인 전체/하나씩, 양식, 만드는 중, failures,
+figure lock, 20 problems, export menu, PDF preview, 판본 기록, save conflict, 내 해설 스타일 with a proposal, phone
+drawer) at 1440x900, 900x800 and 390x844 in both themes. Copy, control names and `aria-label`s are unchanged.
+
+- **Hover tones.** `--bg-hover` is its own tone, one step past `--bg-sunken`: light `#E7E7E2` (1.24:1 on paper,
+  1.11:1 on the canvas sidebar, where the sunken tone was 1.05:1 and a hovered row did not show), dark `#272B29`
+  (1.23:1 on `--bg-surface`). `--bg-raised-hover` is light `#E7E7E2`, dark `#343A36` (1.27:1 on `--bg-raised`; was
+  1.13:1). Dark `--ink-3` is `#9EA39B` so tertiary text on a hovered raised row stays at 4.5:1 (4.53; 6.9:1 on
+  `--bg-surface`). Light `--ink-3` on `--bg-hover` is 4.6:1. The problem tiles on 문항 확인 and the frame cards on 해설지
+  양식 take `--bg-hover` too; they painted `--bg-canvas`, which in dark is darker than the surface (1.065:1).
+- **Mono face.** `--font-mono` is for Latin strings a teacher could type or copy: the server address, a command, the
+  version, formula source, a bare step number. A count beside Korean stays in the sans face with tabular figures:
+  `답하는 중 0 · 대기 0` and `해설 2/3문항` in the status bar, `0 / 4 확인` and `1쪽 읽기 전` on 문항 확인, `1쪽` in the
+  source row, `4문항` in the sidebar and the phone list. The mono face has no Hangul, so those words fell back to
+  another font and their spaces were a full cell wide.
+- **Problem rail.** Rows never shrink (`flex: none`); the rail scrolls. With more problems than fit (20 at 900px
+  tall) rows used to be squeezed to 36px with badges over the next row's text. From 681 to 960px, where the rail is
+  140px wide, the text line clamps at two lines instead of one (`일차방정식…` on every row said nothing). Its maximum
+  height leaves out the status bar too: a stuck rail ended at 884px in a 900px window, 10px under the bar's top edge
+  (874px); it now ends 16px above it. UC-E02 checks every row against its content and the window against scrolling.
+- **Scroll owner.** `.workspace-main` is `position: relative`, so the visually hidden headings inside it are laid out
+  in the scroller. They used to be positioned against the window, which made the window itself scrollable (1109px of
+  document in a 900px window on 내 해설 스타일): a wheel turn over the sidebar or a `scrollIntoView` slid the whole
+  shell up and left a blank band under the status bar.
+- **Quiet buttons on cards** (extends v3.1). The job card's 작업 중단, 만들지 못한 문항 보기/접기 and each 열기, a style
+  proposal's 넘기기, the conflict dialog's 나중에 정할게요 and a quiet button inside a notice (the frame step's 그림
+  조건 확인으로) take the outline edge: they sat on a card or a wash as bare bold text.
+- **Job card, missed list.** The list starts under the title's text like the sentence above it, and number, badge
+  and 열기 are columns (subgrid): badges differ in width, so each 열기 used to start at a different x.
+- **Style proposal.** A ruled panel (`--bg-canvas`, `--line` edge) like the other cards that hold actions, not a
+  grey slab; its title is `--text-md`.
+- **Save-conflict dialog.** With the comparison open there is one action row, in the order it is read and tabbed:
+  나중에 정할게요 (내 편집본 유지) at the start, the two choices at the end. It was a third row under them at the
+  opposite edge. On a phone the way out takes its own row and the two choices sit side by side at the bottom edge.
+  Before the comparison, 최신 저장본과 비교 stays first (it takes the dialog's first focus) with the way out beside it.
+- **Review panel.** The figure lock's sentence and 그림 조건 확인으로 are 8px apart (they touched).
+- **Toast.** It floats above the status bar (`--statusbar-height` + 16px from the bottom, 12px on a phone). At 24px
+  it overlapped the bar's top edge by 2px, and at 16px on a phone it covered the bar's text.
+- **Phone editor toolbar.** 편집 | 미리보기 fills its row like 전체 | 하나씩 on 문항 확인; 판본 기록 and 내보내기
+  take the next row.
+- **Brand mark.** `public/favicon.svg` is drawn as shapes on a 32-unit grid with the stem, bar, foot and dot on even
+  units, so they land on whole pixels at 16px and 32px; it no longer needs a font. The square is `--accent`
+  (`#23302A`), and under `prefers-color-scheme: dark` the mark takes dark's accent pair (`#D5E3D7` square,
+  `#18201A` ink) so it does not sink into a dark tab bar. `public/apple-touch-icon.png` (180px, full square: iOS
+  rounds it) is linked from `index.html`.
+- **Not changed, with the reason.** The PDF preview's dark mat is the browser's own PDF viewer inside the frame:
+  the page cannot style it, and cropping or covering it would depend on one browser's viewer layout. The in-app
+  brand chip stays live text in `--font-brand`.
 
 This is the contract for tokens, type and shell, the workspace screens, and the account
 and error pages. Section 10 is the audit that motivated it; every defect there cites a
@@ -191,7 +242,7 @@ Rules:
 |---|---|---|
 | `--font-sans` | `"FT Sans Subset", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif` | All UI and on-screen document text |
 | `--font-math` | KaTeX bundled fonts (unchanged) | Inline and display math |
-| `--font-mono` | `ui-monospace, "SF Mono", Menlo, Consolas, monospace` | LaTeX source fields only |
+| `--font-mono` | `ui-monospace, "SF Mono", Menlo, Consolas, monospace` | Latin strings only: server address, commands, version, LaTeX source (v3.2 "Mono face") |
 
 Pretendard ships self-hosted as woff2 converted from `server/fonts/Pretendard-{Regular,Medium,SemiBold,Bold}.otf`
 (weights 400/500/600/700), with `font-display: swap` and the OFL notice copied next to

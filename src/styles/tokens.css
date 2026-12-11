@@ -1,4 +1,4 @@
-/* Design tokens, docs/product/DESIGN.md v3.1 (workbench) sections 2-4. Light is the default; dark applies on screen
+/* Design tokens, docs/product/DESIGN.md v3.2 (workbench) sections 2-4. Light is the default; dark applies on screen
    under prefers-color-scheme (unless data-theme="light") or data-theme="dark". Print keeps light. */
 :root {
   color-scheme: light;
@@ -6,10 +6,11 @@
   --bg-surface: #FFFFFF;
   --bg-sunken: #EDEDE9;
   --bg-raised: #FFFFFF;
-  /* Hover fill on a raised surface (menu, popover, dialog, drawer). Controls paint var(--bg-hover): it is the sunken
-     tone on the page and this one inside a raised surface, where dark's sunken tone is darker than the surface. */
-  --bg-raised-hover: #EDEDE9;
-  --bg-hover: var(--bg-sunken);
+  /* Hover fills. Controls paint var(--bg-hover): the page tone here, and --bg-raised-hover inside a raised surface
+     (menu, popover, dialog, drawer), which sets --bg-hover to it. Both are one step past --bg-sunken, so a hovered
+     row shows on the canvas sidebar as well as on paper, and --ink-3 on either stays at 4.5:1 or more. */
+  --bg-raised-hover: #E7E7E2;
+  --bg-hover: #E7E7E2;
   --ink: #191A18;
   --ink-2: #4E504B;
   --ink-3: #656761;
@@ -48,6 +49,9 @@
   --paper-print: #FFFFFF;
 
   --font-sans: "FT Sans Subset", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  /* Mono is for Latin strings a teacher could type or copy: an address, a command, a version, formula source, a bare
+     step number. A count beside Korean (4문항, 0 / 4 확인) stays in the sans face with tabular figures: the mono face
+     has no Hangul, so the word fell back to another font and its spaces were a full cell wide. */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-brand: Georgia, serif;
   --weight-regular: 400;
@@ -125,10 +129,11 @@
     --bg-surface: #171918;
     --bg-sunken: #212523;
     --bg-raised: #252927;
-    --bg-raised-hover: #2D322F;
+    --bg-raised-hover: #343A36;
+    --bg-hover: #272B29;
     --ink: #E9EBE7;
     --ink-2: #B3B7B0;
-    --ink-3: #959A92;
+    --ink-3: #9EA39B;
     --line: #323733;
     --line-control: #454A45;
     --line-strong: #6E746C;
@@ -163,10 +168,11 @@
     --bg-surface: #171918;
     --bg-sunken: #212523;
     --bg-raised: #252927;
-    --bg-raised-hover: #2D322F;
+    --bg-raised-hover: #343A36;
+    --bg-hover: #272B29;
     --ink: #E9EBE7;
     --ink-2: #B3B7B0;
-    --ink-3: #959A92;
+    --ink-3: #9EA39B;
     --line: #323733;
     --line-control: #454A45;
     --line-strong: #6E746C;

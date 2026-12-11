@@ -29,8 +29,6 @@
 .saved-item span { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--ink-3); }
 /* Count and time as two columns: a "5문항 · 방금 전" dot string reads as template chrome. */
 .saved-item-meta { display: flex; justify-content: space-between; gap: var(--space-2); inline-size: 100%; font-variant-numeric: tabular-nums; }
-/* The mono face is for the count alone: the time beside it is a Korean phrase, and mono set its space double-wide. */
-.saved-item-meta > span:first-child { font-family: var(--font-mono); }
 .saved-item.selected { background: var(--bg-surface); box-shadow: inset 2px 0 0 var(--accent-text), 0 0 0 1px var(--line), var(--shadow-control); }
 .saved-item.selected strong { color: var(--accent-text); }
 .nav-footer { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
@@ -43,7 +41,10 @@
 .workspace-main {
   --chrome-block: calc(var(--topbar-height) + var(--target) + 1px);
   --doc-toolbar-block: calc(var(--target) + 2 * var(--space-3) + 1px);
-  overflow-y: auto; min-inline-size: 0; background: var(--bg-surface);
+  /* relative: the scroller is the containing block of the visually hidden headings inside it (.sr-only is absolutely
+     positioned). Without it they were laid out against the window far below the fold, the window itself became
+     scrollable, and a wheel turn over the sidebar or a scrollIntoView slid the whole shell up off the screen. */
+  position: relative; overflow-y: auto; min-inline-size: 0; background: var(--bg-surface);
 }
 /* Anything scrolled into view (focus, a selected problem, an error) lands below the sticky header, not under it. */
 .workspace-main :where(section, h2, h3, [id]) { scroll-margin-block-start: calc(var(--chrome-block) + var(--space-4)); }
@@ -181,8 +182,6 @@
   }
   .home-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: var(--weight-medium); }
   .home-recent span { font-size: var(--text-caption); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  /* As in the sidebar: mono on the count, not on the time's Korean phrase. */
-  .home-recent span:first-of-type { font-family: var(--font-mono); }
   .home-recent .upload-well, .home-recent + .upload-well { margin-block-start: var(--space-3); }
 }
 @media (max-width: 719px) and (hover: hover) { .home-recent button:hover:not(:disabled) { background: var(--bg-hover); } }

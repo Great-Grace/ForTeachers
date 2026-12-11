@@ -1,4 +1,4 @@
-/* The workbench status bar (DESIGN.md 6.0): one 26px line under the whole shell, monospace counters, a dot per state.
+/* The workbench status bar (DESIGN.md 6.0): one 26px line under the whole shell, tabular counters, a dot per state.
    Modelled on an editor's status bar: no fills or cards, the line above it is the only edge. */
 .statusbar {
   grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0;
@@ -8,6 +8,8 @@
 }
 .status-item { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
 .status-mono { font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+/* Counts that carry Korean words (답하는 중 0 · 대기 0, 2/3문항) keep the sans face; the address and the version stay mono. */
+.status-counts, .status-job .status-mono { font-family: inherit; }
 .status-counts { margin-inline-start: var(--space-1); }
 .status-spacer { flex: 1; }
 .status-dot { flex: none; inline-size: 7px; block-size: 7px; border-radius: var(--radius-full); background: var(--ink-3); }

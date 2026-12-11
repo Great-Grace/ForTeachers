@@ -22,8 +22,9 @@
    action. aria-disabled is the same look for a control that must keep the keyboard (the header's 저장). */
 .button:disabled, .button[aria-disabled="true"] { color: var(--ink-3); background: transparent; border-color: var(--line); box-shadow: none; font-weight: var(--weight-medium); cursor: not-allowed; }
 .button.quiet:disabled { border-color: transparent; }
-/* A quiet button inside a filled panel or a card would read as bold text: there it takes the outline button's edge. */
-:where(.source-row, .start-style, .page-section, .methods-chosen, .upload-alternatives) > .button.quiet:not(:disabled, [aria-disabled="true"]),
+/* A quiet button inside a filled panel, a card or a notice would read as bold text: there it takes the outline
+   button's edge. */
+:where(.source-row, .start-style, .page-section, .methods-chosen, .upload-alternatives, .job-card-foot, .job-card-actions, .job-missed li, .style-proposal .cluster, .conflict-later, .notice-content, .notice-row) > .button.quiet:not(:disabled, [aria-disabled="true"]),
 .button.quiet.review-revoke:not(:disabled, [aria-disabled="true"]) {
   background: var(--bg-surface); border-color: var(--line-control); box-shadow: var(--shadow-control);
 }
