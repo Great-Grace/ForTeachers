@@ -14,7 +14,7 @@
 .problem-item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2);
   min-block-size: var(--target); padding: 6px var(--space-2); text-align: start; color: var(--ink);
-  background: transparent; border: 0; border-radius: var(--radius-xs); font-size: var(--text-sm); line-height: var(--lh-sm);
+  background: transparent; border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--lh-sm);
 }
 .problem-item-heading { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; font-weight: var(--weight-semibold); }
 .problem-item-heading > span { white-space: nowrap; }
@@ -30,11 +30,11 @@
 .problem-item-text .math-inline .katex { font-size: 1em; }
 .problem-item.selected { background: var(--accent-wash); }
 .problem-item.selected .problem-item-heading { color: var(--accent-text); }
-@media (hover: hover) { .problem-item:hover:not(.selected) { background: var(--bg-sunken); } }
+@media (hover: hover) { .problem-item:hover:not(.selected) { background: var(--bg-hover); } }
 
 .section-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-block-end: var(--space-4); }
 .section-head > div { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-inline-size: 0; }
-.section-head h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-xl); }
+.section-head h2 { margin: 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
 .section-head.compact { align-items: center; margin-block-end: 0; }
 
 .source-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
@@ -44,7 +44,7 @@
   position: sticky; inset-block-start: calc(var(--chrome-block) + var(--space-4));
   background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden;
 }
-.source-heading { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--bg-sunken); color: var(--ink-2); font-size: var(--text-meta); }
+.source-heading { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--bg-canvas); border-block-end: 1px solid var(--line); color: var(--ink-2); font-size: var(--text-meta); font-weight: var(--weight-medium); }
 .source-image { display: block; inline-size: 100%; block-size: auto; }
 /* The band's box: SourcePage sets its width (the full pane, or less under the zoom cap) and it sits in the middle. */
 .source-crop { overflow: hidden; inline-size: 100%; margin-inline: auto; }
@@ -55,14 +55,14 @@
 .recognition-pane { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
 .number-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: var(--space-3); }
 .number-fields input { inline-size: 100%; }
-.problem-preview { padding: var(--space-3) var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-sm); font-size: var(--text-md); line-height: var(--lh-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+.problem-preview { padding: var(--space-3) var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); font-size: var(--text-md); line-height: var(--lh-md); white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-preview .field-hint, .math-preview .field-hint { display: block; margin-block-end: var(--space-1); font-size: var(--text-sm); white-space: normal; }
 /* The recognised problem as the teacher reads it first (6.3): rendered math, the text's own lines kept. */
 .recognized-text { color: var(--ink); }
 .problem-figures { display: flex; flex-direction: column; gap: var(--space-3); }
 .problem-figures .figure-strip { margin: 0; }
 
-.memo-block { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.memo-block { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--bg-canvas); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .memo-block h3 { margin: 0; font-size: var(--text-md); }
 .memo-block p { margin: 0; }
 .confirm-bar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
@@ -78,7 +78,7 @@
 .confirm-control span { padding-block-start: 2px; }
 
 /* Figure section (6.3): a titled card, never a notice that holds a form. */
-.figure-section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); }
+.figure-section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); background: var(--bg-canvas); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .figure-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); inline-size: 100%; }
 .figure-section h3 { margin: 0; font-size: var(--text-md); }
 .figure-section p { margin: 0; }

@@ -1,6 +1,6 @@
 /* Workspace flow pages (DESIGN.md 6.3-6.6): page title, upload, frame select, job card, document toolbar. */
 
-.page-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-4); }
+.page-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-3); }
 .page-title h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-xl); }
 .page-title-meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
@@ -8,17 +8,18 @@
 .upload-well {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   padding: var(--space-8) var(--space-5); margin-block: var(--space-4);
-  background: var(--bg-canvas); border: 1px dashed var(--line-strong); border-radius: var(--radius-md); text-align: center;
+  background: var(--bg-canvas); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); text-align: center;
 }
 .upload-well.dragging { border-color: var(--accent-text); background: var(--accent-wash); }
-.upload-well h2 { margin: var(--space-2) 0 0; font-size: var(--text-md); line-height: var(--lh-lg); }
+.upload-well h2 { margin: var(--space-2) 0 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
 .upload-well p { margin: 0; font-size: var(--text-sm); color: var(--ink-2); }
 .upload-well .button.primary { margin-block-start: var(--space-3); }
-.upload-icon { color: var(--ink-3); }
+/* The icon sits on a paper chip, so the well reads as a place to put a sheet rather than an empty box. */
+.upload-icon:not(.spin) { box-sizing: content-box; padding: var(--space-2); color: var(--ink-2); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-control); }
 .upload-hint { color: var(--ink-3) !important; }
 /* Dragging a file is a pointer gesture; on a touch screen the hint names something the teacher cannot do. */
 @media (hover: none) and (pointer: coarse) { .upload-hint { display: none; } }
-.upload-alternatives { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); }
+.upload-alternatives { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-block-start: var(--space-1); }
 .upload-well.workspace-empty { max-inline-size: 560px; margin: var(--space-6) auto; }
 /* Reloading ?worksheet=: the empty state must not flash before the saved worksheet arrives (R8). */
 .workspace-opening {
@@ -28,12 +29,12 @@
 .workspace-opening p { margin: 0; }
 .source-row {
   display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
-  padding: var(--space-3) var(--space-4); margin-block: var(--space-4) var(--space-6);
-  background: var(--bg-sunken); border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); margin-block: var(--space-3) var(--space-5);
+  background: var(--bg-canvas); border: 1px solid var(--line); border-radius: var(--radius-md);
 }
 .source-row-icon { color: var(--ink-2); flex: none; }
-.source-row-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); flex: 1 1 16rem; min-inline-size: 0; font-size: var(--text-sm); color: var(--ink-2); overflow-wrap: anywhere; }
-.source-row-meta { font-size: var(--text-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.source-row-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1 1 16rem; min-inline-size: 0; font-size: var(--text-sm); color: var(--ink-2); overflow-wrap: anywhere; }
+.source-row-meta { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .source-row-text strong { color: var(--ink); font-weight: var(--weight-semibold); }
 .source-row .button { margin-inline-start: auto; }
 /* A scan that has not been read yet: reading it is the page's one primary action. */
@@ -46,15 +47,16 @@
 .transcribe-action p { margin: 0; }
 
 /* Toolbar and grid */
-.view-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-block: var(--space-6) var(--space-4); }
+.view-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-block: var(--space-5) var(--space-3); }
 .view-toolbar .segmented { min-inline-size: 200px; }
-.problem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--space-4); }
+.problem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--space-3); }
+/* A tile is as tall as a three-line problem; a one-line problem no longer leaves a 100px blank under it. */
 .problem-tile {
-  display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3);
-  padding: var(--space-4); min-block-size: 180px; text-align: start; color: var(--ink);
-  background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4); min-block-size: 132px; text-align: start; color: var(--ink);
+  background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-control);
 }
-.problem-tile-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.problem-tile-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; min-block-size: 24px; }
 .problem-tile-badges { display: inline-flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
 .problem-number { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .problem-tile p {
@@ -63,20 +65,23 @@
 }
 .problem-tile-foot { font-size: var(--text-meta); color: var(--ink-2); }
 .problem-tile .problem-tile-empty { color: var(--ink-3); }
-@media (hover: hover) { .problem-tile:hover { border-color: var(--line-strong); } }
-.stage-footer { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-2); padding-block-start: var(--space-8); }
+@media (hover: hover) { .problem-tile:hover { border-color: var(--line-strong); background: var(--bg-canvas); } }
+/* The step's way forward sits on a rule under the work, so it reads as the end of the page, not a stray button. */
+.stage-footer { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-2); margin-block-start: var(--space-8); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 
 /* Frame and audience select (6.4) */
-.frame-section { max-inline-size: var(--content-max); margin-inline: auto; }
-.frame-section > h2 { margin-block: 0 var(--space-6); font-size: var(--text-xl); }
+/* Starts at the page gutter and runs to the far one like every other step (a centred 1120px column sat 20px off
+   the tabs above it). */
+.frame-section { min-inline-size: 0; }
+.frame-section > h2 { margin-block: 0 var(--space-5); font-size: var(--text-xl); line-height: var(--lh-xl); }
 /* The audience select at the md field width (DESIGN 5.3); the title is edited in the header. */
 .field-row { display: grid; grid-template-columns: minmax(0, 360px); gap: var(--space-4) var(--space-6); }
 .field-row .field { align-self: start; }
-.frame-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-8); padding: 0; border: 0; }
-.frame-cards legend { margin-block-end: var(--space-3); padding: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.frame-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); min-inline-size: 0; margin: var(--space-6) 0 var(--space-6); padding: 0; border: 0; }
+.frame-cards legend { margin-block-end: var(--space-2); padding: 0; font-size: var(--text-meta); font-weight: var(--weight-semibold); }
 .frame-option {
   position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
-  background: var(--bg-surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  background: var(--bg-surface); border: 1px solid var(--line-control); border-radius: var(--radius-md); box-shadow: var(--shadow-control);
   cursor: pointer; line-break: strict;
 }
 .frame-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -88,9 +93,9 @@
 .frame-option.selected .frame-check { background: var(--accent); border-color: var(--accent); }
 .frame-option-head strong { font-size: var(--text-md); }
 .frame-option-desc { font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--ink-2); }
-.frame-option.selected { background: var(--accent-wash); border-color: var(--accent-wash); }
+.frame-option.selected { background: var(--accent-wash); border-color: var(--accent-edge); box-shadow: none; }
 .frame-option.selected .frame-option-head strong { color: var(--accent-text); }
-@media (hover: hover) { .frame-option:hover:not(.selected) { background: var(--bg-canvas); } }
+@media (hover: hover) { .frame-option:hover:not(.selected) { background: var(--bg-canvas); border-color: var(--line-strong); } }
 /* The frame's block order, read top to bottom like the sheet itself. */
 .frame-miniature { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-1) 0 0; padding: 0; list-style: none; counter-reset: mini; font-size: var(--text-sm); color: var(--ink); }
 .frame-miniature li { display: flex; align-items: center; gap: var(--space-2); }
@@ -109,7 +114,7 @@
   position: sticky; inset-block-start: var(--chrome-block); z-index: calc(var(--z-sticky) - 1);
   display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-3) var(--space-4); margin-block-end: var(--space-4);
-  background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-control);
 }
 .job-card.done, .workspace-body:has(.document-toolbar) > .job-card { position: static; }
 .job-card.done { padding-block: var(--space-2); }
@@ -138,30 +143,34 @@
 .document-toolbar {
   position: sticky; inset-block-start: var(--chrome-block); z-index: var(--z-sticky);
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3);
-  padding-block: var(--space-3); margin-block-end: var(--space-4);
+  padding-block: var(--space-3); margin-block: calc(-1 * var(--space-2)) var(--space-4);
   background: var(--bg-surface); border-block-end: 1px solid var(--line);
 }
 .document-toolbar .segmented { min-inline-size: 200px; }
 .document-detail { align-items: start; }
 /* A grid item with auto margins shrinks to its content; the explicit width keeps the paper from jumping as blocks
    open and close. */
-.editor-paper { inline-size: 100%; max-inline-size: calc(var(--measure-doc) + 2 * var(--space-10)); margin-inline: auto; padding: var(--space-10); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md); min-inline-size: 0; }
-.editor-problem { padding: var(--space-4); margin-block-end: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-sm); font-size: var(--text-md); line-height: var(--lh-md); }
+.editor-paper { inline-size: 100%; max-inline-size: calc(var(--measure-doc) + 2 * var(--space-10)); margin-inline: auto; padding: var(--space-8) var(--space-10) var(--space-10); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-control); min-inline-size: 0; }
+.editor-problem { padding: var(--space-3) var(--space-4) var(--space-4); margin-block-end: var(--space-4); background: var(--bg-sunken); border-radius: var(--radius-md); font-size: var(--text-md); line-height: var(--lh-md); }
 .editor-problem p { margin: 0; }
-.doc-kind { display: block; margin-block-end: var(--space-1); font-size: var(--text-meta); color: var(--ink-2); font-weight: var(--weight-medium); }
-.editor-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-block: var(--space-12); text-align: center; }
-.editor-empty h2 { margin: 0; }
-.editor-empty p { margin: 0; color: var(--ink-2); }
+.doc-kind { display: block; margin-block-end: var(--space-1); font-size: var(--text-meta); color: var(--ink-2); font-weight: var(--weight-semibold); }
+.editor-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding-block: var(--space-12); text-align: center; }
+.editor-empty h2 { margin: 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
+.editor-empty p { margin: 0 0 var(--space-2); color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
 
 @media (max-width: 900px) { .frame-cards { grid-template-columns: 1fr; } }
+/* A side pane: the paper keeps its text width by giving up padding, not by squeezing the lines. */
+@media (min-width: 681px) and (max-width: 1199px) { .editor-paper { padding: var(--space-5) var(--space-6) var(--space-6); } }
 @media (max-width: 680px) {
   .page-title { margin-block-end: var(--space-4); }
   .page-title h2 { font-size: var(--text-xl); }
   .upload-well { padding: var(--space-5) var(--space-4); }
+  .problem-tile { min-block-size: 0; }
+  .document-toolbar { margin-block-start: 0; }
   .view-toolbar { align-items: stretch; }
   .view-toolbar .segmented { flex: 1 1 100%; }
   .document-toolbar { position: static; }
-  .editor-paper { padding: 0; border: 0; border-radius: 0; }
+  .editor-paper { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
   .upload-well.workspace-empty { margin-block: var(--space-6); }
 }
 

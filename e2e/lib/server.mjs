@@ -1,6 +1,7 @@
 // One offline server per use case: the real app (DB, jobs, exports, built UI) with the deterministic generator of
 // scripts/offline_server.py. No model calls, no cost. Each server gets its own data folder and port, so use cases
-// never share worksheets or style (.harness/mistakes.md 2026-11-02).
+// never share worksheets or style: browser sessions that shared one server once saw each other's data and reported it
+// as defects.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";

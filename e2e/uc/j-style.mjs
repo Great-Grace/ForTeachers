@@ -61,6 +61,29 @@ async function rewriteAll(t, body) {
   await save(t);
 }
 
+/** The teacher's edits can raise a sentence rule (ADR-016 A) next to the 세밀도 proposal (ADR-012), so a step names
+    the proposal it means by its title: that one alone, and the titles of the rest in the order shown. */
+function pickProposal(proposals, title) {
+  return { mine: proposals.filter((item) => item.title === title), rest: proposals.filter((item) => item.title !== title).map((item) => item.title) };
+}
+
+/** Presses 반영 or 넘기기 on the card with this title, not on the first card that has such a button. */
+async function pressOnProposal(t, title, button) {
+  const at = (await shown(t)).proposals.findIndex((item) => item.title === title);
+  if (at < 0) throw new Failure(`no proposal titled "${title}" to press ${button} on`);
+  await t.click(button, { roles: `.style-proposals > li:nth-child(${at + 1}) button` });
+}
+
+/** After 반영 or 넘기기: that proposal is gone, every other one is still listed, and the empty line shows only when
+    nothing is left. */
+async function proposalGone(t, title, rest) {
+  const { mine, rest: left } = pickProposal((await shown(t)).proposals, title);
+  await t.expect(mine.length === 0, `"${title}" leaves the list (still shown ${mine.length} time(s))`);
+  await t.expect(JSON.stringify(left) === JSON.stringify(rest), `the other proposals stay as they were (before ${JSON.stringify(rest)}, now ${JSON.stringify(left)})`);
+  if (rest.length) await t.notSee(NO_PROPOSAL);
+  else await t.see(NO_PROPOSAL);
+}
+
 async function apiStyle(t) {
   const style = await t.api("GET", "/api/style");
   if (style.status !== 200) throw new Failure(`GET /api/style answered ${style.status}`);
@@ -246,22 +269,26 @@ export default [
     id: "UC-J04",
     title: "편집 습관에서 나온 세밀도 제안을 반영하거나 넘기면 알림이 뜨고 목록에서 사라진다",
     async run(t) {
+      const SHORTER = "설명을 더 간단히 해 볼까요?";
+      const LONGER = "설명을 더 자세히 해 볼까요?";
+      let rest = [];
       await t.step("해설을 만든다", () => drafted(t, SAMPLE.single));
       await t.step("여섯 블록을 짧게 고치고 저장한다", () => rewriteAll(t, "줄였다."));
       await t.step("내 해설 스타일에 더 간단히 하자는 제안이 보인다", async () => {
         await openStyle(t);
         const { proposals } = await shown(t);
-        await t.expect(proposals.length === 1 && proposals[0].title === "설명을 더 간단히 해 볼까요?", `one 더 간단히 proposal (got ${JSON.stringify(proposals)})`);
-        await t.expect(/최근 수정 6건/.test(proposals[0].detail) && proposals[0].detail.includes("'간단히'로 바꾸면 다음 해설부터 적용돼요"),
-          `the proposal says why and what it changes (got ${JSON.stringify(proposals[0].detail)})`);
+        const { mine, rest: others } = pickProposal(proposals, SHORTER);
+        rest = others;
+        await t.expect(mine.length === 1, `one 더 간단히 proposal (got ${JSON.stringify(proposals)})`);
+        await t.expect(/최근 수정 6건/.test(mine[0].detail) && mine[0].detail.includes("'간단히'로 바꾸면 다음 해설부터 적용돼요"),
+          `the proposal says why and what it changes (got ${JSON.stringify(mine[0].detail)})`);
       });
       await t.step("제안을 반영한다", async () => {
-        await t.click("반영");
+        await pressOnProposal(t, SHORTER, "반영");
         await t.see("제안을 반영했어요. 다음 해설부터 적용돼요.");
         await focusKept(t);
+        await proposalGone(t, SHORTER, rest);
         const now = await shown(t);
-        await t.expect(now.proposals.length === 0, `the proposal leaves the list (got ${JSON.stringify(now.proposals)})`);
-        await t.see(NO_PROPOSAL);
         await t.expect(now.granularity === "간단히", `세밀도 is 간단히 now (got ${now.granularity})`);
         await t.expect(now.versions[0]?.label === "2판 제안 반영" && now.versions[0].current, `2판 제안 반영 is current (got ${JSON.stringify(now.versions)})`);
         await t.expect((await apiStyle(t)).policy.granularity === "coarse", "the server holds coarse");
@@ -274,24 +301,24 @@ export default [
       await t.step("내 해설 스타일에 더 자세히 하자는 제안이 보인다", async () => {
         await openStyle(t);
         const { proposals } = await shown(t);
-        await t.expect(proposals.length === 1 && proposals[0].title === "설명을 더 자세히 해 볼까요?", `one 더 자세히 proposal (got ${JSON.stringify(proposals)})`);
-        await t.expect(proposals[0].detail.includes("'보통'으로 바꾸면"), `it proposes one step up, to 보통 (got ${JSON.stringify(proposals[0].detail)})`);
+        const { mine, rest: others } = pickProposal(proposals, LONGER);
+        rest = others;
+        await t.expect(mine.length === 1, `one 더 자세히 proposal (got ${JSON.stringify(proposals)})`);
+        await t.expect(mine[0].detail.includes("'보통'으로 바꾸면"), `it proposes one step up, to 보통 (got ${JSON.stringify(mine[0].detail)})`);
       });
       await t.step("제안을 넘긴다", async () => {
-        await t.click("넘기기");
+        await pressOnProposal(t, LONGER, "넘기기");
         await t.see("제안을 넘겼어요.");
         await focusKept(t);
+        await proposalGone(t, LONGER, rest);
         const now = await shown(t);
-        await t.expect(now.proposals.length === 0, `the proposal leaves the list (got ${JSON.stringify(now.proposals)})`);
-        await t.see(NO_PROPOSAL);
         await t.expect(now.granularity === "간단히" && now.versions[0]?.label === "2판 제안 반영" && now.versions[0].current && now.versions.length === 2,
           `넘기기 changes nothing else (got ${JSON.stringify({ granularity: now.granularity, versions: now.versions })})`);
       });
       await t.step("새로 고쳐도 넘긴 제안은 돌아오지 않는다", async () => {
         await t.page.reload({ waitUntil: "domcontentloaded" });
         await t.see("판본 기록", { timeout: 10_000 });
-        await t.expect((await shown(t)).proposals.length === 0, "the dismissed proposal stays gone");
-        await t.see(NO_PROPOSAL);
+        await proposalGone(t, LONGER, rest);
       });
     },
   },

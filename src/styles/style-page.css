@@ -1,7 +1,7 @@
 /* 내 해설 스타일 (ADR-012): the account page's column and section rhythm, plus chips, a method list and versions. */
 .style-loading { display: flex; align-items: center; gap: var(--space-3); color: var(--ink-2); font-size: var(--text-sm); }
 .style-loading p { margin: 0; }
-.style-intro { margin-block-end: var(--space-8); }
+.style-intro { margin-block-end: var(--space-6); }
 .style-page .notice { inline-size: 100%; margin-block-end: var(--space-8); }
 .style-page .segmented { inline-size: 100%; max-inline-size: 360px; }
 

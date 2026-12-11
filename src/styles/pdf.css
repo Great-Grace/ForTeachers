@@ -9,6 +9,8 @@
 /* What the export button will do with problems that have no approved explanation, or why it is off (5.16). */
 .pdf-export-note { margin: 0; font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--ink-2); }
 .pdf-toolbar .cluster { margin-inline-start: auto; }
+/* On a phone 새 탭에서 열기 is its icon alone: it still takes a full touch target (it measured 42px wide). */
+.pdf-toolbar .cluster .button { min-inline-size: var(--target); }
 .pdf-frame-wrap {
   position: relative;
   overflow: hidden; block-size: max(420px, calc(100dvh - var(--chrome-block) - var(--doc-toolbar-block) - 132px));

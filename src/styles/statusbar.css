@@ -21,7 +21,7 @@
   block-size: 100%; padding: 0 var(--space-2); margin-inline: calc(-1 * var(--space-2));
   color: var(--warning); background: transparent; border: 0; border-radius: 0; font-size: inherit;
 }
-@media (hover: hover) { .status-button:hover { background: var(--bg-sunken); } }
+@media (hover: hover) { .status-button:hover { background: var(--bg-hover); } }
 /* The help opens upward from the bottom line. */
 .statusbar .agent-help { inset-block: auto calc(100% + var(--space-1)); white-space: normal; }
 .status-meter { inline-size: 56px; block-size: 4px; border-radius: var(--radius-full); background: var(--bg-sunken); overflow: hidden; }
@@ -39,7 +39,7 @@
 .terminal-hints dl > div { display: contents; }
 .terminal-hints dd { margin: 0; font-size: var(--text-meta); color: var(--ink-2); align-self: center; }
 .terminal-hints code, .terminal-hints p code { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--ink); }
-.terminal-hints dt code { display: inline-block; padding: 2px var(--space-2); background: var(--bg-sunken); border-radius: var(--radius-xs); }
+.terminal-hints dt code { display: inline-block; padding: 2px var(--space-2); background: var(--bg-canvas); border: 1px solid var(--line); border-radius: var(--radius-xs); }
 .terminal-hints p { margin: var(--space-3) 0 0; font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--ink-3); }
 
 /* A finger needs 44px: the bottom line stays thin, the button's hit area reaches above it (DESIGN 8). */

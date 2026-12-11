@@ -1,8 +1,10 @@
 /* Version history (DESIGN.md 5.15, 6.8): a right drawer on wide, a full-screen sheet on compact. */
 .version-drawer {
   position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0;
-  inline-size: min(480px, 100vw); block-size: 100dvh; max-block-size: 100dvh; border: 0;
+  /* max-inline-size: a dialog's own default (100% - 2em - 6px) left a strip of the page beside the phone's sheet. */
+  inline-size: min(480px, 100vw); max-inline-size: 100vw; block-size: 100dvh; max-block-size: 100dvh; border: 0;
   display: flex; flex-direction: column; color: var(--ink); background: var(--bg-raised); box-shadow: var(--elev-3);
+  --bg-hover: var(--bg-raised-hover);
 }
 .version-drawer::backdrop { background: var(--scrim); }
 .version-drawer[open] { animation: drawer-in var(--dur-3) var(--ease-out); }
@@ -25,7 +27,7 @@
 .version-row:disabled { cursor: default; }
 .version-row:disabled:not(.button) { color: var(--ink-2); }
 .version-row.current:disabled:not(.button) { color: var(--ink); }
-@media (hover: hover) { .version-row:hover:not(.selected):not(:disabled) { background: var(--bg-sunken); } }
+@media (hover: hover) { .version-row:hover:not(.selected):not(:disabled) { background: var(--bg-hover); } }
 .version-compare { display: flex; flex: none; flex-direction: column; gap: var(--space-3); }
 .compare-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .compare-title { display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }

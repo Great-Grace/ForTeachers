@@ -16,6 +16,16 @@ button, input, textarea, a, summary { -webkit-tap-highlight-color: transparent; 
 /* Vercel Web Interface Guidelines: no double-tap zoom delay on controls. */
 :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* A text field shows focus on its own edge: the ring replaces the border and a soft halo marks the field, instead of
+   a second box floating 2px outside it. */
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), textarea, select):focus-visible {
+  outline-offset: -1px; box-shadow: 0 0 0 4px var(--focus-halo);
+}
+/* An invalid field stays in the error colour while the teacher types the fix: the ring sits on the red edge. */
+:where([aria-invalid="true"]):focus-visible { outline-color: var(--danger); }
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), textarea, select):where([aria-invalid="true"]):focus-visible {
+  box-shadow: 0 0 0 4px var(--danger-halo);
+}
 input, textarea { min-inline-size: 0; max-inline-size: 100%; }
 textarea { resize: vertical; }
 p { line-height: var(--lh-md); text-wrap: pretty; }

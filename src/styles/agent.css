@@ -11,6 +11,7 @@
   display: flex; flex-direction: column; gap: var(--space-3);
   inline-size: min(340px, calc(100vw - 2 * var(--space-4))); padding: var(--space-4);
   color: var(--ink); background: var(--bg-raised); border-radius: var(--radius-md); box-shadow: var(--elev-2);
+  --bg-hover: var(--bg-raised-hover);
   font-size: var(--text-sm); font-weight: var(--weight-regular); line-height: var(--lh-sm); text-align: start; white-space: normal;
 }
 .agent-anchor.end .agent-help { inset-inline: auto 0; }

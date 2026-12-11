@@ -7,18 +7,20 @@
 
 .workspace-nav {
   display: flex; flex-direction: column; min-block-size: 0; gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-3); background: var(--bg-canvas); border-inline-end: 1px solid var(--line);
+  padding: var(--space-2) var(--space-3) var(--space-3); background: var(--bg-canvas); border-inline-end: 1px solid var(--line);
 }
 .nav-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: calc(var(--topbar-height) - var(--space-2)); padding-inline: var(--space-1); }
 .workspace-nav .brand { gap: var(--space-2); font-size: var(--text-sm); letter-spacing: -.01em; }
 .nav-new { inline-size: 100%; }
+/* The empty line starts where the section label and the rows' text do. */
+.saved-work > .muted { margin: var(--space-1) 0 0; padding-inline: var(--space-2); font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--ink-3); }
 .saved-work { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* Section labels read like an explorer's: small, spaced capitals would be English chrome, so small grey Korean. */
 .saved-work h2 { font-size: var(--text-caption); font-weight: var(--weight-semibold); letter-spacing: .02em; color: var(--ink-3); margin: 0 0 var(--space-1); padding-inline: var(--space-2); }
 .saved-item {
   display: flex; flex-direction: column; align-items: start; gap: 2px; inline-size: 100%; min-block-size: var(--target);
-  margin-block-end: 1px; padding: 6px var(--space-2); text-align: start;
-  color: var(--ink); background: transparent; border: 0; border-radius: var(--radius-xs);
+  margin-block-end: 2px; padding: 6px var(--space-2); text-align: start;
+  color: var(--ink); background: transparent; border: 0; border-radius: var(--radius-sm);
 }
 .saved-item strong {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden;
@@ -26,18 +28,20 @@
 }
 .saved-item span { font-size: var(--text-caption); line-height: var(--lh-caption); color: var(--ink-3); }
 /* Count and time as two columns: a "5문항 · 방금 전" dot string reads as template chrome. */
-.saved-item-meta { display: flex; justify-content: space-between; gap: var(--space-2); inline-size: 100%; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.saved-item.selected { background: var(--bg-surface); box-shadow: inset 2px 0 0 var(--accent-text), 0 0 0 1px var(--line); }
+.saved-item-meta { display: flex; justify-content: space-between; gap: var(--space-2); inline-size: 100%; font-variant-numeric: tabular-nums; }
+/* The mono face is for the count alone: the time beside it is a Korean phrase, and mono set its space double-wide. */
+.saved-item-meta > span:first-child { font-family: var(--font-mono); }
+.saved-item.selected { background: var(--bg-surface); box-shadow: inset 2px 0 0 var(--accent-text), 0 0 0 1px var(--line), var(--shadow-control); }
 .saved-item.selected strong { color: var(--accent-text); }
 .nav-footer { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .nav-footer .button, .nav-worksheet .button { justify-content: flex-start; padding-inline: var(--space-3); }
 .nav-footer .button[aria-current="page"] { color: var(--accent-text); background: var(--accent-wash); }
 .nav-worksheet { display: none; }
 
-/* --chrome-block is the sticky header's height (56 top bar + 44 step row + 8 below it on wide, no gap on phones);
-   everything else that sticks inside the worksheet stacks under it. */
+/* --chrome-block is the sticky header's height exactly (top bar + step row + its 1px rule): what sticks inside the
+   worksheet sits flush under it, so scrolled content never shows in a gap between the two. */
 .workspace-main {
-  --chrome-block: calc(var(--topbar-height) + var(--target) + var(--space-2));
+  --chrome-block: calc(var(--topbar-height) + var(--target) + 1px);
   --doc-toolbar-block: calc(var(--target) + 2 * var(--space-3) + 1px);
   overflow-y: auto; min-inline-size: 0; background: var(--bg-surface);
 }
@@ -45,9 +49,9 @@
 .workspace-main :where(section, h2, h3, [id]) { scroll-margin-block-start: calc(var(--chrome-block) + var(--space-4)); }
 .workspace-body:focus { outline: none; }
 .workspace-topbar { position: sticky; inset-block-start: 0; z-index: var(--z-sticky); background: var(--bg-surface); border-block-end: 1px solid var(--line); }
-.topbar-row { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--topbar-height); padding-inline: var(--space-5) var(--space-3); }
+.topbar-row { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--topbar-height); padding-inline: var(--page-gutter) var(--space-3); }
 .workspace-header { flex: 1; min-inline-size: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.workspace-header h1 { min-inline-size: 0; margin: 0; font-size: var(--text-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-header h1 { min-inline-size: 0; margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-header .cluster { flex: none; flex-wrap: nowrap; }
 .workspace-header h1:has(.title-button) { display: flex; margin-inline-start: calc(-1 * var(--space-2)); }
 /* The title field sits inside the h1 while it is open, so the heading itself takes the row the field used to fill.
@@ -66,7 +70,7 @@
 .menu {
   position: absolute; inset-block-start: calc(100% + var(--space-1)); inset-inline-end: 0; z-index: var(--z-dropdown);
   display: flex; flex-direction: column; min-inline-size: 200px; padding: var(--space-1);
-  background: var(--bg-raised); border-radius: var(--radius-md); box-shadow: var(--elev-2);
+  background: var(--bg-raised); border-radius: var(--radius-md); box-shadow: var(--elev-2); --bg-hover: var(--bg-raised-hover);
 }
 .menu:focus { outline: none; }
 .menu-item {
@@ -75,16 +79,16 @@
   font-size: var(--text-sm); font-weight: var(--weight-medium); text-align: start; white-space: nowrap;
 }
 .menu-item.danger { color: var(--danger); }
-.menu-item:focus-visible { background: var(--bg-sunken); }
+.menu-item:focus-visible { background: var(--bg-hover); }
 .menu-item:disabled { color: var(--ink-3); }
 .save-state { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-meta); color: var(--ink-3); white-space: nowrap; }
 .save-state svg { inline-size: 16px; block-size: 16px; }
 
 /* The steps are tabs on the header's bottom edge: the open one is underlined in the accent (JupyterLab's active tab,
    an editor's view switcher), not a filled pill. */
-.stage-nav { display: flex; align-items: stretch; gap: var(--space-4); padding: 0 var(--space-5); }
+.stage-nav { display: flex; align-items: stretch; gap: var(--space-5); padding: 0 var(--page-gutter); }
 .stage-nav button {
-  display: flex; align-items: center; gap: 6px; min-block-size: var(--target); padding: 0 var(--space-1);
+  display: flex; align-items: center; gap: 6px; min-block-size: var(--target); padding: 0 2px 0 0;
   margin-block-end: -1px; color: var(--ink-2); background: transparent; border: 0; border-block-end: 2px solid transparent; border-radius: 0;
   font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap;
 }
@@ -100,11 +104,11 @@
 .stage-nav button > span.stage-nav-short { display: none; }
 @media (hover: hover) {
   .saved-item:not(.selected):hover:not(:disabled), .title-button:hover:not([aria-disabled="true"]),
-  .menu-item:hover:not(:disabled) { background: var(--bg-sunken); }
+  .menu-item:hover:not(:disabled) { background: var(--bg-hover); }
   .stage-nav button:not(.selected):not(.upcoming):hover { color: var(--ink); border-block-end-color: var(--line-strong); }
 }
 
-.workspace-body { padding: var(--space-5) var(--space-6) var(--space-10); max-inline-size: var(--workspace-max); margin-inline: auto; }
+.workspace-body { padding: var(--space-5) var(--page-gutter) var(--space-10); max-inline-size: var(--workspace-max); margin-inline: auto; }
 .workspace-body > .notice { margin-block-end: var(--space-4); }
 
 .boot-shell { display: grid; grid-template-columns: var(--nav-width) minmax(0, 1fr); block-size: 100dvh; }
@@ -118,9 +122,9 @@
 .nav-toggle, .nav-close, .nav-scrim { display: none; }
 @media (min-width: 720px) and (max-width: 1023px) {
   :root { --nav-width: 188px; }
-  .topbar-row { padding-inline: var(--space-4) var(--space-2); }
-  .stage-nav { padding-inline: var(--space-4); gap: var(--space-3); }
-  .workspace-body { padding-inline: var(--space-4); }
+  .workspace-nav { padding-inline: var(--space-2); }
+  .topbar-row { padding-inline-end: var(--space-2); }
+  .stage-nav { gap: var(--space-4); }
 }
 @media (max-width: 719px) {
   .app-shell, .boot-shell { grid-template-columns: minmax(0, 1fr); }
@@ -129,14 +133,12 @@
   .nav-scrim { display: block; position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); padding: 0; background: var(--scrim); border: 0; }
   .workspace-nav {
     position: fixed; inset-block: 0; inset-inline-start: 0; z-index: var(--z-drawer); inline-size: min(320px, 86vw);
-    background: var(--bg-raised); border-inline-end: 0; border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg);
+    background: var(--bg-raised); --bg-hover: var(--bg-raised-hover); border-inline-end: 0; border-start-end-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg);
     box-shadow: var(--elev-3); visibility: hidden; transform: translateX(-100%);
   }
   .workspace-nav.open { visibility: visible; transform: none; transition: transform var(--dur-3) var(--ease-out); }
-  .topbar-row { padding-inline: var(--space-2) var(--space-6); }
+  .topbar-row { padding-inline: var(--space-2) var(--page-gutter); }
   .workspace-header h1:has(.title-button) { margin-inline-start: 0; }
-  .stage-nav { padding-inline: var(--space-6); }
-  .workspace-body { padding-inline: var(--space-6); }
 }
 @media (max-width: 719px) and (prefers-reduced-motion: reduce) {
   .workspace-nav { opacity: 0; transform: none; }
@@ -156,8 +158,7 @@
   .stage-nav { gap: 0; padding: 0 var(--space-2); }
   .stage-nav button { flex: 1 1 0; justify-content: center; gap: var(--space-1); padding-inline: var(--space-1); }
   .stage-nav button > span:first-child, .stage-nav button.selected > span:first-child { inline-size: auto; block-size: auto; color: inherit; background: none; font-size: inherit; }
-  .workspace-body { padding: var(--space-4) var(--space-4) var(--space-8); }
-  .workspace-main { --chrome-block: calc(var(--topbar-height) + var(--target)); }
+  .workspace-body { padding: var(--space-4) var(--page-gutter) var(--space-8); }
 }
 /* A short window (a laptop at 200% zoom is 450px tall, a phone on its side less): the header, step row and document
    toolbar would pin about 40% of it, and controls scrolled under them could not be reached. They scroll with the
@@ -179,7 +180,9 @@
     min-block-size: var(--target); padding: 0 var(--space-2); color: var(--ink); background: transparent; border: 0; text-align: start;
   }
   .home-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: var(--weight-medium); }
-  .home-recent span { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .home-recent span { font-size: var(--text-caption); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  /* As in the sidebar: mono on the count, not on the time's Korean phrase. */
+  .home-recent span:first-of-type { font-family: var(--font-mono); }
   .home-recent .upload-well, .home-recent + .upload-well { margin-block-start: var(--space-3); }
 }
-@media (max-width: 719px) and (hover: hover) { .home-recent button:hover:not(:disabled) { background: var(--bg-sunken); } }
+@media (max-width: 719px) and (hover: hover) { .home-recent button:hover:not(:disabled) { background: var(--bg-hover); } }

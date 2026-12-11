@@ -15,8 +15,8 @@ The dashboard is a workbench that sits beside the teacher's terminal or agent, o
 not a web service. v3 changes the shell and the tokens; everything else in this document still holds. Where a value
 below differs from `src/styles/tokens.css`, the file is the contract.
 
-- **Density.** Text steps 11/12/13/15/16/19/23/30px (compact phones one step up). Rows, buttons and fields are 32px
-  under a fine pointer (`--target`), 44px under `(pointer: coarse)`; the top bar is 44px. Radii 3/5/7/9px. Panels use
+- **Density.** Text steps 11/12/13/15/17/20/24/30px (compact phones one step up; v3.1 below). Rows, buttons and fields are 32px
+  under a fine pointer (`--target`), 44px under `(pointer: coarse)`; the top bar is 44px. Radii 4/6/8/12px. Panels use
   16px padding, not 20-24.
 - **Surfaces.** Cooler neutrals (`--bg-canvas #F2F2EF`, dark `#101211`), 1px borders instead of shadows; popovers keep
   a light shadow over their border. Same green-ink accent.
@@ -35,6 +35,71 @@ below differs from `src/styles/tokens.css`, the file is the contract.
 
 References: OpenHands' web UI (borders over shadows, small type steps), bolt.diy's workbench header, VS Code's status
 bar and welcome-view guidelines, JupyterLab's active tab, GitHub CLI's table printer, no-color.org and clig.dev.
+
+## v3.1: polish pass (2026-12-11)
+
+Same workbench, same copy and controls; the tokens and the rhythm were tightened after a capture pass at 1440x900,
+900x800 and 390x844 in both themes. `src/styles/tokens.css` is the contract; what changed and the rule behind it:
+
+- **Type.** Steps are 11/12/13/15/17/20/24/30px (touch phones 12/13/14/16/18/20/22/26). `--text-lg` moved off the
+  body size (16 beside 15 gave section titles no step; on a phone both were 16). The first-run heading alone uses
+  `--text-2xl`; stage headings (`문항 확인`, `해설지 양식`) use `--text-xl`; headings inside a stage use `--text-lg`. A
+  `.field-hint` is `--text-meta` wherever it sits (the count under 새 항목 used to inherit the 15px body).
+- **Radii.** 4/6/8/12px (`xs` badges and chips, `sm` buttons, fields and rows, `md` cards and panels, `lg` the paper,
+  the first-run cards, dialogs).
+- **Edges.** Three line tokens, one job each: `--line` (hairlines and resting cards), `--line-control` (buttons,
+  radio cards, empty slots: the label or the radio inside names the control, so the edge stays at about 1.7:1 light,
+  1.9:1 dark) and `--line-strong` (fields, checkboxes, radios: 3:1). A secondary button's edge steps up to
+  `--line-strong` on hover. `--accent-edge` is the edge of a selected card: the wash's own tone one step deeper, so
+  the selected card is never lighter than its neighbours. Selection is still the wash plus the label and check.
+- **Elevation.** `--shadow-control` (a 1px hairline shadow) sits under buttons and pressable cards (tiles, frame
+  cards, the paper); it is the only shadow at rest. `--elev-2` got a tighter two-layer shadow for menus.
+- **Focus.** Everything keeps the 2px `--focus` outline at 2px offset. A text field shows it on its own edge
+  (`outline-offset: -1px`) with a 4px `--focus-halo`, instead of a second box floating outside the field.
+- **Dark.** `--line #323733`, `--bg-sunken #212523`, `--bg-raised #252927`: the paper's edge, block rules and
+  cards were close to invisible at `#2C302D` on `#171918`. Text pairs stay at or above 4.5:1 (lowest: `--ink-3` on
+  `--bg-raised`, 5.1:1; light `--ink-3` on `--bg-sunken`, 4.9:1).
+- **Hover.** Controls paint `--bg-hover`, never a surface token directly. On the page it is `--bg-sunken`; a raised
+  surface (menu, BlockAssist, agent popover, dialog, toast, 판본 기록, the phone drawer) sets it to
+  `--bg-raised-hover` (light `#EDEDE9`, dark `#2D322F`). Dark's sunken tone is darker than a raised surface
+  (1.05:1), so a hovered menu row, quick chip or drawer row did not change; the raised tone is 1.13:1 on
+  `--bg-raised`, the lightest step that keeps `--ink-3` on it at 4.5:1. A new raised surface sets `--bg-hover` in
+  the same rule as its `--bg-raised` background.
+- **Raised edge (dark).** `--elev-2`'s 1px ring is `--line-control` in dark (1.6:1 on `--bg-raised`; `--line` was
+  1.2:1 and a menu merged with the sunken box under it). Light keeps `--line`, where the shadow carries the edge.
+- **Selected card (light).** `--accent-edge` is `#A9C7B2` (1.8:1 on white): `#BFD5C6` was 1.55:1, fainter than the
+  1.7:1 `--line-control` of the unselected cards beside it.
+- **Invalid field in focus.** The ring and the halo take the error colour (`--danger`, `--danger-halo`) while the
+  field is `aria-invalid`: the focus ring sits on the field's edge, so the green ring used to replace the red one
+  as soon as the teacher started typing the fix.
+- **Chips.** BlockAssist's quick instructions (`.quick-btn`) are buttons: `--line-control` edge, `--shadow-control`,
+  edge to `--line-strong` on hover; no shadow when disabled.
+- **Mono face.** Only numbers take `--font-mono`. In a sidebar row, and in the phone start view's 내 해설지 list, the
+  count does and the time (`방금 전`) does not: a monospace space is a full cell and read as two spaces between
+  Korean words.
+- **Phone sheets.** A `<dialog>` laid out as a bottom sheet or a drawer resets `max-inline-size` (the browser's
+  default, `100% - 2em - 6px`, leaves a strip of the page beside it): 판본 기록 and the save-conflict dialog.
+- **One left edge.** `--page-gutter` (24px, 16px below 1024px) is the inline padding of the top bar, the step tabs
+  and every page body, so the worksheet title, the first tab's number and the page heading start on the same
+  pixel. Form pages (해설지 양식, 내 해설 스타일) start at the gutter too; only the start views are centred.
+- **Sticky stack.** `--chrome-block` is the header's exact height (top bar + step row + 1px rule). What sticks under
+  it (document toolbar, job card, rails) sits flush: there used to be a 7px band where scrolled text showed through.
+- **Quiet buttons.** A text-only quiet button on a filled panel or inside a card reads as bold text, so there it
+  takes the outline button's edge: the source row's 다른 파일로 바꾸기, the well's 문제를 직접 입력할게요 / 예제 문제지로
+  해 볼게요, 이 방법은 피하고 싶어요, 승인 취소, 모든 방법 보기, the first-run 내 해설 스타일 열기. Quiet buttons with
+  an icon or in a toolbar stay bare.
+- **Panels.** Large grey slabs became ruled panels on `--bg-canvas` with a `--line` edge: the source file row, the
+  review panel (`내보내기 전에 확인해 주세요`), 풀이 방향 and the figure section (panels that hold fields), the source
+  pane's heading, the first-run style card (the accent
+  stays on its icon chip). `--bg-sunken` is kept for what is quoted content: the problem statement, the answer box,
+  the teacher memo.
+- **Pages.** Problem tiles are 132px tall at least (180px left a 100px blank under a one-line problem; no minimum
+  on a phone) in 300px columns. A step's way forward sits on a rule (`.stage-footer`). The editor paper drops to
+  24px padding below 1200px so a side pane keeps its line length. 내 해설 스타일 sections are 32px either side of
+  their rule (was 48px) and an empty list is a dashed slot the width of its field. The first-run sample lists its
+  problems as a ruled list with mono numbers; the upload icon sits on a paper chip.
+- **Not changed.** Copy, control names, `aria-label`s, targets (32px fine pointer, 44px touch), the status bar, the
+  phone drawer, the PDF frame (its dark band is the browser's own viewer).
 
 This is the contract for tokens, type and shell, the workspace screens, and the account
 and error pages. Section 10 is the audit that motivated it; every defect there cites a
@@ -580,7 +645,8 @@ not appear. Widths are checked at 390 (compact) and 1280 (wide).
   and save-state icon, plus "저장" while there is something to save. The step bar sits
   under it. The drawer holds everything the wide sidebar holds. Content starts at most
   100px from the top.
-- Sticky offsets come from `--chrome-block` (header height: 108px wide, 100px compact)
+- Sticky offsets come from `--chrome-block` (the header's exact height: top bar + step row + its 1px rule, 77px
+  under a fine pointer and 97px on touch; v3.1)
   and `--doc-toolbar-block`; nothing hard-codes "56 + 44". The shell clips overflow
   (`overflow: clip`) so a focused field can never scroll the whole shell.
 - Opening another worksheet, step, view or page starts at its top. Picking a problem

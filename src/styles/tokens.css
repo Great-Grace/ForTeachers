@@ -1,20 +1,29 @@
-/* Design tokens, docs/product/DESIGN.md v3 (workbench) sections 2-4. Light is the default; dark applies on screen
+/* Design tokens, docs/product/DESIGN.md v3.1 (workbench) sections 2-4. Light is the default; dark applies on screen
    under prefers-color-scheme (unless data-theme="light") or data-theme="dark". Print keeps light. */
 :root {
   color-scheme: light;
   --bg-canvas: #F2F2EF;
   --bg-surface: #FFFFFF;
-  --bg-sunken: #EAEAE6;
+  --bg-sunken: #EDEDE9;
   --bg-raised: #FFFFFF;
+  /* Hover fill on a raised surface (menu, popover, dialog, drawer). Controls paint var(--bg-hover): it is the sunken
+     tone on the page and this one inside a raised surface, where dark's sunken tone is darker than the surface. */
+  --bg-raised-hover: #EDEDE9;
+  --bg-hover: var(--bg-sunken);
   --ink: #191A18;
   --ink-2: #4E504B;
   --ink-3: #656761;
   --line: #DDDDD7;
+  /* Button and card edges: the label or the radio inside names the control, so the edge stays quiet. */
+  --line-control: #C4C5BD;
+  /* Field, checkbox and radio edges: 3:1 against the surfaces they sit on. */
   --line-strong: #8A8B84;
   --accent: #23302A;
   --accent-hover: #33443B;
   --accent-ink: #FFFFFF;
   --accent-wash: #E3ECE6;
+  /* The edge of a selected card: the wash's own tone, deep enough to match --line-control beside it. */
+  --accent-edge: #A9C7B2;
   --accent-text: #22673D;
   --success: #24683A;
   --success-wash: #E2EFE5;
@@ -23,14 +32,18 @@
   --danger: #A3372A;
   --danger-wash: #F8E7E3;
   --danger-ink: #FFFFFF;
+  --danger-halo: rgb(163 55 42 / .18);
   --info: #2A5A86;
   --info-wash: #E4ECF5;
   --focus: #2F6F48;
+  --focus-halo: rgb(47 111 72 / .20);
   --scrim: rgb(16 17 16 / .40);
   --elev-0: none;
   --elev-1: 0 1px 0 var(--line);
-  --elev-2: 0 0 0 1px var(--line), 0 6px 16px rgb(25 26 24 / .08);
+  --elev-2: 0 0 0 1px var(--line), 0 2px 6px -2px rgb(25 26 24 / .08), 0 10px 24px -6px rgb(25 26 24 / .14);
   --elev-3: 0 0 0 1px var(--line), 0 16px 40px rgb(25 26 24 / .16);
+  /* The one shadow at rest: a hairline under buttons and cards a teacher can press. */
+  --shadow-control: 0 1px 1px rgb(25 26 24 / .05);
   /* Figures, PDFs and the specimen sheet are printed matter: white paper in both themes. */
   --paper-print: #FFFFFF;
 
@@ -45,15 +58,15 @@
   --text-meta: 12px;
   --text-sm: 13px;
   --text-md: 15px;
-  --text-lg: 16px;
-  --text-xl: 19px;
-  --text-2xl: 23px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
   --text-3xl: 30px;
   --lh-caption: 1.4;
   --lh-meta: 1.45;
   --lh-sm: 1.5;
   --lh-md: 1.7;
-  --lh-lg: 1.45;
+  --lh-lg: 1.4;
   --lh-xl: 1.35;
   --lh-2xl: 1.3;
   --lh-3xl: 1.25;
@@ -74,16 +87,18 @@
   --rail-width: 216px;
   --topbar-height: 44px;
   --statusbar-height: 26px;
+  /* One left edge for the top bar's title, the step tabs and every page's content. */
+  --page-gutter: 24px;
   --measure-doc: 720px;
   --content-max: 1120px;
   --workspace-max: 1440px;
   /* A workbench is used with a mouse beside a terminal: 32px rows there; touch screens keep 44px (below). */
   --target: 32px;
 
-  --radius-xs: 3px;
-  --radius-sm: 5px;
-  --radius-md: 7px;
-  --radius-lg: 9px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-full: 999px;
 
   --dur-1: 120ms;
@@ -108,17 +123,20 @@
     color-scheme: dark;
     --bg-canvas: #101211;
     --bg-surface: #171918;
-    --bg-sunken: #1F2220;
-    --bg-raised: #232624;
+    --bg-sunken: #212523;
+    --bg-raised: #252927;
+    --bg-raised-hover: #2D322F;
     --ink: #E9EBE7;
     --ink-2: #B3B7B0;
     --ink-3: #959A92;
-    --line: #2C302D;
+    --line: #323733;
+    --line-control: #454A45;
     --line-strong: #6E746C;
     --accent: #D5E3D7;
     --accent-hover: #C2D5C6;
     --accent-ink: #18201A;
     --accent-wash: #29362C;
+    --accent-edge: #3D5544;
     --accent-text: #A8CFB2;
     --success: #9FD1AA;
     --success-wash: #21332A;
@@ -127,12 +145,15 @@
     --danger: #F2A89B;
     --danger-wash: #42271F;
     --danger-ink: #1E1E1C;
+    --danger-halo: rgb(242 168 155 / .26);
     --info: #A7C7EA;
     --info-wash: #21303F;
     --focus: #A8CFB2;
+    --focus-halo: rgb(168 207 178 / .26);
     --scrim: rgb(0 0 0 / .56);
-    --elev-2: 0 4px 16px rgb(0 0 0 / .40), 0 0 0 1px var(--line);
+    --elev-2: 0 4px 16px rgb(0 0 0 / .40), 0 0 0 1px var(--line-control);
     --elev-3: 0 16px 48px rgb(0 0 0 / .55), 0 0 0 1px var(--line);
+    --shadow-control: 0 1px 1px rgb(0 0 0 / .30);
   }
 }
 @media screen {
@@ -140,17 +161,20 @@
     color-scheme: dark;
     --bg-canvas: #101211;
     --bg-surface: #171918;
-    --bg-sunken: #1F2220;
-    --bg-raised: #232624;
+    --bg-sunken: #212523;
+    --bg-raised: #252927;
+    --bg-raised-hover: #2D322F;
     --ink: #E9EBE7;
     --ink-2: #B3B7B0;
     --ink-3: #959A92;
-    --line: #2C302D;
+    --line: #323733;
+    --line-control: #454A45;
     --line-strong: #6E746C;
     --accent: #D5E3D7;
     --accent-hover: #C2D5C6;
     --accent-ink: #18201A;
     --accent-wash: #29362C;
+    --accent-edge: #3D5544;
     --accent-text: #A8CFB2;
     --success: #9FD1AA;
     --success-wash: #21332A;
@@ -159,17 +183,25 @@
     --danger: #F2A89B;
     --danger-wash: #42271F;
     --danger-ink: #1E1E1C;
+    --danger-halo: rgb(242 168 155 / .26);
     --info: #A7C7EA;
     --info-wash: #21303F;
     --focus: #A8CFB2;
+    --focus-halo: rgb(168 207 178 / .26);
     --scrim: rgb(0 0 0 / .56);
-    --elev-2: 0 4px 16px rgb(0 0 0 / .40), 0 0 0 1px var(--line);
+    --elev-2: 0 4px 16px rgb(0 0 0 / .40), 0 0 0 1px var(--line-control);
     --elev-3: 0 16px 48px rgb(0 0 0 / .55), 0 0 0 1px var(--line);
+    --shadow-control: 0 1px 1px rgb(0 0 0 / .30);
   }
 }
 
 @media (pointer: coarse) {
   :root { --target: 44px; --topbar-height: 52px; }
+}
+
+/* A side pane or a phone: the gutter gives its width back to the content. */
+@media (max-width: 1023px) {
+  :root { --page-gutter: 16px; }
 }
 
 /* Compact (<= 680px) on a touch screen: body and secondary text step up for phones (section 3.2). A narrow pane
@@ -180,7 +212,8 @@
     --text-meta: 13px;
     --text-sm: 14px;
     --text-md: 16px;
-    --text-xl: 19px;
+    --text-lg: 18px;
+    --text-xl: 20px;
     --text-2xl: 22px;
     --text-3xl: 26px;
   }

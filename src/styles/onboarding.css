@@ -1,51 +1,63 @@
 /* First run and the step guide (DESIGN.md 6.0, 6.2). */
 
-.getting-started { display: flex; flex-direction: column; gap: var(--space-5); max-inline-size: 880px; margin: var(--space-4) auto var(--space-8); }
+.getting-started { display: flex; flex-direction: column; gap: var(--space-6); max-inline-size: 880px; margin: var(--space-8) auto var(--space-8); }
+/* The one page heading a new teacher reads: a step above every stage heading, with a body-size lead under it. */
 .start-head { display: flex; flex-direction: column; gap: var(--space-2); }
-.start-head h2 { margin: 0; font-size: var(--text-xl); line-height: var(--lh-xl); letter-spacing: var(--tracking-heading); }
-.start-head p { margin: 0; max-inline-size: 40em; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
+.start-head h2 { margin: 0; font-size: var(--text-2xl); line-height: var(--lh-2xl); letter-spacing: var(--tracking-heading); }
+.start-head p { margin: 0; max-inline-size: 44em; color: var(--ink-2); font-size: var(--text-md); line-height: 1.6; }
 
 /* Two equal ways in: the teacher's own file (the dashed well) and the sample (a plain card). */
 .start-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: stretch; }
-.start-option.upload-well { justify-content: center; margin: 0; padding: var(--space-6) var(--space-5); }
-.upload-well h3 { margin: var(--space-2) 0 0; font-size: var(--text-md); line-height: var(--lh-lg); }
+.start-option.upload-well { justify-content: center; margin: 0; padding: var(--space-8) var(--space-6); }
+.upload-well h3 { margin: var(--space-2) 0 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
 .start-sample {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
-  padding: var(--space-6) var(--space-5); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: var(--space-6); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-control);
 }
-.start-sample h3 { margin: 0; font-size: var(--text-md); line-height: var(--lh-lg); }
+.start-sample h3 { margin: 0; font-size: var(--text-lg); line-height: var(--lh-lg); }
 .start-sample > p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
 .start-sample-list {
-  display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0 var(--space-3); padding-inline-start: var(--space-5);
-  color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-sm);
+  display: flex; flex-direction: column; align-self: stretch; margin: var(--space-2) 0 var(--space-4); padding: 0; list-style: none; counter-reset: sample;
+  color: var(--ink); font-size: var(--text-sm); line-height: var(--lh-sm); border-block-start: 1px solid var(--line);
 }
-.start-sample-list li::marker { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+/* The sample's problems as a ruled list with mono numbers, the way the worksheet's own rail shows them. */
+.start-sample-list li { position: relative; padding: 7px 0 7px var(--space-6); border-block-end: 1px solid var(--line); counter-increment: sample; }
+.start-sample-list li::before { content: counter(sample); position: absolute; inset-inline-start: var(--space-1); color: var(--ink-3); font-family: var(--font-mono); font-size: var(--text-meta); line-height: calc(var(--text-sm) * var(--lh-sm)); font-variant-numeric: tabular-nums; }
 .start-sample .button { margin-block-start: auto; }
 
 /* The four steps as one ruled row: the order of the work, not four more cards. */
 .start-steps {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: var(--space-5) 0 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); margin: 0; padding: var(--space-5) 0 0;
   list-style: none; border-block-start: 1px solid var(--line);
 }
 .start-steps li { display: flex; gap: var(--space-3); align-items: flex-start; }
 .start-step-number {
-  display: grid; place-items: center; flex: none; inline-size: 18px; block-size: 18px;
-  color: var(--accent-text); background: var(--accent-wash); border-radius: var(--radius-xs);
-  font-family: var(--font-mono); font-size: var(--text-caption); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
+  display: grid; place-items: center; flex: none; inline-size: 22px; block-size: 22px;
+  /* Centred on the title's first line, whatever the text step is (the notice icon's rule in controls.css). */
+  margin-block-start: calc((var(--text-sm) * var(--lh-sm) - 22px) / 2);
+  color: var(--accent-text); background: var(--accent-wash); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--text-meta); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
 }
 .start-steps strong { display: block; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm); }
-.start-steps p { margin: var(--space-1) 0 0; color: var(--ink-2); font-size: var(--text-meta); line-height: var(--lh-meta); }
+.start-steps p { margin: 2px 0 0; color: var(--ink-2); font-size: var(--text-meta); line-height: var(--lh-sm); }
 
 .start-style {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center;
-  padding: var(--space-4) var(--space-5); background: var(--accent-wash); border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4); background: var(--bg-canvas); border: 1px solid var(--line); border-radius: var(--radius-lg);
 }
-.start-style-icon { color: var(--accent-text); }
+/* The accent stays on the icon's chip; a full-width green slab under four quiet steps outweighed the two ways in. */
+.start-style-icon { box-sizing: content-box; padding: 6px; color: var(--accent-text); background: var(--accent-wash); border-radius: var(--radius-sm); }
 .start-style h3 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--lh-sm); }
 .start-style p { margin: var(--space-1) 0 0; color: var(--ink-2); font-size: var(--text-sm); line-height: var(--lh-sm); }
 
+/* A side pane: the same page with less air, so the two ways in and the four steps share the first screen. */
+@media (max-width: 1023px) {
+  .getting-started { gap: var(--space-5); margin-block-start: var(--space-5); }
+  .start-option.upload-well { padding: var(--space-6) var(--space-5); }
+  .start-sample { padding: var(--space-5); }
+}
 @media (max-width: 900px) {
-  .start-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .start-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
 }
 /* Short windows (200% zoom on a laptop, 720x450): every start button in the first screen (UC-A06), so the lead
    sentence, the well's icon and drag hint and the sample's list wait below or drop out. */
@@ -58,8 +70,8 @@
   .start-option .button.primary { margin-block-start: var(--space-1); }
 }
 @media (max-width: 680px) {
-  .getting-started { gap: var(--space-4); margin: var(--space-6) auto var(--space-10); }
-  .start-head h2 { font-size: var(--text-xl); line-height: var(--lh-xl); }
+  .getting-started { gap: var(--space-4); margin: var(--space-4) auto var(--space-10); }
+  .start-head h2 { font-size: var(--text-2xl); line-height: var(--lh-2xl); }
   .start-head p { font-size: var(--text-sm); line-height: var(--lh-sm); }
   .start-options { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .start-option.upload-well, .start-sample { padding: var(--space-5) var(--space-4); }
