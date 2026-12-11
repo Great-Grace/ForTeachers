@@ -1,22 +1,29 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="ForTeachers" width="72" height="72" />
-
-# ForTeachers
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png" />
+  <img src="docs/assets/banner-light.png" alt="ForTeachers" width="100%" />
+</picture>
+</h1>
 
 **수학 문제지를 올리면, 검산을 통과한 해설지 초안이 나옵니다.**<br/>
 선생님 컴퓨터에서 돌고, 해설은 선생님이 이미 쓰는 AI 구독(Claude Code, Codex 등)이 씁니다.
 
+[![최신 릴리스](https://img.shields.io/github/v/release/Great-Grace/ForTeachers?color=23302A&label=release)](https://github.com/Great-Grace/ForTeachers/releases/latest)
+[![verify 워크플로 상태](https://img.shields.io/github/actions/workflow/status/Great-Grace/ForTeachers/verify.yml?branch=main&label=verify)](https://github.com/Great-Grace/ForTeachers/actions/workflows/verify.yml)
+[![라이선스: Apache 2.0 + Commons Clause](https://img.shields.io/badge/license-Apache_2.0_%2B_Commons_Clause-23302A)](LICENSE)
+[![컨테이너 이미지 빌드 상태: ghcr.io/great-grace/forteachers](https://img.shields.io/github/actions/workflow/status/Great-Grace/ForTeachers/image.yml?label=ghcr.io%20image&logo=docker&logoColor=white)](https://github.com/Great-Grace/ForTeachers/pkgs/container/forteachers)
+![플랫폼: macOS, Linux](https://img.shields.io/badge/platform-macOS_%7C_Linux-lightgrey)
+
 [빠른 시작](#-빠른-시작) · [어떻게 확인하나](#-어떻게-확인하나) · [실측](#-실측) · [설치와 설정](docs/SETUP.md) · [변경 기록](CHANGELOG.md)
 
-[![Release](https://img.shields.io/github/v/release/Great-Grace/ForTeachers?color=2F3A32&label=release)](https://github.com/Great-Grace/ForTeachers/releases) [![verify](https://github.com/Great-Grace/ForTeachers/actions/workflows/verify.yml/badge.svg)](https://github.com/Great-Grace/ForTeachers/actions/workflows/verify.yml) [![License](https://img.shields.io/badge/license-Apache_2.0_%2B_Commons_Clause-2F3A32)](LICENSE) ![Platform](https://img.shields.io/badge/platform-macOS_%7C_Linux-lightgrey)
+<img src="docs/assets/demo.gif" alt="예제 문제지로 본 전체 흐름: 예제 문제지로 시작해 문항 4개를 확인하고, 학년과 양식을 고른 뒤, 만들어진 해설과 그래프를 읽고 문항마다 승인해서 PDF로 내려받는다" width="100%" />
 
-<br/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-dark.png" />
-  <img src="docs/assets/home-light.png" alt="ForTeachers 첫 화면: 문제지를 올리거나 예제 문제지로 시작하고, 문항 확인·학년과 양식·검토와 승인·내려받기 네 단계로 해설지를 만든다" width="100%" />
-</picture>
+<sub>예제 문제지로 본 흐름: 시작 → 문항 확인 → 학년·양식 → 해설 검토·승인 → 내려받기. 에이전트의 답(문항 읽기, 풀이, 해설 문장,
+그림 설정)은 화면을 보여 주려고 미리 써 둔 것이고, 상태 줄의 "에이전트 2개 연결됨"은 그 답을 서버에 보내는 replay 작업자
+(<code>./ft worker --backend replay</code>)입니다. 검산됨·교차 확인됨 표시와 그래프는 서버가 그 답을 실제로 검산하고 그린 결과입니다.
+실제로는 선생님의 에이전트가 해설을 쓰는 동안 문항마다 시간이 걸립니다.</sub>
 
 </div>
 
@@ -44,6 +51,11 @@ cd ForTeachers
 
 브라우저에서 `http://localhost:8030`이 열립니다. 문제지를 올리고(파일이 없으면 **예제 문제지로 해 볼게요**)
 **해설 만들기**를 누르세요. 멈출 때는 `Ctrl-C`, 서버까지 끄려면 `./ft down`입니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-dark.png" />
+  <img src="docs/assets/home-light.png" alt="ForTeachers 첫 화면: 문제지를 올리거나 예제 문제지로 시작하고, 문항 확인·학년과 양식·검토와 승인·내려받기 네 단계로 해설지를 만든다" width="100%" />
+</picture>
 
 > [!TIP]
 > Antigravity처럼 다른 에이전트를 쓰거나, 내 API 키로 돌리거나, 포트·동시 실행 수를 바꾸려면
@@ -111,9 +123,11 @@ flowchart LR
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | 구성 요소, 문항이 초안이 되는 흐름, 신뢰 경계 |
 | [ADR-015](docs/adr/015-local-agent-driven.md) | 로컬 + 선생님의 에이전트 구조로 바꾼 이유 |
 | [CONTRIBUTING](CONTRIBUTING.md) | 개발 환경과 검증(`bash scripts/verify.sh`), [행동 강령](CODE_OF_CONDUCT.md) |
+| [도움 받기](SUPPORT.md) | 질문·문제·제안을 어디로 보내는지, 올리지 말아야 할 것, 지원하는 판 |
+| [보안](SECURITY.md) | 보안 문제를 비공개로 알리는 방법과 범위 |
 | [문서 색인](docs/README.md) | 결정 기록, 제품 명세, 실측 보고서 전체 |
 
-버그와 제안은 [이슈](https://github.com/Great-Grace/ForTeachers/issues)로 알려 주세요. 재현할 때는 직접 만든 문항을
+버그·제안·질문은 [이슈](https://github.com/Great-Grace/ForTeachers/issues/new/choose)로 알려 주세요. 재현할 때는 직접 만든 문항을
 써 주시고, 시험지·교재 문항이나 학생 이름이 보이는 화면은 올리지 마세요. 보안 문제는 [SECURITY.md](SECURITY.md)대로
 비공개로 알려 주세요.
 
