@@ -3,7 +3,7 @@
 처음이면 저장소의 [README](../README.md) → [ARCHITECTURE](ARCHITECTURE.md) → [ADR-015](adr/015-local-agent-driven.md) 순서로 본다.
 
 ## 구조
-- [SETUP](SETUP.md): 설치와 설정. 에이전트별 연결, 명령 전체, API 키 모드, 환경 변수, 저장소 구조
+- [SETUP](SETUP.md): 설치와 설정. 에이전트별 연결, 에이전트 샌드박스(Codex, Claude Code) 안에서 쓰기, 문제 해결(오류 첫 줄별 원인과 할 일), 명령 전체, API 키 모드, 환경 변수, 저장소 구조
 - [ARCHITECTURE](ARCHITECTURE.md): 구성 요소, 문항 하나가 초안이 되는 흐름, 에이전트 프로토콜, 신뢰 경계, 데이터 폴더
 - [HARNESS_CONTRACTS](HARNESS_CONTRACTS.md): 단계 산출물 계약(복원·확인·풀이·검증·해설·승인·내보내기), 스키마 [`harness-contracts.schema.json`](harness-contracts.schema.json)
 
@@ -27,7 +27,7 @@
 
 ## product/ 제품 문서
 - [PRD](<product/ForTeachers PRD.md>): 제품 원칙과 문제지→해설지 흐름(호스팅 서비스 시절 문서, 머리말 참고)
-- [DESIGN](product/DESIGN.md): 화면·접근성·인쇄 디자인 계약과 날짜별 점검 기록
+- [DESIGN](product/DESIGN.md): 화면·접근성·인쇄 디자인 계약과 날짜별 점검 기록(최근: v3.1 다듬기, 2026-12-11)
 - [유즈케이스 카탈로그](product/USE_CASES.md): 교사 의도 단위 유즈케이스와 화면 규칙, `bash scripts/e2e.sh`의 기준
 - [해설 문서 명세](product/EXPLANATION_DOCUMENT_SPEC.md): 블록·양식·판본 구조
 - [그림 문항 설계](product/FIGURE_PROBLEMS_SPEC.md): 그림 잡기·사실 확인·그래프 선지·해설 그림
@@ -54,7 +54,7 @@
 - [리팩토링 중 성능 측정](reports/REFACTOR_PERF.md): 그림 캐시·묶음 컴파일 전후
 
 ## 그 밖
-- 기여 방법: [CONTRIBUTING](../CONTRIBUTING.md)
+- 기여 방법: [CONTRIBUTING](../CONTRIBUTING.md), 행동 강령: [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md)
 - 변경 기록: [CHANGELOG](../CHANGELOG.md), 보안 문제 알리기: [SECURITY](../SECURITY.md)
 - 에이전트가 직접 답하는 방법: [`skills/forteachers/SKILL.md`](../skills/forteachers/SKILL.md), [`AGENTS.md`](../AGENTS.md)
 - 실제 모델 평가 도구: [`experiments/live_eval/`](../experiments/live_eval/README.md)(실행마다 승인), 골든셋 [`experiments/golden/`](../experiments/golden/README.md)

@@ -66,7 +66,11 @@ bash scripts/docker_smoke.sh
 받습니다.
 
 - PR은 `verify.sh` 통과가 조건입니다. 화면을 바꿨으면 `e2e.sh`도 돌리고, 유즈케이스가 바뀌면
-  `docs/product/USE_CASES.md`를 함께 고칩니다.
+  `docs/product/USE_CASES.md`를 함께 고칩니다. PR 본문은 [템플릿](.github/PULL_REQUEST_TEMPLATE.md)을 따릅니다.
+- `./ft` 출력을 바꿀 때: 실패는 원인 한 줄과 `다음:` 한 줄로 쓰고(`agent/reach.py`의 `Problem`과 `report`), 색·표시·표는
+  터미널에서만 붙입니다(`agent/term.py`). 파이프로 나가는 글은 에이전트가 읽으므로 모양을 바꾸지 않습니다. `./ft next`의
+  JSON과 `answer`·`open`·`save`가 성공할 때의 출력은 에이전트가 읽는 약속이라 그대로 둡니다. 종료 코드의 뜻은
+  [SETUP의 문제 해결](docs/SETUP.md#문제-해결)에 있습니다. 테스트는 `server/tests/test_agent_*.py`에 있습니다.
 - 두 스크립트는 모델을 부르지 않습니다. 실제 모델로 재는 도구는 `experiments/live_eval/`에 있고, 자기 구독이나
   키를 쓰므로 PR의 조건이 아닙니다.
 
@@ -77,7 +81,10 @@ bash scripts/docker_smoke.sh
 | `src/` | 대시보드(React + TypeScript). 서버 계약 `client.ts`, `harness-contracts.ts` |
 | `server/` | 서버. 경로표 `routes.py`, 작업 `jobs.py`, 생성 연결 `harness.py`, 실패 사유 `reasons.py`, 내보내기 `*_export.py` |
 | `engine/` | 생성 엔진과 에이전트 대기열(`agent_provider.py`) |
-| `agent/worker.py` | 호스트 작업자 |
+| `agent/worker.py` | 호스트 작업자(`./ft up`·`worker`·`next`·`answer`) |
+| `agent/desk.py` | 해설지 명령(`./ft list`·`new`·`open`·`save`·`export` …) |
+| `agent/reach.py` | 서버·Docker에 닿지 못한 원인(꺼짐, 에이전트 샌드박스, 권한)과 다음 할 일, `./ft doctor` |
+| `agent/term.py` | 터미널 출력(색, ✓/✗ 표시, 표)과 한국어 인자 오류. 파이프로 나갈 때는 그대로의 글 |
 | `scripts/` | `verify.sh`, `e2e.sh`, `offline_server.py`, 스모크(`smoke_client.py`, `docker_smoke.sh`) |
 | `engine/cli_providers.py` | 평가 도구용 공급자(`experiments/`에서만 씀, 제품 경로가 아님) |
 | `skills/forteachers/SKILL.md` | 에이전트가 직접 답할 때의 지침 |
@@ -131,3 +138,7 @@ Read every condition of a figure problem, and read it again when it fails
 ## 라이선스
 
 기여한 내용은 저장소의 [LICENSE](LICENSE)(Apache-2.0 + Commons Clause)로 배포됩니다.
+
+## 행동 강령
+
+이 프로젝트에 참여하는 모든 사람은 [행동 강령](CODE_OF_CONDUCT.md)을 지킵니다.

@@ -18,6 +18,10 @@ server/tests
 server/.pytest_cache
 engine/out
 engine/test_*.py
+# Local virtualenvs and tool caches never go into the image (the image makes its own server/.venv)
+**/.venv
+**/.ruff_cache
+**/.pytest_cache
 **/__pycache__
 **/.DS_Store
 src/**/*.test.ts

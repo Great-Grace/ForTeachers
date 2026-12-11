@@ -47,7 +47,8 @@ cd ForTeachers
 
 > [!TIP]
 > Antigravity처럼 다른 에이전트를 쓰거나, 내 API 키로 돌리거나, 포트·동시 실행 수를 바꾸려면
-> [설치와 설정](docs/SETUP.md)을 보세요.
+> [설치와 설정](docs/SETUP.md)을 보세요. 막히면 `./ft doctor`가 원인과 다음 할 일을 알려 줍니다. Codex·Claude Code
+> 샌드박스 안에서 `./ft`가 서버에 닿지 못하면 [에이전트 샌드박스 안에서](docs/SETUP.md#에이전트-샌드박스-안에서)를 보세요.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/confirm-dark.png" />
@@ -106,10 +107,10 @@ flowchart LR
 
 | 문서 | 내용 |
 |---|---|
-| [설치와 설정](docs/SETUP.md) | 에이전트별 연결, 명령 전체, API 키 모드, 환경 변수, 저장소 구조 |
+| [설치와 설정](docs/SETUP.md) | 에이전트별 연결, 에이전트 샌드박스, 문제 해결, 명령 전체, API 키 모드, 환경 변수, 저장소 구조 |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | 구성 요소, 문항이 초안이 되는 흐름, 신뢰 경계 |
 | [ADR-015](docs/adr/015-local-agent-driven.md) | 로컬 + 선생님의 에이전트 구조로 바꾼 이유 |
-| [CONTRIBUTING](CONTRIBUTING.md) | 개발 환경과 검증(`bash scripts/verify.sh`) |
+| [CONTRIBUTING](CONTRIBUTING.md) | 개발 환경과 검증(`bash scripts/verify.sh`), [행동 강령](CODE_OF_CONDUCT.md) |
 | [문서 색인](docs/README.md) | 결정 기록, 제품 명세, 실측 보고서 전체 |
 
 버그와 제안은 [이슈](https://github.com/Great-Grace/ForTeachers/issues)로 알려 주세요. 재현할 때는 직접 만든 문항을

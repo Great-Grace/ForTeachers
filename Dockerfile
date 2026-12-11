@@ -14,6 +14,13 @@ RUN pnpm exec vite build
 
 
 FROM ubuntu:24.04
+LABEL org.opencontainers.image.title="ForTeachers" \
+      org.opencontainers.image.description="수학 문제지에서 검산된 해설 초안을 만들고 선생님이 고쳐 내보내는 로컬 프로그램 (대시보드·검산·문서 도구)" \
+      org.opencontainers.image.source="https://github.com/Great-Grace/ForTeachers" \
+      org.opencontainers.image.url="https://github.com/Great-Grace/ForTeachers" \
+      org.opencontainers.image.documentation="https://github.com/Great-Grace/ForTeachers/blob/main/docs/SETUP.md" \
+      org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Commons-Clause" \
+      org.opencontainers.image.vendor="Great-Grace"
 ARG PANDOC_VERSION=3.9.0.2
 ARG H2O_VERSION=0.8.1
 ARG H2O_SHA256=6cb8fb69b5a38b7dba4ba3318d856a2a500037fbcc07bfc70aac7dfbc836b5b0

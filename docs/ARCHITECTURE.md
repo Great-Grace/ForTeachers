@@ -14,6 +14,9 @@
 | 생성 엔진 | `engine/` | 단계 실행(`pipeline.py`, `stage_execution.py`), CAS 검산(`open_checks.py`, `open_verification.py`), 단계별 모델 배치(`routing.py`). 서버가 그대로 가져다 쓴다 |
 | 에이전트 대기열 | `engine/agent_provider.py` | `AgentProvider`(엔진이 부르는 공급자)와 `AgentBroker`(메모리 안 요청 대기열) |
 | 작업자 | `agent/worker.py` | 호스트에서 도는 표준 라이브러리 Python. 요청을 받아 `claude -p`나 `codex exec`로 답하거나(`run`), 에이전트가 손으로 답하도록 파일로 내려놓는다(`next`, `answer`) |
+| 해설지 명령 | `agent/desk.py` | `./ft list`·`new`·`open`·`save`·`read`·`make`·`job`·`page`·`export`·`versions`·`restore`·`delete`. 대시보드가 하는 일을 같은 API로 셸에서 한다 |
+| 연결 진단 | `agent/reach.py` | `./ft`가 서버나 Docker에 닿지 못한 원인(꺼짐, 에이전트 샌드박스, 프록시, 토큰, 파일 권한)을 한 줄로, 다음 할 일을 `다음:` 줄로 쓴다. `./ft doctor`의 본체다 |
+| 터미널 출력 | `agent/term.py` | 터미널일 때만 색·✓/✗ 표시·표를 붙이고(`NO_COLOR`, `FORCE_COLOR`), 파이프로 나가는 글(에이전트가 읽는 글)은 그대로 둔다. 인자 오류를 한국어로 쓰는 `Parser` |
 | 스킬 | `skills/forteachers/SKILL.md`, `AGENTS.md` | 셸을 쓰는 에이전트가 직접 답할 때 따르는 지침 |
 
 계정은 없다. 모든 요청은 한 명의 로컬 선생님(`server/app.py`의 `LOCAL_USER`)으로 처리한다. 표의 `owner` 열은
@@ -137,6 +140,11 @@
 - **작업자 쪽.** `claude -p`는 도구 없이, `codex exec`는 읽기 전용으로 빈 임시 폴더에서 돈다. 문항 글과 이미지가
   지시문과 섞여 들어가므로, 문제지에 적힌 글이 작업자의 컴퓨터에서 무언가를 실행하게 할 길을 두지 않는다. 스킬로
   직접 답하는 에이전트는 그 에이전트의 권한대로 움직인다.
+- **에이전트 샌드박스.** 에이전트가 자기 샌드박스(Codex, Claude Code) 안에서 `./ft`를 실행하면 서버 연결이나 Docker
+  소켓이 막힐 수 있다. `agent/reach.py`는 그것을 알아보기만 하고(환경 변수와 연결 오류의 종류) 샌드박스를 우회하지
+  않는다. 허용은 선생님이 에이전트 설정에서 한다([SETUP](SETUP.md#에이전트-샌드박스-안에서)). 오류 출력에는 토큰
+  값을 쓰지 않는다. `./ft next`·`answer`와 해설지 명령이 쓰는 파일은 기본으로 저장소 안 `.forteachers/`에 있다
+  (`export -o`, `page ID 쪽 파일`, `--log`는 사용자가 정한 곳에 쓴다). 읽는 것은 연결 정보 `data/agent-token`이다.
 - **렌더러 격리.** 올린 파일을 읽는 LibreOffice·HEIC 디코더와 Typst는 `server/sandbox.py`로 감싼다(macOS는
   `sandbox-exec`, Linux는 bubblewrap). 컨테이너 안에서는 bubblewrap에 필요한 권한이 없어 `FORTEACHERS_SANDBOX=off`로
   끄고, 컨테이너 자체를 경계로 삼는다(한 사람, 자기 파일, 이 컴퓨터에만 열린 포트).
@@ -162,7 +170,8 @@ git에서 제외된다.
 
 - `bash scripts/verify.sh`: ruff, tsc, biome, vitest, vite build, 서버 unittest, 엔진·평가 도구 unittest. 모델
   호출은 없다. 에이전트 경로는 `engine/test_agent_provider.py`와 `server/tests/test_agent_flow.py`가
-  다룬다.
+  다루고, `./ft`의 출력(파이프일 때의 글, 샌드박스 진단, 한국어 인자 오류)은 `server/tests/test_agent_reach.py`와
+  `test_agent_term.py`가 다룬다.
 - `bash scripts/e2e.sh`: 유즈케이스마다 오프라인 서버(`scripts/offline_server.py`, 실제 앱 + 결정적 가짜
   생성기)를 띄워 브라우저로 돌린다. 기준은 `docs/product/USE_CASES.md`.
 - `scripts/smoke_client.py <서버 주소>`: `replay` 작업자와 함께, 모델 없이 문항 추가부터 PDF까지 한 번 돈다.

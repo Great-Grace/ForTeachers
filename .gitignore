@@ -44,6 +44,10 @@ docs/contest/out/
 # Agent work logs and project notes: kept on disk for the maintainers' tools, never published
 .harness/
 .omo/
+.omh/
+# Agent-local settings and worktrees (the tracked .claude/skills link stays)
+.claude/settings.local.json
+.claude/worktrees/
 
 # Promo video renders and their tool caches (large binaries; kept outside the repo)
 video/

@@ -5,6 +5,7 @@ labels: bug
 ---
 
 **무엇을 했고 무엇이 일어났나요**
+<!-- ./ft 명령이 실패했다면 원인 줄과 "다음:" 줄을 그대로 붙여 주세요 -->
 
 
 **기대한 것**
@@ -12,7 +13,8 @@ labels: bug
 
 **환경**
 - `./ft doctor` 출력:
-- 쓰는 에이전트(Claude Code, Codex, Antigravity 등):
+- 쓰는 에이전트(Claude Code, Codex, Antigravity 등)와, 그 에이전트의 샌드박스 안에서 실행했는지:
+- 판(`git rev-parse --short HEAD`):
 - 운영체제:
 
 **문항이 필요하면**

@@ -28,6 +28,11 @@ jobs:
             type=ref,event=tag
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
             type=sha,enable=${{ github.event_name == 'workflow_dispatch' }}
+          # Labels the action cannot read from the repository (Commons Clause is not an SPDX licence)
+          labels: |
+            org.opencontainers.image.title=ForTeachers
+            org.opencontainers.image.licenses=Apache-2.0 AND LicenseRef-Commons-Clause
+            org.opencontainers.image.documentation=https://github.com/Great-Grace/ForTeachers/blob/main/docs/SETUP.md
       - uses: docker/build-push-action@v7
         with:
           context: .

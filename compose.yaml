@@ -12,7 +12,7 @@ services:
       FORTEACHERS_PROVIDER: "${FORTEACHERS_PROVIDER:-agent}"
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
-      # Optional settings from your shell (README, 환경 변수). Unset ones keep the server's defaults.
+      # Optional settings from your shell (docs/SETUP.md, 환경 변수). Unset ones keep the server's defaults.
       FORTEACHERS_API_MONTHLY_MICRO_USD: "${FORTEACHERS_API_MONTHLY_MICRO_USD:-20000000}"
       FORTEACHERS_AGENT_WAIT: "${FORTEACHERS_AGENT_WAIT:-600}"
       FORTEACHERS_PREPARE: "${FORTEACHERS_PREPARE:-0}"
