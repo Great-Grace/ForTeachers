@@ -41,7 +41,7 @@ _STRUCTURE = {
 # A condition that quantifies over a range of values, leaves a constant undetermined, takes an absolute value or
 # comes in two sub-conditions usually needs more than one direct computation, so it counts double a single-case
 # signal and one of them is enough for deep. Calibrated on the CSAT dev split: 4-point items go deep 77%, 2-point
-# items 0% (docs/reports/CSAT_DEPTH_CALIBRATION.md).
+# items 0%.
 _SIGNAL_WEIGHT = {name: 2 for name in ("for_all", "range", "parameter", "absolute", "condition_box")}
 _DEEP_WEIGHT = 2
 

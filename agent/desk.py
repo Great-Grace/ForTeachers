@@ -21,7 +21,7 @@ takes the approval off, and only checked explanations are printed. Python's stan
 
 from __future__ import annotations
 
-import argparse
+import contextlib
 import datetime
 import json
 import mimetypes
@@ -35,7 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import term  # the sibling modules, found through the path set above
+import reach  # the sibling modules, found through the path set above
+import term
 from worker import server_url
 
 UPLOADS = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -47,7 +48,17 @@ SHORT_ID = 8  # characters of an id `list` prints; any unique prefix works
 
 
 class Refused(Exception):
-    """The server said no; the message is the server's own sentence."""
+    """A command that cannot go on, already explained: `problem` is printed as the cause and the next step. The server's
+    own refusals start with "서버가 받지 않았어요"; a worksheet that a local lookup did not find does not."""
+
+    def __init__(self, problem: reach.Problem):
+        super().__init__(problem.cause)
+        self.problem = problem
+
+
+# What to do after the server refused a request, by its status (the server's sentence says why).
+NEXT_STEP = {404: "./ft list 로 해설지가 아직 있는지, ID가 맞는지 확인해 주세요.",
+             409: "다른 곳에서 먼저 저장했어요. ./ft open ID 로 새 판을 받아 다시 고친 뒤 저장해 주세요."}
 
 
 def call(method: str, path: str, body=None, *, raw: bytes | None = None, headers: dict | None = None,
@@ -60,11 +71,18 @@ def call(method: str, path: str, body=None, *, raw: bytes | None = None, headers
             content, kind = response.read(), response.headers.get_content_type()
     except urllib.error.HTTPError as error:
         text = error.read()
+        blocked = reach.http_problem(error.code, text, server_url())
+        if blocked:  # a sandbox proxy's answer, not the server's
+            raise reach.Unreachable(blocked) from None
         try:
             message = json.loads(text)["error"]["message"]
         except (ValueError, KeyError, TypeError):
-            message = text[:300].decode(errors="replace")
-        raise Refused(f"{message} ({error.code})") from None
+            message = None
+        if not isinstance(message, str) or not message:  # not the server's own answer: no raw HTML on screen
+            raise Refused(reach.server_answer(error.code, text, server_url())) from None
+        step = NEXT_STEP.get(error.code) or ("./ft logs 로 서버 기록을 확인해 주세요." if error.code >= 500 else
+                                             "위 문장대로 고친 뒤 다시 실행해 주세요.")
+        raise Refused(reach.Problem("refused", f"서버가 받지 않았어요: {message} ({error.code})", [step])) from None
     return json.loads(content) if kind == "application/json" and content else content
 
 
@@ -79,9 +97,11 @@ def resolve(identifier: str) -> str:
     if len(found) == 1:
         return found[0]["id"]
     if not found:
-        raise Refused(f"'{identifier}'에 맞는 해설지가 없어요. ./ft list 로 id를 확인해 주세요")
+        raise Refused(reach.Problem("lookup", f"'{identifier}'에 맞는 해설지가 없어요.",
+                                    ["./ft list 로 ID(앞 8글자)나 제목을 확인해 주세요."]))
     names = ", ".join(f"{row['id'][:SHORT_ID]} {row['title']}" for row in found[:5])
-    raise Refused(f"'{identifier}'에 맞는 해설지가 여럿이에요({names}). 더 길게 적어 주세요")
+    raise Refused(reach.Problem("lookup", f"'{identifier}'에 맞는 해설지가 여럿이에요({names}).",
+                                ["ID를 더 길게 적어 주세요(./ft list 에 나온 8글자나 전체 id)."]))
 
 
 def local_time(stamp: str) -> str:
@@ -152,19 +172,22 @@ def listing(_args) -> int:
 
 
 def new(args) -> int:
+    upload = None
+    if args.file:  # read before the worksheet exists: a wrong path must not leave an empty worksheet behind
+        source = Path(args.file).expanduser()
+        mime = UPLOADS.get(source.suffix.lower()) or mimetypes.guess_type(source.name)[0] or "application/octet-stream"
+        upload = mime, source.read_bytes(), source.name
+    elif args.text:
+        upload = "text/plain", args.text.encode(), "problems.txt"
     worksheet = call("POST", "/api/worksheets", {"title": args.title})
-    if args.text or args.file:
-        if args.file:
-            source = Path(args.file).expanduser()
-            mime = UPLOADS.get(source.suffix.lower()) or mimetypes.guess_type(source.name)[0] or "application/octet-stream"
-            data, name = source.read_bytes(), source.name
-        else:
-            mime, data, name = "text/plain", args.text.encode(), "problems.txt"
+    if upload:
+        mime, data, name = upload
         try:
             worksheet = call("POST", f"/api/worksheets/{worksheet['id']}/source", raw=data, timeout=600,
                              headers={"Content-Type": mime, "X-File-Name": urllib.parse.quote(name)})
-        except Refused:
-            call("DELETE", f"/api/worksheets/{worksheet['id']}")
+        except (Refused, OSError):
+            with contextlib.suppress(Refused, OSError):  # the upload's own failure is the one to report
+                call("DELETE", f"/api/worksheets/{worksheet['id']}")
             raise
     path = write_out(worksheet)
     unread = (worksheet.get("source") or {}).get("unreadable")
@@ -189,18 +212,17 @@ def _states(worksheet: dict) -> dict[str, str]:
 
 def save(args) -> int:
     path = Path(args.file) if args.file else folder(args.id) / "worksheet.json"
-    try:
-        edited = json.loads(path.read_text())
-    except (OSError, ValueError) as error:
-        print(f"파일을 JSON으로 읽지 못했어요: {error}")
+    edited = reach.read_json(path, "고친 파일", f"./ft open {args.id} 로 다시 내려받거나, 고친 곳을 바로잡은 뒤 다시 저장해 주세요.")
+    if edited is None:
         return 2
     before = call("GET", f"/api/worksheets/{args.id}")
     was = _states(before)
     newly = [p["number"] for p in edited.get("problems", [])
              if (p.get("solution") or {}).get("status") == "approved" and was.get(p["id"]) != "approved"]
     if newly and not args.approve:
-        print(f"{', '.join(newly)}번을 승인으로 바꾸려 해요. 승인은 선생님이 정해요. 선생님이 승인하라고 했다면 "
-              f"--approve 를 붙여 다시 실행하고, 아니면 status를 draft로 두세요.")
+        reach.report(reach.Problem("approval", f"{', '.join(newly)}번을 승인으로 바꾸려 해요. 승인은 선생님이 정해요.",
+                                   [(f"선생님이 승인하라고 했다면 ./ft save {args.id} --approve 로 다시 실행하고, 아니면 "
+                                     "status를 draft로 두세요.")]))
         return 5
     body = {key: edited[key] for key in ("revision", "title", "frame", "audience", "problems") if key in edited}
     after = call("PATCH", f"/api/worksheets/{args.id}", body)
@@ -243,7 +265,10 @@ def make(args) -> int:
     chosen = [p for p in worksheet["problems"] if not wanted or p["number"] in wanted]
     missing = wanted - {p["number"] for p in chosen}
     if missing or not chosen:
-        print(f"없는 문항 번호예요: {', '.join(sorted(missing)) or '(문항이 없어요)'}")
+        reach.report(reach.Problem("numbers", f"없는 문항 번호예요: {', '.join(sorted(missing))}." if missing else
+                                   "이 해설지에는 아직 문항이 없어요.",
+                                   [f"./ft open {args.id} 로 문항 번호를 확인해 주세요." if missing else
+                                    f"문제지를 올리거나(./ft new) 쪽을 읽은 뒤(./ft read {args.id}) 다시 실행해 주세요."]))
         return 2
     if any(not p.get("confirmed") for p in chosen) or worksheet.get("audience") == "auto" and args.audience is None:
         for problem in chosen:
@@ -333,7 +358,8 @@ def restore(args) -> int:
 
 def delete(args) -> int:
     if not args.yes:
-        print("지우면 되돌릴 수 없어요. 선생님이 지우라고 했다면 --yes 를 붙여 다시 실행하세요.")
+        reach.report(reach.Problem("confirm", "지우면 되돌릴 수 없어서 아직 지우지 않았어요.",
+                                   [f"선생님이 지우라고 했다면 ./ft delete {args.id} --yes 로 다시 실행해 주세요."]))
         return 5
     call("DELETE", f"/api/worksheets/{args.id}")
     print("지웠어요.")
@@ -341,62 +367,61 @@ def delete(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ForTeachers 해설지 작업")
+    parser = term.Parser(prog="./ft", description="ForTeachers 해설지 작업")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list").set_defaults(handler=listing)
     adder = commands.add_parser("new")
-    adder.add_argument("title")
-    adder.add_argument("file", nargs="?")
-    adder.add_argument("--text", help="파일 대신 직접 쓴 문제")
+    adder.add_argument("title", metavar="제목")
+    adder.add_argument("file", nargs="?", metavar="파일")
+    adder.add_argument("--text", metavar="문제", help="파일 대신 직접 쓴 문제")
     adder.set_defaults(handler=new)
     for name, handler in (("open", open_), ("read", read), ("versions", versions)):
         one = commands.add_parser(name)
-        one.add_argument("id")
+        one.add_argument("id", metavar="ID")
         one.set_defaults(handler=handler)
     saver = commands.add_parser("save")
-    saver.add_argument("id")
-    saver.add_argument("file", nargs="?")
+    saver.add_argument("id", metavar="ID")
+    saver.add_argument("file", nargs="?", metavar="파일")
     saver.add_argument("--approve", action="store_true", help="선생님이 승인하라고 한 문항의 승인을 저장")
     saver.set_defaults(handler=save)
     maker = commands.add_parser("make")
-    maker.add_argument("id")
-    maker.add_argument("numbers", nargs="*", help="문항 번호(없으면 전부)")
-    maker.add_argument("--audience", help="해설 대상(예: m3s1, common1). 없으면 해설지에 정해진 것")
+    maker.add_argument("id", metavar="ID")
+    maker.add_argument("numbers", nargs="*", metavar="번호", help="문항 번호(없으면 전부)")
+    maker.add_argument("--audience", metavar="대상", help="해설 대상(예: m3s1, common1). 없으면 해설지에 정해진 것")
     maker.set_defaults(handler=make)
     watcher = commands.add_parser("job")
-    watcher.add_argument("job")
-    watcher.add_argument("--wait", type=float, default=0, help="끝날 때까지 기다릴 시간(초)")
+    watcher.add_argument("job", metavar="작업ID")
+    watcher.add_argument("--wait", type=float, default=0, metavar="초", help="끝날 때까지 기다릴 시간(초)")
     watcher.set_defaults(handler=job)
     pager = commands.add_parser("page")
-    pager.add_argument("id")
-    pager.add_argument("number", type=int)
-    pager.add_argument("file", nargs="?")
+    pager.add_argument("id", metavar="ID")
+    pager.add_argument("number", type=int, metavar="쪽")
+    pager.add_argument("file", nargs="?", metavar="파일")
     pager.set_defaults(handler=page)
     exporter = commands.add_parser("export")
-    exporter.add_argument("id")
-    exporter.add_argument("format", choices=("pdf", "docx", "hwpx"))
+    exporter.add_argument("id", metavar="ID")
+    exporter.add_argument("format", choices=("pdf", "docx", "hwpx"), metavar="형식")
     exporter.add_argument("--student", action="store_true", help="학생용 판본")
-    exporter.add_argument("-o", "--out")
+    exporter.add_argument("-o", "--out", metavar="파일", help="저장할 파일(기본 .forteachers/worksheets/ID/)")
     exporter.set_defaults(handler=export)
     back = commands.add_parser("restore")
-    back.add_argument("id")
-    back.add_argument("version", type=int, help="되돌아갈 revision (./ft versions 의 값)")
+    back.add_argument("id", metavar="ID")
+    back.add_argument("version", type=int, metavar="판", help="되돌아갈 revision (./ft versions 의 값)")
     back.set_defaults(handler=restore)
     remover = commands.add_parser("delete")
-    remover.add_argument("id")
-    remover.add_argument("--yes", action="store_true")
+    remover.add_argument("id", metavar="ID")
+    remover.add_argument("--yes", action="store_true", help="선생님이 지우라고 했을 때만")
     remover.set_defaults(handler=delete)
     args = parser.parse_args(argv)
     try:
         if getattr(args, "id", None):
             args.id = resolve(args.id)
         return args.handler(args)
-    except Refused as error:
-        print(f"{term.mark('fail')} 서버가 받지 않았어요: {error}" if term.enabled() else f"서버가 받지 않았어요: {error}")
+    except Refused as error:  # the server said no, or a local lookup found no worksheet
+        reach.report(error.problem)
         return 1
-    except OSError as error:
-        print(f"{term.mark('fail')} 서버에 닿지 못했어요: {error}  {term.hint('(./ft doctor 로 확인해 주세요)')}" if term.enabled()
-              else f"서버에 닿지 못했어요: {error}  (./ft doctor 로 확인해 주세요)")
+    except OSError as error:  # no answer from the server (off, or a sandbox in the way) or a file that could not be written
+        reach.report(reach.problem_of(error, server_url()))
         return 1
 
 

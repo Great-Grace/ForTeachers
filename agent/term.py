@@ -1,14 +1,16 @@
 """How `./ft` writes to a terminal: colour, status marks and aligned tables, standard library only.
 
 Colour follows the usual rules (no-color.org, clig.dev): only when the stream is a terminal, never under NO_COLOR or
-TERM=dumb, always under FORCE_COLOR. Output that goes to a pipe or a file, which is what an agent reads, stays plain
+TERM=dumb, always under FORCE_COLOR (but FORCE_COLOR=0 or false is off, as Node and chalk read it). Output that goes to a pipe or a file, which is what an agent reads, stays plain
 and keeps its old shape: tables and marks are a terminal's only. The marks fall back to ASCII when the stream cannot
 encode them.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
+import re
 import sys
 import unicodedata
 from typing import IO
@@ -20,7 +22,10 @@ CODES = {"bold": "1", "dim": "2", "under": "4", "red": "31", "green": "32", "yel
 def enabled(stream: IO[str] | None = None) -> bool:
     """Whether `stream` (stdout by default) takes colour and terminal-only layout."""
     stream = stream or sys.stdout
-    if os.environ.get("FORCE_COLOR"):
+    forced = os.environ.get("FORCE_COLOR", "").strip().lower()
+    if forced in ("0", "false"):
+        return False
+    if forced:
         return True
     if os.environ.get("NO_COLOR") or os.environ.get("TERM") == "dumb":
         return False
@@ -95,3 +100,65 @@ def table(headers: list[str], rows: list[list[str]], *, right: set[int] = frozen
 def hint(text: str, stream: IO[str] | None = None) -> str:
     """The next command to run, quiet under the output (clig.dev: suggest what to do next)."""
     return paint(text, "muted", stream=stream)
+
+
+# argparse's own sentences (Python 3.9 to 3.13), said the way ./ft says everything else.
+_ARG_ERRORS = (
+    (re.compile(r"the following arguments are required: (.+)"), "빠진 값이 있어요: {0}."),
+    (re.compile(r"unrecognized arguments: (.+)"), "모르는 옵션이에요: {0}."),
+    (re.compile(r"argument (\S+): invalid choice: (\S+) \(choose from (.+)\)"), "{0} 에는 {2} 가운데 하나를 써요({1}는 없어요)."),
+    (re.compile(r"argument (\S+): invalid (?:int|float) value: (.+)"), "{0} 에는 숫자를 써요({1}는 숫자가 아니에요)."),
+    (re.compile(r"argument (\S+): expected one argument"), "{0} 뒤에 값이 필요해요."),
+)
+
+
+def argument_error(message: str) -> str:
+    for pattern, sentence in _ARG_ERRORS:
+        found = pattern.fullmatch(message.strip())
+        if found:
+            return sentence.format(*found.groups())
+    return message
+
+
+# argparse's headings in `-h` output (Python 3.9 says "optional arguments", 3.10 and later "options").
+_HEADINGS = (("usage: ", "쓰는 법: "), ("positional arguments:", "값:"), ("optional arguments:", "옵션:"),
+             ("options:", "옵션:"))
+
+
+class Parser(argparse.ArgumentParser):
+    """argparse whose mistakes read like the rest of ./ft: the problem, how the command is written, the next step.
+    Subcommand parsers are made from the same class, and `-h` speaks Korean too."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs["add_help"] = False
+        super().__init__(*args, **kwargs)
+        self.add_argument("-h", "--help", action="help", default=argparse.SUPPRESS, help="이 도움말을 보여 줘요")
+
+    def format_usage(self) -> str:
+        text = super().format_usage()
+        return text.replace("usage: ", "쓰는 법: ", 1)
+
+    def format_help(self) -> str:
+        text = super().format_help()
+        for english, korean in _HEADINGS:
+            text = text.replace(english, korean, 1)
+        return text
+
+    def parse_args(self, args=None, namespace=None):  # type: ignore[override]
+        """An unknown option is reported with the subcommand's own usage (`./ft list --x` shows `./ft list`)."""
+        parsed, extra = self.parse_known_args(args, namespace)
+        if extra:
+            commands = next((action for action in self._actions if isinstance(action, argparse._SubParsersAction)), None)
+            chosen = commands.choices.get(getattr(parsed, commands.dest, None)) if commands else None
+            (chosen or self).error(f"unrecognized arguments: {' '.join(extra)}")
+        return parsed
+
+    def error(self, message: str):  # type: ignore[override]
+        usage = " ".join(self.format_usage().split(":", 1)[-1].split())
+        stream = sys.stderr
+        tty = enabled(stream)
+        indent = "  " if tty else ""  # the same layout as agent/reach.py: indented and quiet on a terminal only
+        lines = [f"{mark('fail', stream)} {argument_error(message)}" if tty else argument_error(message),
+                 f"{indent}쓰는 법: {usage}",
+                 f"{indent}{hint('다음:', stream)} ./ft help 로 명령과 예를 확인해 주세요."]
+        self.exit(2, "\n".join(lines) + "\n")

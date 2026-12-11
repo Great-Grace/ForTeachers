@@ -41,6 +41,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "agent") not in sys.path:  # the sibling modules (reach, term), also when a test loads this file by path
+    sys.path.insert(0, str(ROOT / "agent"))
+import reach  # needs the path above
+
 DEFAULT_URL = "http://127.0.0.1:8030"
 POLL_SECONDS = 20
 QUOTA_WORDS = ("quota", "rate limit", "usage limit", "hit your", "limit reached")
@@ -65,12 +69,12 @@ def token() -> str:
     given = os.environ.get("FORTEACHERS_TOKEN", "").strip()
     if given:
         return given
-    folders = [Path(p) for p in (os.environ.get("FORTEACHERS_DATA_PATH"),) if p] + [ROOT / "data", ROOT / "server" / "data"]
-    for folder in folders:
-        path = folder / "agent-token"
-        if path.is_file():
-            return path.read_text().strip()
-    raise SystemExit("서버의 연결 정보(agent-token)를 찾지 못했어요. 먼저 ./ft up 으로 서버를 켜 주세요.")
+    path, value, error = reach.find_token()
+    if error is not None:  # a sandbox that hides data/, or the file's mode; the value is never printed
+        raise SystemExit(reach.render(reach.token_problem(path, error), sys.stderr))
+    if value is None:
+        raise SystemExit(reach.render(reach.token_problem(ROOT / "data" / "agent-token"), sys.stderr))
+    return value
 
 
 def call(method: str, path: str, body: dict | None = None, *, timeout: float = 30) -> tuple[int, bytes, str]:
@@ -83,16 +87,25 @@ def call(method: str, path: str, body: dict | None = None, *, timeout: float = 3
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.status, response.read(), response.headers.get_content_type()
     except urllib.error.HTTPError as error:
-        return error.code, error.read(), error.headers.get_content_type()
+        body = error.read()
+        problem = reach.http_problem(error.code, body, server_url())
+        if problem:  # a rejected token, or a sandbox proxy answering for the server
+            raise reach.Unreachable(problem) from None
+        return error.code, body, error.headers.get_content_type()
 
 
 def claim(worker: str, backend: str, wait: float) -> dict | None:
     status, body, _ = call("GET", f"/api/agent/next?wait={wait:g}&worker={worker}&backend={backend}", timeout=wait + 15)
     if status == 204:
         return None
-    if status != 200:
-        raise WorkerError("network", f"server answered {status}: {body[:200].decode(errors='replace')}")
-    return json.loads(body)
+    if status != 200:  # reached, but answered with an error: the cause and the server's log, never "not reached"
+        raise reach.Unreachable(reach.server_answer(status, body, server_url()))
+    try:
+        return json.loads(body)
+    except ValueError:
+        raise reach.Unreachable(reach.Problem(
+            "server-error", f"서버 주소({server_url()})에서 ForTeachers가 아닌 답이 왔어요.",
+            ["FORTEACHERS_URL 과 포트에 다른 프로그램이 있지 않은지 ./ft doctor 로 확인해 주세요."])) from None
 
 
 def fetch_image(request: dict) -> tuple[bytes, str] | None:
@@ -100,7 +113,7 @@ def fetch_image(request: dict) -> tuple[bytes, str] | None:
         return None
     status, body, mime = call("GET", f"/api/agent/requests/{request['id']}/image")
     if status != 200:
-        raise WorkerError("network", f"image request answered {status}")
+        raise reach.Unreachable(reach.server_answer(status, body, server_url()))
     return body, mime
 
 
@@ -116,14 +129,14 @@ def _run(command: list[str], stdin: str, cwd: str, timeout: float, name: str) ->
         done = subprocess.run(command, input=stdin, capture_output=True, text=True, cwd=cwd, timeout=timeout,
                               env={**os.environ, "NO_COLOR": "1", "PWD": cwd}, check=False)
     except subprocess.TimeoutExpired:
-        raise WorkerError("timeout", f"{name} did not answer within {timeout:.0f} s") from None
+        raise WorkerError("timeout", f"{name}가 {timeout:.0f}초 안에 답하지 않았어요") from None
     except OSError as error:
-        raise WorkerError("unsupported", f"{name} could not start: {error}") from None
+        raise WorkerError("unsupported", f"{name}를 실행하지 못했어요({reach.problem_of(error).cause})") from None
     if done.returncode != 0:
         tail = ((done.stderr or done.stdout).strip().splitlines() or [""])[-1][:200]
         text = (done.stderr + done.stdout).lower()
         raise WorkerError("quota" if any(word in text for word in QUOTA_WORDS) else "network",
-                          f"{name} exited {done.returncode}: {tail}")
+                          f"{name}가 {done.returncode}로 끝났어요: {tail}")
     return done
 
 
@@ -209,10 +222,10 @@ class Claude:
         if final is None or final.get("is_error") or final.get("subtype") != "success":
             text = json.dumps(final or {}, ensure_ascii=False).lower()
             raise WorkerError("quota" if any(word in text for word in QUOTA_WORDS) else "incomplete",
-                              f"claude gave no result ({(final or {}).get('subtype')})")
+                              f"claude가 결과를 주지 않았어요({(final or {}).get('subtype')})")
         output = final.get("structured_output")
         if not isinstance(output, dict):
-            raise WorkerError("incomplete", "claude gave no structured output")
+            raise WorkerError("incomplete", "claude가 스키마에 맞는 답을 주지 않았어요")
         raw = final.get("usage") or {}
         cached = int(raw.get("cache_read_input_tokens") or 0)
         written = int(raw.get("cache_creation_input_tokens") or 0)
@@ -272,9 +285,9 @@ class Codex:
             try:
                 output = json.loads((folder / "answer.json").read_text())
             except (OSError, ValueError):
-                raise WorkerError("incomplete", "codex wrote no JSON answer") from None
+                raise WorkerError("incomplete", "codex가 JSON 답을 쓰지 않았어요") from None
         if not isinstance(output, dict):
-            raise WorkerError("incomplete", "codex's answer is not a JSON object")
+            raise WorkerError("incomplete", "codex의 답이 JSON 객체가 아니에요")
         return {"output": output, "model": self.model or "codex"}
 
 
@@ -318,7 +331,7 @@ class Replay:
                 if record["text"] in haystack and record["outputs"].get(request["stage"]):
                     return {"output": self._wire(request["stage"], record["outputs"][request["stage"]].pop(0)),
                             "model": "replay"}
-        raise WorkerError("unsupported", f"no recorded answer for this {request['stage']} request")
+        raise WorkerError("unsupported", f"이 {request['stage']} 요청에 녹화된 답이 없어요")
 
 
 def backend(name: str, model: str | None, timeout: float, replay: str | None):
@@ -387,11 +400,28 @@ def write_line(line: dict) -> None:
             with LOG.open("a") as handle:
                 handle.write(json.dumps(line, ensure_ascii=False) + "\n")
     except OSError as error:  # a full disk or a read-only folder must not stop the answers
-        say(f"사용량 기록을 남기지 못했어요({error}).")
+        say(f"사용량 기록을 남기지 못했어요. {reach.file_problem(error).cause}")
 
 
 def record(request: dict, answer: dict, seconds: float, kept: bool, image: bool, backend: str = "") -> None:
     write_line(usage_line(request, answer, seconds, kept, image, backend))
+
+
+_told: set[str] = set()  # the kinds of connection failure whose whole explanation the log already holds
+
+
+def unreachable(error: BaseException, waiting: float) -> str:
+    """The log line for a claim that failed: the cause, and the retry. The first time a kind of failure shows up
+    its next steps go to the log too (a sandbox to allow, a server to start)."""
+    if isinstance(error, WorkerError):
+        return f"요청을 받지 못했어요({error.message}). {waiting:.0f}초 뒤 다시 시도해요."
+    if not isinstance(error, OSError):  # the server answered, but not with JSON this worker can read
+        return f"서버의 답을 읽지 못했어요({type(error).__name__}). {waiting:.0f}초 뒤 다시 시도해요."
+    problem = reach.problem_of(error, server_url())
+    if problem.kind not in _told:
+        _told.add(problem.kind)
+        return f"{reach.render(problem)}\n{waiting:.0f}초 뒤 다시 시도해요."
+    return f"{problem.cause} {waiting:.0f}초 뒤 다시 시도해요."
 
 
 def _loop(index: int, engine, stop: threading.Event) -> None:
@@ -402,7 +432,7 @@ def _loop(index: int, engine, stop: threading.Event) -> None:
             request = claim(worker, engine.name, POLL_SECONDS)
             waiting = 1.0
         except (OSError, WorkerError, ValueError) as error:
-            say(f"서버에 닿지 못했어요({error}). {waiting:.0f}초 뒤 다시 시도해요.")
+            say(unreachable(error, waiting))
             stop.wait(waiting)
             waiting = min(waiting * 2, 30.0)
             continue
@@ -417,11 +447,13 @@ def _loop(index: int, engine, stop: threading.Event) -> None:
         except WorkerError as error:
             answer, note = {"error": error.code, "message": error.message}, f"실패({error.code}: {error.message})"
         except (OSError, ValueError, KeyError) as error:
-            answer, note = {"error": "incomplete", "message": str(error)[:200]}, f"실패({error})"
+            why = (reach.problem_of(error, server_url()).cause if isinstance(error, OSError) else
+                   f"요청에 {error} 항목이 없어요" if isinstance(error, KeyError) else f"답을 읽지 못했어요: {error}")
+            answer, note = {"error": "incomplete", "message": why[:200]}, f"실패({why})"
         try:
             kept = send(request["id"], worker, answer)
         except OSError as error:
-            kept, note = False, f"답을 보내지 못함({error})"
+            kept, note = False, f"답을 보내지 못함({reach.problem_of(error, server_url()).cause})"
         say(stage_line(request["stage"], note, time.monotonic() - started, kept))
         record(request, answer, time.monotonic() - started, kept, image is not None, engine.name)
         if answer.get("error") == "quota":
@@ -513,13 +545,12 @@ def answer_request(args: argparse.Namespace) -> int:
     if args.error:
         answer = {"error": args.error, "message": args.file or ""}
     else:
-        try:
-            output = json.loads(Path(args.file).read_text())
-        except (OSError, ValueError) as error:
-            print(f"답 파일을 JSON으로 읽지 못했어요: {error}")
+        step = f"파일에 JSON 객체 하나만 남기고 다시 보내 주세요: ./ft answer {args.id} {args.file}"
+        output = reach.read_json(args.file, "답 파일", step)
+        if output is None:
             return 2
         if not isinstance(output, dict):
-            print("답은 JSON 객체 하나여야 해요.")
+            reach.report(reach.Problem("json", "답은 JSON 객체 하나여야 해요({ … }로 감싼 것).", [step]))
             return 2
         answer = {"output": output, "model": args.model or "agent"}
     kept = send(args.id, args.worker, answer)
@@ -541,14 +572,11 @@ def answer_request(args: argparse.Namespace) -> int:
 
 def status(_args: argparse.Namespace) -> int:
     print("서버:", server_url())
-    try:
-        request = urllib.request.Request(server_url() + "/api/health")
-        with urllib.request.urlopen(request, timeout=5) as response:
-            health = json.loads(response.read())
-    except (OSError, ValueError) as error:
-        print("  닿지 못했어요:", error)
+    state, problem, health = reach.server_state(server_url(), timeout=5)
+    if state != "on":
+        reach.report(problem)
         return 1
-    print("  켜져 있어요." + ("" if not health.get("degraded") else f" 확인할 것: {health['degraded']}"))
+    print("  켜져 있어요." + ("" if not (health or {}).get("degraded") else f" 확인할 것: {health['degraded']}"))
     for name in ("claude", "codex"):
         print(f"{name}:", shutil.which(name) or "없음")
     return 0
@@ -868,51 +896,56 @@ def usage(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ForTeachers 에이전트 연결")
+    import term
+    parser = term.Parser(prog="./ft", description="ForTeachers 에이전트 연결")
     commands = parser.add_subparsers(dest="command", required=True)
-    runner = commands.add_parser("run", help="요청을 계속 받아 claude/codex로 답해요")
-    runner.add_argument("--backend", choices=("auto", "claude", "codex", "replay"), default="auto")
-    runner.add_argument("--model", help="모든 단계에 쓸 모델(기본: 단계마다 서버가 권하는 급)")
-    runner.add_argument("--parallel", type=int, default=2, help="동시에 답할 요청 수(기본 2)")
-    runner.add_argument("--timeout", type=float, default=600, help="요청 하나의 제한 시간(초)")
-    runner.add_argument("--replay", help="replay 백엔드의 녹화 파일")
-    runner.add_argument("--log", help="요청마다 단계·시간·토큰 수를 한 줄씩 적을 파일(기본 .forteachers/usage.jsonl, "
+    runner = commands.add_parser("run", prog="./ft worker", help="요청을 계속 받아 claude/codex로 답해요")
+    runner.add_argument("--backend", choices=("auto", "claude", "codex", "replay"), default="auto",
+                        help="답할 CLI(기본 auto: claude, 없으면 codex)")
+    runner.add_argument("--model", metavar="이름", help="모든 단계에 쓸 모델(기본: 단계마다 서버가 권하는 급)")
+    runner.add_argument("--parallel", type=int, default=2, metavar="N", help="동시에 답할 요청 수(기본 2)")
+    runner.add_argument("--timeout", type=float, default=600, metavar="초", help="요청 하나의 제한 시간(초)")
+    runner.add_argument("--replay", metavar="파일", help="replay 백엔드의 녹화 파일")
+    runner.add_argument("--log", metavar="파일", help="요청마다 단계·시간·토큰 수를 한 줄씩 적을 파일(기본 .forteachers/usage.jsonl, "
                                       "끄려면 off). 문제 내용은 적지 않아요")
     runner.set_defaults(handler=run)
     taker = commands.add_parser("next", help="요청 하나를 받아 파일로 내려놓아요")
-    taker.add_argument("--wait", type=float, default=600, help="요청을 기다릴 시간(초)")
-    taker.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"))
+    taker.add_argument("--wait", type=float, default=600, metavar="초", help="요청을 기다릴 시간(초)")
+    taker.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"), metavar="이름",
+                       help="작업자 이름(기본 skill)")
     taker.set_defaults(handler=next_request)
     giver = commands.add_parser("answer", help="받은 요청의 답을 보내요")
-    giver.add_argument("id")
-    giver.add_argument("file", nargs="?")
+    giver.add_argument("id", metavar="요청ID")
+    giver.add_argument("file", nargs="?", metavar="답파일")
     giver.add_argument("--error", choices=("quota", "incomplete", "unsupported", "timeout"),
                        help="답 대신 실패를 알려요")
-    giver.add_argument("--model", help="답한 모델 이름(기록용)")
-    giver.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"))
-    giver.add_argument("--log", help="사용량 기록 파일(기본 .forteachers/usage.jsonl, 끄려면 off)")
+    giver.add_argument("--model", metavar="이름", help="답한 모델 이름(기록용)")
+    giver.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"), metavar="이름",
+                       help="작업자 이름(기본 skill)")
+    giver.add_argument("--log", metavar="파일", help="사용량 기록 파일(기본 .forteachers/usage.jsonl, 끄려면 off)")
     giver.set_defaults(handler=answer_request)
     reporter = commands.add_parser("report", help="지금까지 답한 요청의 단계별·문항별 사용량")
-    reporter.add_argument("file", nargs="?", help="사용량 기록 파일(기본 .forteachers/usage.jsonl)")
-    reporter.add_argument("--per-set", type=int, default=30,
+    reporter.add_argument("file", nargs="?", metavar="파일", help="사용량 기록 파일(기본 .forteachers/usage.jsonl)")
+    reporter.add_argument("--per-set", type=int, default=30, metavar="N",
                           help="구독 한도 환산에 쓸 1회분 문항 수(기본 30, 수능 수학)")
     reporter.add_argument("--json", action="store_true", help="표 대신 JSON으로")
     planner = commands.add_parser("usage", help="지금 구독 사용률을 읽어 남겨요(모델 호출 없음)")
-    planner.add_argument("--executable", default="claude")
-    planner.add_argument("--log", help="사용량 기록 파일(기본 .forteachers/usage.jsonl; 그 옆 plan-usage.jsonl에 남김)")
+    planner.add_argument("--executable", default="claude", metavar="명령", help="claude 실행 파일(기본 claude)")
+    planner.add_argument("--log", metavar="파일", help="사용량 기록 파일(기본 .forteachers/usage.jsonl; 그 옆 plan-usage.jsonl에 남김)")
     planner.set_defaults(handler=usage)
     reporter.set_defaults(handler=report)
-    commands.add_parser("status", help="서버와 CLI 상태").set_defaults(handler=status)
+    commands.add_parser("status", prog="python3 agent/worker.py status", help="서버와 CLI 상태").set_defaults(handler=status)
     args = parser.parse_args(argv)
     if args.command == "answer" and not args.error and not args.file:
-        parser.error("answer needs a file, or --error")
+        giver.error("답을 쓴 파일이 필요해요. 예: ./ft answer ID 답파일 (답할 수 없으면 ./ft answer ID --error incomplete)")
     try:
         return args.handler(args)
     except WorkerError as error:
-        print(f"실패: {error.message}")
+        reach.report(reach.Problem("worker", f"요청을 처리하지 못했어요({error.message}).",
+                                   ["./ft doctor 로 서버와 연결을 확인하고, 계속되면 ./ft logs 로 서버 기록을 확인해 주세요."]))
         return 1
-    except OSError as error:
-        print(f"서버에 닿지 못했어요: {error}")
+    except OSError as error:  # no answer from the server (off, or a sandbox in the way) or a request file not written
+        reach.report(reach.problem_of(error, server_url()))
         return 1
 
 

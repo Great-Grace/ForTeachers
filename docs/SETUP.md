@@ -49,6 +49,118 @@ Claude Code 대화 안에서 직접 맡기려면 이 폴더를 열고 "해설 �
 
 에이전트가 10분 안에 요청을 가져가지 않으면 작업은 "에이전트를 연결해 달라"는 안내와 함께 끝납니다.
 
+## 에이전트 샌드박스 안에서
+
+Codex와 Claude Code는 에이전트가 실행하는 명령을 샌드박스에 넣을 수 있습니다. 샌드박스는 이 컴퓨터의 서버
+(`http://127.0.0.1:8030`)로 가는 연결과 Docker 소켓을 막을 수 있고, 그러면 `./ft next`·`./ft list` 같은 명령이 서버에
+닿지 못합니다. 이때 `./ft`는 "서버가 꺼져 있어요"라고 하지 않고 막은 쪽을 말한 뒤, `다음:` 줄에 허용 방법을 적습니다.
+
+```text
+Codex 샌드박스가 이 컴퓨터의 서버(http://127.0.0.1:8030)로 가는 연결을 막았어요(Operation not permitted).
+다음: ./ft 가 이 컴퓨터의 서버에 닿게 허용한 뒤 다시 실행해 주세요.
+  - Codex: ~/.codex/config.toml 에 [sandbox_workspace_write] network_access = true 를 넣고 …
+```
+
+`./ft doctor`의 마지막 `샌드박스` 줄은 지금 샌드박스 안인지와 무엇이 막혔는지(서버 연결, Docker 소켓)를 보여 줍니다.
+샌드박스는 에이전트가 명령에 붙이는 환경 변수로 알아보고(`CODEX_SANDBOX`, `CODEX_SANDBOX_NETWORK_DISABLED`는 Codex,
+`SANDBOX_RUNTIME`은 Claude Code의 샌드박스), 그런 변수가 없어도 연결이 `EPERM`(Operation not permitted)으로 막히면
+샌드박스(또는 방화벽)로 봅니다.
+
+서버 켜기·끄기(`./ft up`, `server`, `down`, `logs`, `update`)는 Docker 소켓을 쓰므로 선생님 터미널에서 실행하는 것이
+가장 간단합니다. 에이전트 안에서는 `./ft next`·`answer`와 해설지 명령만 서버에 닿으면 됩니다. 이 명령들이 쓰는 파일은
+기본으로 저장소 안 `.forteachers/`에 있어서, 작업 폴더에 쓸 수 있는 샌드박스(Codex `workspace-write`, Claude Code 기본값)면
+충분합니다(`export -o`, `page ID 쪽 파일`, `--log`로 다른 곳을 정하면 그곳에도 쓸 수 있어야 합니다). 서버의 연결 정보
+`data/agent-token`(또는 `FORTEACHERS_DATA_PATH`의 것)은 읽을 수 있어야 합니다. 샌드박스가 그 읽기를 막으면
+`연결 정보 파일(…)을 읽지 못했어요`가 나오고, 읽기를 허용하거나 `FORTEACHERS_TOKEN`에 값을 넘기면 됩니다.
+
+### Codex
+
+Codex CLI의 기본 샌드박스(`workspace-write`)는 명령의 네트워크를 끕니다. 이 컴퓨터의 서버도 네트워크라서 켜야 합니다.
+
+```toml
+# ~/.codex/config.toml
+[sandbox_workspace_write]
+network_access = true
+```
+
+이번 실행에만 켜려면 `codex -c 'sandbox_workspace_write.network_access=true'`로 시작합니다. 승인을 묻는 모드
+(`on-request`)라면 Codex가 이 명령을 샌드박스 밖에서 실행해도 되는지 물을 때 승인해도 됩니다. `network_proxy` 기능을
+켜 두었다면 이 컴퓨터의 주소(loopback)는 따로 허용해야 합니다: `[features.network_proxy]`의 `domains`에
+`"127.0.0.1" = "allow"`를 더합니다.
+
+### Claude Code
+
+Claude Code의 샌드박스는 이 컴퓨터의 주소로 가는 연결을 막고(macOS Seatbelt에서는 `EPERM`, Linux에서는 분리된
+네트워크 안의 연결 거부), 다른 호스트는 허용한 것만 프록시로 내보냅니다. `./ft`를 샌드박스 밖에서 실행하게 하는 것이 가장
+확실합니다(macOS·Linux 모두). 사용자 설정에 넣습니다(관리자가 샌드박스를 강제하면 저장소의 설정은 무시됩니다).
+
+```json
+// ~/.claude/settings.json
+{
+  "sandbox": {
+    "excludedCommands": ["./ft *"]
+  }
+}
+```
+
+Claude Code는 명령줄의 글자로 맞춰 보므로 `./ft next`처럼 저장소 루트에서 단독으로 실행해야 맞습니다
+(`cd 폴더 && ./ft next`는 샌드박스 안에 남습니다). 제외된 명령도 평소의 권한 확인은 거칩니다. macOS에서 서버 주소만
+열려면 `"network": {"allowLocalBinding": true}`도 됩니다. Docker 소켓을 `allowUnixSockets`로 여는 방법도 있지만,
+Docker 소켓은 컴퓨터 전체에 닿는 통로라서 권하지 않습니다.
+
+근거 문서: Codex [Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security)(네트워크
+허용, `network_proxy`의 loopback 규칙)·[Sandbox](https://developers.openai.com/codex/sandboxing), 환경 변수는
+[codex-rs/core/src/spawn.rs](https://github.com/openai/codex/blob/main/codex-rs/core/src/spawn.rs). Claude Code
+[Sandboxing](https://code.claude.com/docs/en/sandboxing)(`excludedCommands`, 샌드박스 밖 재시도)·[Settings](https://code.claude.com/docs/en/settings-reference)
+(`allowLocalBinding`, `allowUnixSockets`)·[환경 변수](https://code.claude.com/docs/en/env-vars)(`CLAUDECODE`),
+`SANDBOX_RUNTIME`은 Claude Code가 쓰는 [sandbox-runtime](https://github.com/anthropics/sandbox-runtime)이 붙입니다.
+
+## 문제 해결
+
+`./ft`의 실패(서버·Docker·파일·연결 정보에 닿지 못했을 때, 서버가 요청을 받지 않았을 때, 명령을 잘못 썼을 때)는 원인
+한 줄과 `다음:` 한 줄로 나옵니다. 에이전트가 읽어 온 두 문장은 예전 한 줄 그대로입니다: `./ft next`의 "기다리는 요청이
+없어요"(종료 코드 3)와 `./ft answer`의 "서버가 이 답을 받지 않았어요"(4). 터미널에서는 표시(✓ ✗ !)와 색이 붙고,
+파이프나 파일로 가면(에이전트가 읽을 때) 같은 줄이 색 없이 나갑니다. `NO_COLOR=1`이면 색을 끄고, `FORCE_COLOR=1`이면
+파이프에서도 켭니다(`FORCE_COLOR=0`·`false`는 끔).
+
+| 첫 줄 | 원인 | 할 일 |
+|---|---|---|
+| `서버가 꺼져 있어요(… 에서 연결을 받지 않아요)` | 서버가 꺼져 있음 | `./ft server`(또는 `./ft up`) |
+| `… 샌드박스가 이 컴퓨터의 서버(…)로 가는 연결을 막았어요` | 에이전트 샌드박스가 연결을 막음(`EPERM`) | 위 "에이전트 샌드박스 안에서"의 허용 설정 |
+| `서버(…)에 닿지 못했어요. 서버가 꺼져 있거나, … 샌드박스가 막고 있어요` | 샌드박스 안에서 연결 거부(Linux의 분리된 네트워크) | 선생님 터미널에서 `./ft doctor`, 켜져 있으면 허용 설정 |
+| `… 프록시가 이 컴퓨터의 서버(…)를 막았어요(HTTP 403)` | `FORTEACHERS_URL`이 프록시를 거치는 주소일 때 그 프록시가 막음(기본 주소 `127.0.0.1`은 프록시를 거치지 않음) | 프록시 설정에서 그 주소 허용, 또는 `./ft`를 샌드박스 밖에서 |
+| `프록시(…)가 연결을 받지 않아 서버(…)에 닿지 못했어요` | `HTTP_PROXY`가 꺼진 프록시를 가리킴 | 프록시를 켜거나 `NO_PROXY=127.0.0.1,localhost` |
+| `서버가 요청에 오류(HTTP N)로 답했어요(…)` | 서버(또는 그 주소의 다른 프로그램)가 오류로 답함 | `./ft logs` |
+| `서버가 받지 않았어요: … (N)` | 서버가 그 요청을 거절함(뒤의 문장이 서버의 이유) | 서버의 문장대로 고치기, 404면 `./ft list`, 409면 `./ft open`으로 새 판 |
+| `'…'에 맞는 해설지가 없어요` · `… 여럿이에요` | ID나 제목이 틀림(이 컴퓨터에서 찾은 결과) | `./ft list`의 ID(앞 8글자)나 제목 |
+| `서버가 제시간에 답하지 않았어요` · `응답 도중 연결을 끊었어요` | 서버가 바쁘거나 막 켜지는 중 | 잠시 뒤 다시, 계속되면 `./ft logs` |
+| `서버 주소의 이름(…)을 찾지 못했어요` | `FORTEACHERS_URL`이 틀림 | 주소 확인(기본 `http://127.0.0.1:8030`) |
+| `서버의 연결 정보(data/agent-token)를 찾지 못했어요` | 서버를 아직 한 번도 켜지 않음 | `./ft server` |
+| `연결 정보 파일(…)을 읽지 못했어요` | 파일 권한이나 샌드박스가 `data/` 읽기를 막음 | 권한 확인, 샌드박스 읽기 허용 |
+| `서버가 연결 정보(agent-token)를 받지 않았어요(401)` | 다른 데이터 폴더의 토큰 | `FORTEACHERS_TOKEN`을 지우거나 `FORTEACHERS_DATA_PATH` 맞추기 |
+| `Docker가 꺼져 있어요` · `Docker가 없어요` | Docker Desktop·OrbStack이 꺼짐 또는 없음 | 켜거나 설치 |
+| `… 샌드박스가 Docker 소켓(…) 연결을 막았어요` | 에이전트 샌드박스가 Docker 소켓을 막음 | 서버 켜기·끄기는 선생님 터미널에서 |
+| `Docker 소켓(…)을 쓸 권한이 없어요` | Linux에서 `docker` 그룹이 아님 | `sudo usermod -aG docker $USER` 뒤 다시 로그인 |
+| `서버를 켜지 못했어요(이유는 위 Docker 메시지예요)` | `docker compose up`이 실패함(흔히 포트를 다른 프로그램이 씀) | `FORTEACHERS_PORT=8031 ./ft up`, 아니면 `./ft logs` |
+| `서버가 90초 안에 켜지지 않았어요` | 컨테이너는 떴지만 서버가 답하지 않음 | `./ft logs` |
+| `새 버전을 받지 못했어요(…)` | `./ft update`의 `git pull --ff-only`가 실패함(고친 파일, 갈라진 기록) | `git status`로 확인한 뒤 고친 파일을 커밋하거나 옮기고 다시 |
+| `파일이 없어요(…)` | 경로가 틀림 | 경로 확인(`ls`) |
+| `파일을 쓰거나 읽지 못했어요(…)` · `디스크 공간이 모자라…` | 읽기 전용 샌드박스, 권한, 디스크 | 작업 폴더 쓰기 허용(Codex `--sandbox workspace-write`), 권한, `df -h` |
+| `… 파일(…)이 JSON이 아니에요(N번째 줄 M번째 글자)` | `./ft answer`·`save`에 준 파일의 JSON이 깨짐 | 그 줄을 고치고 다시 |
+| `빠진 값이 있어요: …` · `… 에는 숫자를 써요` | 명령의 값을 잘못 씀 | 함께 나온 `쓰는 법:`과 `./ft 명령 -h` |
+| `모르는 명령이에요: …` · `모르는 옵션이에요: …` | 없는 명령이나 옵션 | `다음:`의 가까운 명령, `./ft help` |
+
+종료 코드:
+
+| 코드 | 언제 |
+|---|---|
+| 0 | 됐어요 |
+| 1 | 서버·Docker·파일·연결 정보에 닿지 못함, 서버가 요청을 받지 않음, `./ft job`의 작업이 실패함, `./ft doctor`에서 Docker·서버·연결 정보 가운데 하나라도 안 됨 |
+| 2 | 명령을 잘못 씀(빠진 값, 모르는 명령·옵션), `./ft answer`·`save`에 준 파일을 읽지 못함, `./ft make`에 없는 문항 번호 |
+| 3 | `./ft next`가 기다린 요청이 없음 |
+| 4 | 서버가 `./ft answer`의 답을 받지 않음(요청이 이미 끝났거나 넘어감) |
+| 5 | 선생님이 정할 일이라 멈춤: `./ft save`가 새 승인을 `--approve` 없이 받음, `./ft delete`에 `--yes`가 없음 |
+
 ## 명령
 
 | 명령 | 하는 일 |
@@ -57,11 +169,11 @@ Claude Code 대화 안에서 직접 맡기려면 이 폴더를 열고 "해설 �
 | `./ft server` | 서버만 켬 |
 | `./ft worker [--backend claude\|codex] [--model 이름] [--parallel N]` | 작업자만 실행. 기본은 `claude`가 있으면 claude, 없으면 codex, 동시에 2개 |
 | `./ft down` | 서버 끄기(데이터는 `./data`에 남음) |
-| `./ft logs` · `./ft doctor` | 서버 로그 보기 · Docker, 서버, 연결 정보, CLI 점검 |
+| `./ft logs` · `./ft doctor` | 서버 로그 보기 · Docker, 서버, 연결 정보, CLI, 에이전트 샌드박스 점검(막혔으면 다음 할 일까지) |
 | `./ft update` | 새 버전 받기(`git pull` 후 이미지 갱신) |
 | `./ft report` · `./ft usage` | 단계·문항별 사용량 · 지금 구독 사용률(모델 호출 없음) |
-| `./ft next` / `./ft answer <id> <파일>` | 에이전트용: 요청 하나를 파일로 받기 / 답 보내기 |
-| `./ft list` · `new` · `open` · `save` · `read` · `make` · `job` · `page` · `export` · `versions` · `restore` | 에이전트용: 대시보드에서 하는 일을 셸에서(`agent/desk.py`). `./ft help`에 묶음별 설명 |
+| `./ft next [--wait 초]` / `./ft answer <요청ID> <파일>` | 에이전트용: 요청 하나를 파일로 받기 / 답 보내기 |
+| `./ft list` · `new` · `open` · `save` · `read` · `make` · `job` · `page` · `export` · `versions` · `restore` · `delete` | 에이전트용: 대시보드에서 하는 일을 셸에서(`agent/desk.py`). `./ft help`에 묶음별 설명, 명령마다 `./ft 명령 -h` |
 
 ## API 키로 쓰기
 
@@ -95,6 +207,10 @@ FORTEACHERS_PROVIDER=anthropic ANTHROPIC_API_KEY=... ./ft server
 | `FORTEACHERS_TOKEN` | `data/agent-token`의 값 | 작업자 토큰 |
 | `FORTEACHERS_DATA_PATH` | `./data`, 없으면 `server/data` | 토큰을 찾을 데이터 폴더 |
 | `FORTEACHERS_WORKER` | `skill` | `./ft next`·`answer`의 작업자 이름 |
+| `NO_COLOR`, `FORCE_COLOR` | 없음 | `./ft` 출력의 색 끄기 / 파이프에서도 켜기(`FORCE_COLOR=0`·`false`는 끔). 색은 원래 터미널에서만 씁니다 |
+
+`CODEX_SANDBOX`, `CODEX_SANDBOX_NETWORK_DISABLED`, `SANDBOX_RUNTIME`, `CLAUDECODE`는 에이전트가 정하는 값이고, `./ft`는
+샌드박스를 알아보려고 읽기만 합니다("에이전트 샌드박스 안에서").
 
 ### 서버(`server/config.py`)가 읽는 것
 
@@ -123,7 +239,7 @@ FORTEACHERS_PROVIDER=anthropic ANTHROPIC_API_KEY=... ./ft server
 | 경로 | 내용 |
 |---|---|
 | `ft`, `compose.yaml`, `Dockerfile` | 실행 스크립트와 컨테이너 |
-| `agent/` | 선생님 쪽 작업자(`worker.py`)와 셸 명령(`desk.py`). 표준 라이브러리만 씀 |
+| `agent/` | 선생님 쪽 작업자(`worker.py`), 셸 명령(`desk.py`), 닿지 못한 원인과 `./ft doctor`(`reach.py`), 터미널 출력(`term.py`). 표준 라이브러리만 씀 |
 | `skills/forteachers/SKILL.md`, `AGENTS.md` | 에이전트가 직접 답할 때 따르는 지침 |
 | `src/` | 대시보드(React 18 + Vite, TypeScript) |
 | `server/` | Python 3.12 서버(표준 라이브러리 HTTP + SQLite): 해설지, 작업(`jobs.py`), 생성 연결(`harness.py`), 편집 재검산, 내보내기(PDF·Word·HWPX), 스타일 |

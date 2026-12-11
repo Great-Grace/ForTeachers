@@ -131,9 +131,33 @@ class DeskTests(unittest.TestCase):
         self.assertIsNotNone(json.loads(file.read_text())["problems"][0]["solution"])
 
     def test_refusals_are_the_servers_own_sentences(self):
+        # A worksheet the local lookup did not find: the cause and the next step, not blamed on the server.
         code, out = self.run_desk("open", "0" * 32)
         self.assertEqual(code, 1)
-        self.assertIn("서버가 받지 않았어요", out)
+        self.assertEqual(out.splitlines(), [f"'{'0' * 32}'에 맞는 해설지가 없어요.",
+                                            "다음: ./ft list 로 ID(앞 8글자)나 제목을 확인해 주세요."])
         identifier = json.loads(self.run_desk("new", "빈 해설지")[1])["id"]
+        # A real refusal: the server's own sentence, then what to do.
+        code, out = self.run_desk("page", identifier, "9")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out.splitlines()[0], r"^서버가 받지 않았어요: .+ \(4\d\d\)$")
+        self.assertTrue(out.splitlines()[1].startswith("다음: "), out)
         self.assertEqual(self.run_desk("delete", identifier)[0], 5)
         self.assertEqual(self.run_desk("delete", identifier, "--yes")[0], 0)
+
+    def test_a_wrong_file_path_leaves_no_empty_worksheet_behind(self):
+        code, out = self.run_desk("new", "제목", str(Path(self.folder.name) / "없는 문제지.pdf"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("파일이 없어요(", out)
+        self.assertIn("다음: ", out)
+        self.assertEqual(self.run_desk("list")[1], "해설지가 아직 없어요. ./ft new 로 만들 수 있어요.\n")
+
+    def test_an_edited_file_that_is_not_json_is_named_by_line_with_the_next_step(self):
+        identifier = json.loads(self.run_desk("new", "연습", "--text", "x-2=0")[1])["id"]
+        broken = Path(self.folder.name) / "worksheet.json"
+        broken.write_text('{"revision": 1,\n "title": "x"\n "problems": []}')
+        code, out = self.run_desk("save", identifier, str(broken))
+        self.assertEqual(code, 2, out)
+        self.assertIn("JSON이 아니에요(3번째 줄", out)
+        self.assertIn(f"다음: ./ft open {identifier}", out)
+        self.assertNotIn("Expecting", out)
