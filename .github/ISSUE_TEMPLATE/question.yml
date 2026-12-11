@@ -1,0 +1,26 @@
+name: 질문
+description: 설치·연결·쓰는 법이 궁금할 때
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        먼저 [설치와 설정의 문제 해결](https://github.com/Great-Grace/ForTeachers/blob/main/docs/SETUP.md#문제-해결)과 `./ft doctor`를 봐 주세요.
+        프로그램이 이상하게 움직인다면 "문제 알리기" 양식이 더 빠릅니다. 시험지·교재 문항이나 학생 이름이 보이는 화면은 붙이지 마세요.
+  - type: textarea
+    id: question
+    attributes:
+      label: 궁금한 것
+      description: 무엇을 하려고 했고, 어디에서 막혔는지 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: 해 본 것
+      description: 실행한 명령과 그 출력, 읽어 본 문서
+  - type: input
+    id: agent
+    attributes:
+      label: 쓰는 에이전트와 운영체제
+      description: 예) Claude Code, macOS

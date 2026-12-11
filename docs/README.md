@@ -27,7 +27,7 @@
 
 ## product/ 제품 문서
 - [PRD](<product/ForTeachers PRD.md>): 제품 원칙과 문제지→해설지 흐름(호스팅 서비스 시절 문서, 머리말 참고)
-- [DESIGN](product/DESIGN.md): 화면·접근성·인쇄 디자인 계약과 날짜별 점검 기록(최근: v3.1 다듬기, 2026-12-11)
+- [DESIGN](product/DESIGN.md): 화면·접근성·인쇄 디자인 계약과 날짜별 점검 기록(최근: v3.2 마무리, 2026-12-11)
 - [유즈케이스 카탈로그](product/USE_CASES.md): 교사 의도 단위 유즈케이스와 화면 규칙, `bash scripts/e2e.sh`의 기준
 - [해설 문서 명세](product/EXPLANATION_DOCUMENT_SPEC.md): 블록·양식·판본 구조
 - [그림 문항 설계](product/FIGURE_PROBLEMS_SPEC.md): 그림 잡기·사실 확인·그래프 선지·해설 그림
@@ -55,6 +55,7 @@
 
 ## 그 밖
 - 기여 방법: [CONTRIBUTING](../CONTRIBUTING.md), 행동 강령: [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md)
-- 변경 기록: [CHANGELOG](../CHANGELOG.md), 보안 문제 알리기: [SECURITY](../SECURITY.md)
+- 변경 기록: [CHANGELOG](../CHANGELOG.md), 릴리스 절차: [RELEASING](RELEASING.md)(판 번호, 태그, 이미지 게시, 릴리스 노트)
+- 보안 문제 알리기: [SECURITY](../SECURITY.md), 도움 받는 곳: [SUPPORT](../SUPPORT.md), 인용: [CITATION.cff](../CITATION.cff)
 - 에이전트가 직접 답하는 방법: [`skills/forteachers/SKILL.md`](../skills/forteachers/SKILL.md), [`AGENTS.md`](../AGENTS.md)
 - 실제 모델 평가 도구: [`experiments/live_eval/`](../experiments/live_eval/README.md)(실행마다 승인), 골든셋 [`experiments/golden/`](../experiments/golden/README.md)

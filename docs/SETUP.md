@@ -143,7 +143,7 @@ Docker 소켓은 컴퓨터 전체에 닿는 통로라서 권하지 않습니다.
 | `Docker 소켓(…)을 쓸 권한이 없어요` | Linux에서 `docker` 그룹이 아님 | `sudo usermod -aG docker $USER` 뒤 다시 로그인 |
 | `서버를 켜지 못했어요(이유는 위 Docker 메시지예요)` | `docker compose up`이 실패함(흔히 포트를 다른 프로그램이 씀) | `FORTEACHERS_PORT=8031 ./ft up`, 아니면 `./ft logs` |
 | `서버가 90초 안에 켜지지 않았어요` | 컨테이너는 떴지만 서버가 답하지 않음 | `./ft logs` |
-| `새 버전을 받지 못했어요(…)` | `./ft update`의 `git pull --ff-only`가 실패함(고친 파일, 갈라진 기록) | `git status`로 확인한 뒤 고친 파일을 커밋하거나 옮기고 다시 |
+| `새 버전을 받지 못했어요(…)` | `./ft update`의 `git pull --ff-only`가 실패함(고친 파일, 갈라진 기록). v0.3.0 전에 받은 폴더는 저장소 기록을 다시 써서 늘 갈라짐 | 고친 파일이면 `git status`로 확인해 커밋하거나 옮기고 다시. v0.3.0 전에 받은 폴더면 한 번만 `git fetch origin && git reset --hard origin/main` 뒤 다시, 또는 새로 clone(`data/`·`.forteachers/`는 남고, 저장소 파일을 고친 내용은 사라짐) |
 | `파일이 없어요(…)` | 경로가 틀림 | 경로 확인(`ls`) |
 | `파일을 쓰거나 읽지 못했어요(…)` · `디스크 공간이 모자라…` | 읽기 전용 샌드박스, 권한, 디스크 | 작업 폴더 쓰기 허용(Codex `--sandbox workspace-write`), 권한, `df -h` |
 | `… 파일(…)이 JSON이 아니에요(N번째 줄 M번째 글자)` | `./ft answer`·`save`에 준 파일의 JSON이 깨짐 | 그 줄을 고치고 다시 |

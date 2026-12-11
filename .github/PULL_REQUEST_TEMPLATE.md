@@ -8,7 +8,7 @@
 
 - [ ] `bash scripts/verify.sh`의 마지막 줄이 `ALL CHECKS PASSED`예요
 - [ ] 화면을 바꿨으면 `bash scripts/e2e.sh`(또는 `--only UC-…`) 결과:
-- [ ] 바뀐 동작이 문서(README, docs/, `CHANGELOG.md`의 "다음 판")에 적혀 있어요
+- [ ] 바뀐 동작이 문서(README, docs/, `CHANGELOG.md` 맨 위의 "다음 판", 없으면 새로 열어서)에 적혀 있어요
 
 ## 화면 (대시보드를 바꿨을 때)
 

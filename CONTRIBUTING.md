@@ -63,10 +63,12 @@ bash scripts/docker_smoke.sh
 ```
 
 `v*` 태그를 올리면 `.github/workflows/image.yml`이 이미지(amd64·arm64)를 ghcr.io에 게시하고, `./ft up`이 그것을
-받습니다.
+받습니다. 판을 내는 순서(판 번호, CHANGELOG, 태그, 릴리스 노트)는 [docs/RELEASING.md](docs/RELEASING.md)에 있습니다.
 
 - PR은 `verify.sh` 통과가 조건입니다. 화면을 바꿨으면 `e2e.sh`도 돌리고, 유즈케이스가 바뀌면
-  `docs/product/USE_CASES.md`를 함께 고칩니다. PR 본문은 [템플릿](.github/PULL_REQUEST_TEMPLATE.md)을 따릅니다.
+  `docs/product/USE_CASES.md`를 함께 고칩니다. PR 본문은 [템플릿](.github/PULL_REQUEST_TEMPLATE.md)을 따르고, 사용자에게
+  보이는 변경이면 `CHANGELOG.md` 맨 위의 `## 다음 판`에 한 항목을 더합니다(그 절이 없으면 맨 위에 새로 엽니다). 이슈는
+  양식(문제 알리기, 제안, 질문)으로 받습니다.
 - `./ft` 출력을 바꿀 때: 실패는 원인 한 줄과 `다음:` 한 줄로 쓰고(`agent/reach.py`의 `Problem`과 `report`), 색·표시·표는
   터미널에서만 붙입니다(`agent/term.py`). 파이프로 나가는 글은 에이전트가 읽으므로 모양을 바꾸지 않습니다. `./ft next`의
   JSON과 `answer`·`open`·`save`가 성공할 때의 출력은 에이전트가 읽는 약속이라 그대로 둡니다. 종료 코드의 뜻은
@@ -141,4 +143,5 @@ Read every condition of a figure problem, and read it again when it fails
 
 ## 행동 강령
 
-이 프로젝트에 참여하는 모든 사람은 [행동 강령](CODE_OF_CONDUCT.md)을 지킵니다.
+이 프로젝트에 참여하는 모든 사람은 [행동 강령](CODE_OF_CONDUCT.md)을 지킵니다. 질문과 도움은 [SUPPORT](SUPPORT.md)를
+봐 주세요.

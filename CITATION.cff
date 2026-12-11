@@ -1,0 +1,25 @@
+# The licence is Apache-2.0 with the Commons Clause, which has no single SPDX identifier, so no `license` key is
+# given here; see LICENSE.
+cff-version: 1.2.0
+message: "ForTeachers를 인용하려면 아래 정보를 써 주세요."
+title: "ForTeachers"
+abstract: >-
+  수학 문제지를 올리면 문항별 해설 초안을 만들고, 선생님이 고쳐서 PDF·한글·Word로 내보내는 로컬 프로그램.
+  모델 작업은 선생님이 쓰는 AI 에이전트가 맡고, 프로그램은 답을 검산한다.
+type: software
+authors:
+  - alias: Great-Grace
+    website: "https://github.com/Great-Grace"
+repository-code: "https://github.com/Great-Grace/ForTeachers"
+url: "https://github.com/Great-Grace/ForTeachers"
+license-url: "https://github.com/Great-Grace/ForTeachers/blob/main/LICENSE"
+version: 0.3.0
+date-released: "2026-12-12"
+keywords:
+  - math
+  - education
+  - teachers
+  - worksheet
+  - explanations
+  - local-first
+  - korean

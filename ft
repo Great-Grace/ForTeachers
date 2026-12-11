@@ -112,7 +112,8 @@ start() {
   if [ "${FT_BUILD:-0}" = 1 ]; then
     docker compose up -d --build || up_failed
   else
-    # The published image when there is one for this version; a local build otherwise (a clone ahead of a release).
+    # The published image (compose.yaml: FORTEACHERS_VERSION, latest by default); a local build when none can be pulled.
+    # A clone ahead of a release runs the last release's server this way; contributors use FT_BUILD=1 (CONTRIBUTING.md).
     docker compose pull -q 2>/dev/null || say "게시된 이미지를 받지 못해 여기서 빌드해요(처음엔 10분쯤 걸려요)."
     docker compose up -d || up_failed
   fi
@@ -157,7 +158,7 @@ case "$command" in
   update)
     need_docker
     git pull --ff-only || die "새 버전을 받지 못했어요(이유는 위 git 메시지예요. 고친 파일이 있거나 기록이 갈라졌을 때 나요)." \
-      "git status 로 바뀐 파일을 확인하고, 고친 파일을 커밋하거나 다른 곳에 옮겨 둔 뒤 ./ft update 를 다시 실행해 주세요."
+      "git status 로 바뀐 파일을 확인하고, 고친 파일을 커밋하거나 다른 곳에 옮겨 둔 뒤 ./ft update 를 다시 실행해 주세요. v0.3.0 전에 받은 폴더라면 한 번만 git fetch origin && git reset --hard origin/main 을 실행한 뒤 다시 해 주세요(data/는 그대로 남아요, CHANGELOG v0.3.0)."
     docker compose pull || FT_BUILD=1
     start
     say "${OK}새 버전으로 켰어요."

@@ -1,0 +1,27 @@
+# Line endings: every text file is stored and checked out with LF (the repository already is; `git ls-files --eol`).
+* text=auto eol=lf
+
+# Binary files: no line-ending conversion, no text diff
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.pdf    binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.hwp    binary
+*.hwpx   binary
+*.docx   binary
+*.zip    binary
+
+# Lockfiles: generated, collapsed in diffs and left out of the language statistics
+pnpm-lock.yaml   linguist-generated=true
+server/uv.lock   linguist-generated=true
+
+# Language statistics reflect the app (src/, server/, engine/, agent/), not docs or the offline evaluation tools
+docs/**          linguist-documentation=true
+experiments/**   linguist-vendored=true
