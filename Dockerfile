@@ -13,7 +13,7 @@ COPY src src
 RUN pnpm exec vite build
 
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 LABEL org.opencontainers.image.title="ForTeachers" \
       org.opencontainers.image.description="수학 문제지에서 검산된 해설 초안을 만들고 선생님이 고쳐 내보내는 로컬 프로그램 (대시보드·검산·문서 도구)" \
       org.opencontainers.image.source="https://github.com/Great-Grace/ForTeachers" \
