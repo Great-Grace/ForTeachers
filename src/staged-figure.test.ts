@@ -19,9 +19,12 @@ const STAGES = [{ stepId: "", caption: "주어진 삼각형" }, { stepId: "s1", 
 
 function scene(frame: number): Diagram {
   return {
-    schemaVersion: "3", kind: "scene", caption: "코사인법칙을 쓰는 삼각형", axes: false, stages: STAGES, frame,
-    points: [{ name: "A", x: "0", y: "0", aux: false, showCoordinates: false, stage: 0 },
-      { name: "B", x: "8", y: "0", aux: false, showCoordinates: false, stage: 0 }],
+    schemaVersion: "3", kind: "scene", caption: "코사인법칙을 쓰는 삼각형", axes: false, axisNames: [], stages: STAGES,
+    frame,
+    points: [{ name: "A", x: "0", y: "0", aux: false, showCoordinates: false, named: true, open: false, hidden: false,
+      stage: 0 },
+    { name: "B", x: "8", y: "0", aux: false, showCoordinates: false, named: true, open: false, hidden: false,
+      stage: 0 }],
     segments: [], polygons: [], circles: [], curves: [], conics: [], regions: [], marks: [], aux: [],
   } as Diagram;
 }

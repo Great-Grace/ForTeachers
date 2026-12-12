@@ -68,6 +68,31 @@ def stated_texts(facts, problem_text: str = "", sentences: list[str] | None = No
     return list(dict.fromkeys(texts))
 
 
+def piecewise_texts(facts, problem_text: str = "") -> list[str]:
+    """Where a piecewise function is written whole: the facts' values and quoted evidence, and the problem's text."""
+    texts: list[str] = []
+    for fact in getattr(facts, "facts", facts) or []:
+        texts += _strings(getattr(fact, "value", None)) + [getattr(fact, "evidence", "") or ""]
+    return [*texts, problem_text]
+
+
+def problem_piecewise(facts, path=None, problem_text: str = "") -> list:
+    """The piecewise functions the problem states (scene_piecewise), with the letters the solution found filled in
+    where it found them all."""
+    from scene_piecewise import stated_piecewise
+    try:
+        found = stated_piecewise(piecewise_texts(facts, problem_text))
+    except (TypeError, ValueError, AttributeError, ArithmeticError, RecursionError):
+        return []
+    if not found or all(function.drawable() for function in found):
+        return found
+    from graph_scene import found_letters
+    steps = getattr(path, "steps", None) or []
+    letters = found_letters([str(getattr(f, "value", "")) for f in getattr(facts, "facts", facts) or []]
+                            + [step.math or "" for step in steps])
+    return [function if function.drawable() else (function.filled(letters) or function) for function in found]
+
+
 def problem_functions(facts, path, problem_text: str = "", sentences: list[str] | None = None) -> list:
     """Every function one problem and its solution state (known_functions), read from the facts' values and the
     steps' math first and then from the rest (stated_texts), with the solution's answer for a letter left open."""
@@ -80,9 +105,13 @@ def problem_functions(facts, path, problem_text: str = "", sentences: list[str] 
     except (TypeError, ValueError, AttributeError, RecursionError):
         more = []  # reading the sentences is an aid: the facts and the steps' math are still read
     try:
-        return known_functions(stated, more, answer=getattr(path, "final_answer", None))
+        found = known_functions(stated, more, answer=getattr(path, "final_answer", None))
     except (TypeError, ValueError, AttributeError, ArithmeticError, RecursionError, NotImplementedError):
-        return known_functions(stated)  # the wider reading is an aid and never stops the drawing
+        found = known_functions(stated)  # the wider reading is an aid and never stops the drawing
+    # a piecewise function's rows are each a function the problem states (drawn one curve per row)
+    pieces = [piece.expr for function in problem_piecewise(facts, path, problem_text) if function.drawable()
+              for piece in function.pieces if not piece.point()]
+    return [*found, *pieces]
 
 
 def listed_functions(functions: list, limit: int) -> list[str]:

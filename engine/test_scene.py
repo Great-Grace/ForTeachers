@@ -410,7 +410,9 @@ class StagedSceneTests(unittest.TestCase):
 
     def test_a_staged_triangle_holds_and_each_stage_is_tied_to_its_step(self):
         output = triangle_stages()
-        self.assertIs(check_scene(output, steps=TRIG_STEPS, given=TRIG_GIVEN, step_ids=["s1", "s2"]), output)
+        # the first step's math writes BC=7, so the length printed on its stage is one the explanation uses
+        self.assertIs(check_scene(output, steps=TRIG_STEPS, given=TRIG_GIVEN, step_ids=["s1", "s2"],
+                                  step_math=["BC=7", ""]), output)
 
     def test_a_version_2_scene_without_stages_is_one_stage(self):
         output = scene(points=TRIANGLE, segments=[{"from": "A", "to": "B", "aux": False, "length": "13"}],

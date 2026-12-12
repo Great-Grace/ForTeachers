@@ -268,6 +268,24 @@ class _Placer:
         """Record a label drawn at a fixed spot so nothing else is placed over it."""
         self.labels.append(PlacedLabel(kind, owner, "", _box(centre, size)))
 
+    def blocked(self, box: tuple[float, float, float, float], ignore: tuple[str, ...] = ("axis:", "guide")) -> bool:
+        """Whether a label drawn at a fixed spot would touch a stroke (other than those named in `ignore`), a dot or
+        a label already there. The strokes are read as they are now, since more are traced as the figure is drawn."""
+        if any(not owner.startswith(ignore) for owner, _, _, _ in _Grid(self.strokes).near(box, 0.35)):
+            return True
+        if any(_box_gap(box, dot) < 0.3 for dot in self.dots.values()):
+            return True
+        return any(_box_gap(box, label.box) < 0.2 for label in self.labels)
+
+    def put(self, kind: str, owner: str, text: str, content: str, box: tuple[float, float, float, float]) -> None:
+        """A label at a spot the drawing chose itself (the origin's O at its corner); a later frame keeps the full
+        figure's spot."""
+        key = (kind, owner, text)
+        if self.fixed is not None:
+            self._fixed(key, text, kind, content)
+            return
+        self._add(kind, owner, content, box, key=key)
+
     def length(self, name: str, a: tuple[float, float], b: tuple[float, float], text: str):
         """A length beside its own segment; on a line another length shares, only from its middle. With no spot
         beside it, outside the figure on a leader."""
@@ -312,9 +330,13 @@ class _Placer:
         return None
 
     def point(self, name: str, at: tuple[float, float], text: str, colour: str,
-              direction: tuple[float, float], size: tuple[float, float]) -> None:
-        """A point name around its dot, on the side its lines leave open."""
-        content = f"text(fill: rgb(\"{colour}\"), {_string(text)})"
+              direction: tuple[float, float], size: tuple[float, float], math: str = "") -> None:
+        """A point name around its dot, on the side its lines leave open; `math` is its coordinates typeset (the
+        name stays text, the coordinates are math so a fraction is stacked and a minus is a minus)."""
+        if math:
+            content = f"text(fill: rgb(\"{colour}\"), {{ {_string(text.split('(')[0])}; {math} }})"
+        else:
+            content = f"text(fill: rgb(\"{colour}\"), {_string(text)})"
         key = ("point", name, text)
         if self.fixed is not None:
             self._fixed(key, text, "point", content)

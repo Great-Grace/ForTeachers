@@ -99,6 +99,35 @@ def _exact_coordinate(text: str) -> str | None:
     return f"-{text}" if coefficient.p < 0 else text
 
 
+def value_label(formula: str) -> str:
+    """One coordinate as a tick number: exact when short (5√6/2, -1), else at most two decimals."""
+    exact = _exact_coordinate(formula)
+    return exact if exact is not None else short(number(formula))
+
+
+def value_math(formula: str) -> str:
+    """One coordinate as Typst math content: a fraction stacked, a true minus sign (-12/5 as the fraction 12/5 with
+    a minus), the short decimal when no exact form is short."""
+    from server.typst_math import to_typst
+    exact = _exact_coordinate(formula)
+    if exact is not None:
+        body = to_typst(exact)
+    else:
+        try:
+            body = short(number(formula))  # a decimal is typeset as it is: to_typst would print it at full width
+        except DiagramError:
+            body = None
+    return f"${body}$" if body else f"text({string(formula)})"
+
+
+def coordinates_math(x: str, y: str) -> str:
+    """A point's coordinates as Typst math content, (−17/5, −4/5) with stacked fractions."""
+    parts = [value_math(value) for value in (x, y)]
+    if not all(part.startswith("$") for part in parts):
+        return f"text({string(coordinates(x, y))})"
+    return f"$({parts[0][1:-1]}, {parts[1][1:-1]})$"
+
+
 def coordinates(x: str, y: str) -> str:
     """A point's coordinate label from the scene's formulas: exact when short, else at most two decimals."""
     labels = []

@@ -17,11 +17,17 @@ STAGE = Annotated[int, Field(ge=0, le=4)]  # the stage an element first appears 
 
 
 class ScenePoint(Model):
+    """A dot. named=False draws it without its name (its name only joins it to segments): a limit graph's corners
+    were lettered L, A, B, C, D, G, E, F, R that the explanation never used (2022 CSAT review). open=True draws a
+    hollow dot, where a piece of a graph ends but the function does not take that value."""
     name: Name
     x: Formula
     y: Formula
     aux: bool = False
     showCoordinates: bool = False
+    named: bool = True
+    open: bool = False
+    hidden: bool = False  # no dot at all: a point only an angle mark's ray runs through (the code's own graphs)
     stage: STAGE = 0
 
 
@@ -116,6 +122,9 @@ class SceneSpec(Model):
     kind: Literal["scene"] = "scene"
     caption: Annotated[str, Field(max_length=40)] = ""
     axes: bool = False
+    # The axes' names when they are not x and y: a velocity graph's t and v (set by the code's own graph drawing)
+    axisNames: Annotated[list[Annotated[str, Field(pattern=r"^[a-zA-Z]$")]], Field(max_length=2)] = \
+        Field(default_factory=list)
     stages: Annotated[list[SceneStage], Field(max_length=5)] = Field(default_factory=list)
     # Which stage this drawing shows; every block of one staged scene carries the whole scene and its own frame, so
     # the frames share one extent and one set of label positions.
@@ -175,9 +184,12 @@ def scene_from_stage(output: dict) -> SceneSpec:
     return SceneSpec(
         schemaVersion="3" if stages else "2",
         caption=output.get("caption", ""), axes=bool(output.get("axes")),
+        axisNames=list(output.get("axis_names") or [])[:2],
         stages=[SceneStage(stepId=stage.get("stepId", ""), caption=stage.get("caption", "")) for stage in stages],
         points=[ScenePoint(name=p["name"], x=p["x"], y=p["y"], aux=p.get("aux", False),
                            showCoordinates=p.get("show_coordinates", False) and p["name"] in on_curve,
+                           named=p.get("named", True) and not p.get("open", False), open=p.get("open", False),
+                           hidden=p.get("hidden", False),
                            stage=p.get("stage", 0))
                 for p in output.get("points", [])],
         segments=[SceneSegment(a=s["from"], b=s["to"], aux=s.get("aux", False), length=s.get("length", ""),

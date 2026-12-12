@@ -378,13 +378,19 @@ def decode_wire(stage: str, output: dict) -> dict:
 
 def scene_from_wire(scene: dict) -> dict:
     """The illustrate wire lists each point's curves on the point (scene.SCENE_SCHEMA); the scene keeps them as a
-    top-level on_curves list of {point, curve}. A scene already in that shape (recorded, or a provider that skipped
+    top-level on_curves list of {point, curve}. A point's dot (named, coordinates, unnamed, open) becomes the scene's
+    show_coordinates, named and open. A scene already in that shape (recorded, or a provider that skipped
     the wire) is left alone."""
     points = scene.get("points")
     if not isinstance(points, list):
         return scene
     found = []
     for point in points:
+        if isinstance(point, dict) and "dot" in point:
+            dot = point.pop("dot")
+            point["show_coordinates"] = dot == "coordinates"
+            point["named"] = dot not in ("unnamed", "open")
+            point["open"] = dot == "open"
         if isinstance(point, dict) and "on_curves" in point:
             curves = point.pop("on_curves")
             found += [{"point": point.get("name", ""), "curve": curve} for curve in (curves if isinstance(curves, list) else [])]
@@ -398,6 +404,9 @@ def scene_to_wire(scene: dict) -> dict:
     on_curves = scene.pop("on_curves", None) or []
     for point in scene.get("points") or []:
         if isinstance(point, dict):
+            shown = point.pop("show_coordinates", False)
+            named, hollow = point.pop("named", True), point.pop("open", False)
+            point["dot"] = "open" if hollow else "unnamed" if not named else "coordinates" if shown else "named"
             point["on_curves"] = [item.get("curve") for item in on_curves
                                   if isinstance(item, dict) and item.get("point") == point.get("name")]
     return scene

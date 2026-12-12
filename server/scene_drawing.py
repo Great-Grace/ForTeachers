@@ -12,7 +12,7 @@ from itertools import pairwise
 from typing import NamedTuple
 
 from server import geometry_aux
-from server.drawing_base import DiagramError
+from server.drawing_base import DiagramError, coordinates_math, value_label, value_math
 from server.drawing_base import bounds as value_bounds
 from server.drawing_base import coordinates as _coordinates
 from server.drawing_base import number as _number
@@ -211,8 +211,9 @@ def _draw_polygons(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> 
                 canvas.placer.shaded.append([canvas.at(point) for point in coords])
 
 
-def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> Spot | None:
-    """Both axes with their names; where the origin's O is to be placed, unless a point already sits there."""
+def _draw_axes(canvas: Canvas, points: dict[str, Spot], names: tuple[str, str] = ("x", "y")) -> Spot | None:
+    """Both axes with their names (x and y, or a velocity graph's t and v); where the origin's O is to be placed,
+    unless a point already sits there."""
     out, placer, px, py = canvas.out, canvas.placer, canvas.px, canvas.py
     x0, x1, y0, y1 = canvas.x0, canvas.x1, canvas.y0, canvas.y1
     axis = "0.5pt + rgb(\"#555555\")"
@@ -221,8 +222,8 @@ def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> Spot | None:
     out.append(line((ax_x, py(y0)), (ax_x, py(y1) - 1.5), axis))
     canvas.trace("axis:x", (px(x0), ax_y), (px(x1), ax_y))
     canvas.trace("axis:y", (ax_x, py(y0)), (ax_x, py(y1)))
-    out.append(f"place(dx: {mm(px(x1) + 1.8)}, dy: {mm(ax_y - 1.6)}, $x$)")
-    out.append(f"place(dx: {mm(ax_x + 1)}, dy: {mm(py(y1) - 4.2)}, $y$)")
+    out.append(f"place(dx: {mm(px(x1) + 1.8)}, dy: {mm(ax_y - 1.6)}, ${names[0]}$)")
+    out.append(f"place(dx: {mm(ax_x + 1)}, dy: {mm(py(y1) - 4.2)}, ${names[1]}$)")
     placer.reserve("axis", "x", (px(x1) + 3.3, ax_y), (3.0, 3.2))
     placer.reserve("axis", "y", (ax_x + 2.5, py(y1) - 2.6), (3.0, 3.2))
     origin_taken = any(math.dist(canvas.at(point), (ax_x, ax_y)) < 2.4 for point in points.values())
@@ -234,7 +235,7 @@ def _draw_axes(canvas: Canvas, points: dict[str, Spot]) -> Spot | None:
 _CurveJob = tuple[int, list[Spot], str]
 _LengthJob = tuple[str, Spot, Spot, str]
 _AngleJob = tuple[str, Spot, float, str, str, float]
-_PointJob = tuple[str, Spot, str, str, Spot, Spot]
+_PointJob = tuple[str, Spot, str, str, Spot, Spot, str]
 
 
 def _draw_curves(canvas: Canvas, curves: list[tuple[list[list[Spot]], SceneCurve]]) -> list[_CurveJob]:
@@ -345,18 +346,138 @@ def _draw_points(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot]) -> li
     jobs: list[_PointJob] = []
     px, py, centre = canvas.px, canvas.py, canvas.centre
     for point in spec.points:
-        if not canvas.shown(point):
+        if not canvas.shown(point) or point.hidden:
             continue
         x, y = points[point.name]
         colour = canvas.colour(point, aux=point.aux)
-        canvas.out.append(
-            f"place(dx: {mm(px(x) - 0.6)}, dy: {mm(py(y) - 0.6)}, circle(radius: 0.6mm, fill: rgb(\"{colour}\")))")
+        if point.open:
+            # a hollow dot: where a piece of the graph ends but the function does not take that value
+            canvas.out.append(f"place(dx: {mm(px(x) - 0.75)}, dy: {mm(py(y) - 0.75)}, circle(radius: 0.75mm, "
+                              f"fill: white, stroke: 0.6pt + rgb(\"{colour}\")))")
+        else:
+            canvas.out.append(f"place(dx: {mm(px(x) - 0.6)}, dy: {mm(py(y) - 0.6)}, circle(radius: 0.6mm, "
+                              f"fill: rgb(\"{colour}\")))")
         canvas.placer.dots[point.name] = (px(x) - 0.8, py(y) - 0.8, px(x) + 0.8, py(y) + 0.8)
+        named = point.named and not point.open
+        if not named and not point.showCoordinates:
+            continue  # its place is read off the axes (_draw_ticks)
         direction = _unit((px(x) - px(centre[0]), py(y) - py(centre[1]))) if (x, y) != centre else (0.0, -1.0)
-        text = point.name + (_coordinates(point.x, point.y) if point.showCoordinates else "")
-        size = (1.9 * len(point.name) + (1.5 * (len(text) - len(point.name))), 3.2)
-        jobs.append((point.name, (px(x), py(y)), text, colour, direction, size))
+        name = point.name if named else ""
+        text = name + (_coordinates(point.x, point.y) if point.showCoordinates else "")
+        stacked = point.showCoordinates and "/" in text
+        size = (1.9 * len(name) + ((1.1 if stacked else 1.5) * (len(text) - len(name))), 4.6 if stacked else 3.2)
+        math_text = coordinates_math(point.x, point.y) if point.showCoordinates else ""
+        jobs.append((point.name, (px(x), py(y)), text, colour, direction, size, math_text))
     return jobs
+
+
+TICK_GAP_MM = 2.6  # the least room between two tick numbers on one axis
+GUIDE = "(paint: rgb(\"#999999\"), thickness: 0.4pt, dash: \"dotted\")"
+
+
+def _tick_points(canvas: Canvas, spec: SceneSpec) -> list[ScenePoint]:
+    """The dots drawn without a name or coordinates: their place is read off the axes."""
+    return [point for point in spec.points
+            if canvas.shown(point) and not point.hidden and not point.showCoordinates
+            and (point.open or not point.named)]
+
+
+def _tick_text(formula: str) -> str:
+    return value_label(formula).replace("-", "\u2212")
+
+
+def _math_size(text: str) -> tuple[float, float]:
+    """The box of a number typeset as math at 7pt: a stacked fraction is taller and as wide as its longer part."""
+    body = text.lstrip("\u2212-")
+    if "/" in body:
+        top, bottom = body.split("/", 1)
+        return 1.25 * max(len(top), len(bottom)) + (1.6 if body != text else 0.6), 4.6
+    return 1.4 * len(text) + 0.6, 2.8
+
+
+def _free_spot(canvas: Canvas, spots: list[Spot], size: tuple[float, float]) -> Spot | None:
+    """The first spot whose box touches no stroke but the axes, no dot and no label: a number on its own dotted
+    guide read as crossed out (−2 right of the y-axis, render sheet)."""
+    for spot in spots:
+        if not canvas.placer.blocked(_box_at(spot, size), ignore=("axis:",)):
+            return spot
+    return None
+
+
+def _box_at(centre: Spot, size: tuple[float, float]) -> tuple[float, float, float, float]:
+    return centre[0] - size[0] / 2, centre[1] - size[1] / 2, centre[0] + size[0] / 2, centre[1] + size[1] / 2
+
+
+def _draw_origin(canvas: Canvas, origin: Spot) -> None:
+    """The origin's O in a corner of the axes: below left first, else the first corner nothing crosses. Placed with
+    the other names it drifted from the origin (under the tick −1) when the corner was crowded (render sheet)."""
+    x, y = origin
+    size = (2.2, 3.0)
+    corners = [(x - 1.6, y + 2.1), (x + 1.6, y + 2.1), (x - 1.6, y - 2.1), (x + 1.6, y - 2.1)]
+    spot = _free_spot(canvas, corners, size) or corners[0]
+    canvas.placer.put("axis", "origin", "O", 'text("O")', _box_at(spot, size))
+
+
+def _draw_ticks(canvas: Canvas, spec: SceneSpec, points: dict[str, Spot], at: int) -> None:
+    """Tick numbers on the axes for the coordinates of the dots drawn without a name, with dotted guides from the
+    axes to each dot: a limit graph drawn with lettered corners lost the numbers a student reads it by (2022 CSAT
+    review, 공통 4). Drawn once every stroke and dot is known, a number goes below the x-axis (left of the y-axis)
+    unless every dot it belongs to is on the other side, else beside its tick where nothing is drawn; with no free
+    spot the tick stays without its number. The numbers are typeset as math (a stacked fraction, a true minus); the
+    marks and guides are put under the dots (`at`)."""
+    px, py, placer = canvas.px, canvas.py, canvas.placer
+    ax_y, ax_x = py(min(max(0.0, canvas.y0), canvas.y1)), px(min(max(0.0, canvas.x0), canvas.x1))
+    columns: dict[float, tuple[str, list[float]]] = {}
+    rows: dict[float, tuple[str, list[float]]] = {}
+    guides: set[tuple[float, float, float, float]] = set()
+    for point in _tick_points(canvas, spec):
+        x, y = points[point.name]
+        spot = (px(x), py(y))
+        if abs(x) > 1e-9:
+            columns.setdefault(round(x, 9), (point.x, []))[1].append(y)
+        if abs(y) > 1e-9:
+            rows.setdefault(round(y, 9), (point.y, []))[1].append(x)
+            guides.add((spot[0], ax_y, spot[0], spot[1]))
+        if abs(x) > 1e-9:
+            guides.add((ax_x, spot[1], spot[0], spot[1]))
+    under: list[str] = []
+    for x_a, y_a, x_b, y_b in sorted(guides):
+        under.append(line((x_a, y_a), (x_b, y_b), GUIDE))
+        canvas.trace("guide", (x_a, y_a), (x_b, y_b))
+    mark = "0.5pt + rgb(\"#555555\")"
+    taken: list[float] = []
+    for x, (formula, ys) in sorted(columns.items()):
+        if any(abs(px(x) - other) < TICK_GAP_MM for other in taken):
+            continue
+        taken.append(px(x))
+        under.append(line((px(x), ax_y - 0.7), (px(x), ax_y + 0.7), mark))
+        text = _tick_text(formula)
+        width, height = _math_size(text)
+        below, above = ax_y + 1.2 + height / 2, ax_y - 1.2 - height / 2
+        rows_first = (above, below) if all(y < 0 for y in ys) else (below, above)
+        shift = width / 2 + 0.9
+        spots = [(px(x), v) for v in rows_first] + [(px(x) + d, v) for v in rows_first for d in (shift, -shift)]
+        spot = _free_spot(canvas, spots, (width, height))
+        if spot is not None:
+            canvas.out.append(_centred(spot[0], spot[1], f"text(size: 7pt, {value_math(formula)})"))
+            placer.reserve("tick", f"x:{text}", spot, (width, height))
+    taken = []
+    for y, (formula, xs) in sorted(rows.items()):
+        if any(abs(py(y) - other) < TICK_GAP_MM for other in taken):
+            continue
+        taken.append(py(y))
+        under.append(line((ax_x - 0.7, py(y)), (ax_x + 0.7, py(y)), mark))
+        text = _tick_text(formula)
+        width, height = _math_size(text)
+        left, right = ax_x - 1.2 - width / 2, ax_x + 1.2 + width / 2
+        sides = (right, left) if all(x < 0 for x in xs) else (left, right)
+        shift = height / 2 + 0.6
+        spots = [(h, py(y)) for h in sides] + [(h, py(y) + d) for h in sides for d in (-shift, shift)]
+        spot = _free_spot(canvas, spots, (width, height))
+        if spot is not None:
+            canvas.out.append(_centred(spot[0], spot[1], f"text(size: 7pt, {value_math(formula)})"))
+            placer.reserve("tick", f"y:{text}", spot, (width, height))
+    canvas.out[at:at] = under
 
 
 def _place_labels(canvas: Canvas, lengths: list[_LengthJob], curves: list[_CurveJob], angles: list[_AngleJob],
@@ -368,8 +489,8 @@ def _place_labels(canvas: Canvas, lengths: list[_LengthJob], curves: list[_Curve
         placer.length(name, a, b, text)
     for vertex, at, mid, value, owner, sweep in angles:
         placer.angle(vertex, at, mid, value, owner, sweep)
-    for name, at, text, colour, direction, size in points:
-        placer.point(name, at, text, colour, direction, size)
+    for name, at, text, colour, direction, size, math_text in points:
+        placer.point(name, at, text, colour, direction, size, math_text)
     if origin is not None:
         placer.origin(origin)
     for index, visible, text in curves:
@@ -433,14 +554,20 @@ def _draw_scene(spec: SceneSpec, frame: int | None,
                    'set text(size: 8pt, tracking: 0pt, font: ("STIX Two Math", "Pretendard", "Noto Sans KR"))']
     _draw_regions(canvas, spec, figure.regions)
     _draw_polygons(canvas, spec, points)
-    origin = _draw_axes(canvas, points) if spec.axes else None
+    names = (spec.axisNames[0], spec.axisNames[1]) if len(spec.axisNames) == 2 else ("x", "y")
+    origin = _draw_axes(canvas, points, names) if spec.axes else None
+    under_dots = len(canvas.out)
     curve_jobs = _draw_curves(canvas, figure.curves)
     _draw_circles(canvas, figure.circles)
     _draw_conics(canvas, figure.conics)
     length_jobs = _draw_segments(canvas, spec, points)
     angle_jobs = _draw_marks(canvas, spec, points)
     point_jobs = _draw_points(canvas, spec, points)
-    _place_labels(canvas, length_jobs, curve_jobs, angle_jobs, point_jobs, origin)
+    if origin is not None:
+        _draw_origin(canvas, origin)
+    if spec.axes:
+        _draw_ticks(canvas, spec, points, under_dots)
+    _place_labels(canvas, length_jobs, curve_jobs, angle_jobs, point_jobs, None)
     canvas.out.append("})")
     left, right = canvas.placer.grow
     if left or right:
