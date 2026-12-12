@@ -12,7 +12,7 @@ dependencies = [
   "pypdfium2>=4,<6",
   "jsonschema>=4,<5",
   "sympy>=1.13,<2",
-  "typst==0.15.0",
+  "typst==0.15.2",
   "python-hwpx==6.8.0",
 ]
 
