@@ -177,6 +177,10 @@ def audience_reports(path: Any, audience_id: str) -> list[CheckReport]:
                     evidence=f"uses {ops_str} which {label} has not learned",
                 ))
 
+    if not isinstance(path, dict):
+        from method_levels import move_reports  # method_levels reads the catalog file; imported when first needed
+        reports.extend(move_reports(path, audience_id))
+
     # An answer such as sqrt(13) needs square roots even when every step is written without them
     final = path.get("final_answer") if isinstance(path, dict) else getattr(path, "final_answer", "")
     final_text = final if isinstance(final, str) else json.dumps(final, ensure_ascii=False)

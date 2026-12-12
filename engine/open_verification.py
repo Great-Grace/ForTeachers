@@ -41,6 +41,12 @@ OPEN_CONTRACT = {
                  "after some trials, a derivative at a point) is computed in some step's math, not only named in "
                  "its claim. Math holds no words: write a substitution as its own relation (x=0, y=4). A claim "
                  "that asserts a condition (a root is shared, a point lies on a line) says why it holds. "
+                 # 2022 수능 dogfood (2026-12-13): a normal vector "taken as a candidate" and only confirmed, a
+                 # substitution t=x+1 and a counterexample's function said only in words, a foot never shown to lie
+                 # on its segment
+                 "A name a step brings in (t=x+1, vec(u)=(2, 4), a counterexample f(x)=x^3) is defined in that "
+                 "step's math before it is used. Derive every value from the conditions: never take a candidate and "
+                 "only confirm it. A point that must lie on a segment or in an interval is shown to lie there. "
                  + CURRICULUM_TERMS,
     "check_kinds": {
         "identity": "math is true as written for every value of its letters: a numeric evaluation "
@@ -176,6 +182,96 @@ def unused_conditions(facts: ExtractedFacts, path: GeneratedPath) -> list:
     cited = {fact_id for step in path.steps for check in step.checks for fact_id in check.source_fact_ids}
     return [fact for fact in facts.facts
             if fact.origin == "explicit_text" and fact.id not in cited and _RELATION.search(str(fact.value))]
+
+
+# ---- quantities that appear without a formula that makes them (2022 수능 dogfood, 2026-12-13): a normal vector
+# "taken as a candidate" and only confirmed, |u|^2 = 20 and u·v = -15 for vectors never written, a variable t whose
+# substitution t = x+1 was said only in words. Each passed every check, since a confirmed value is true.
+_PROSE_WORDS = frozenset({"of", "the", "and", "or", "is", "in", "on", "at", "to", "as", "by", "an", "be", "for",
+                          "if", "its", "all", "are", "cm", "mm", "km", "kg", "log", "ln", "sin", "cos", "tan", "lim",
+                          "max", "min", "exp", "abs", "vec", "dot"})
+_GREEK = {"θ": "theta", "α": "alpha", "β": "beta", "γ": "gamma", "φ": "phi", "ϕ": "phi", "ω": "omega",
+          "λ": "lambda", "μ": "mu", "σ": "sigma", "ρ": "rho", "τ": "tau"}
+_NAME_WORDS = frozenset({"theta", "alpha", "beta", "gamma", "phi", "omega", "lambda", "lam", "mu", "sigma", "rho",
+                         "tau", "pi"})
+# A claim that picks a value and then only confirms it. "극값의 후보" (critical points) is ordinary and not matched
+_GUESS = re.compile(r"후보를?\s*(?:먼저\s*)?(?:잡|놓|두|정하)|추측|짐작|찍어\s*보|시행착오")
+# One side of a bare relation that is only a number, a fraction, a multiple of pi or a list of those: (1, 2, 2), -15
+_BARE_VALUE = re.compile(r"^\s*-?\(?\s*-?[\d.]+(?:\s*\*?\s*pi)?(?:\s*/\s*[\d.]+)?(?:\s*,\s*-?[\d.]+(?:\s*/\s*[\d.]+)?)*"
+                         r"\s*\)?\s*$|^\s*-?\s*pi(?:\s*/\s*\d+)?\s*$")
+
+
+def _letters(text: str) -> set[str]:
+    """The names a text writes: greek words, and every single letter of other words (ax is a times x). LaTeX
+    commands other than greek letters are dropped, so \\overrightarrow lends no letters."""
+    for sign, word in _GREEK.items():
+        text = text.replace(sign, f" {word} ")
+    text = re.sub(r"\\([A-Za-z]+)", lambda m: f" {m.group(1)} " if m.group(1) in _NAME_WORDS else " ", text)
+    names: set[str] = set()
+    for run in re.findall(r"[A-Za-z]+", text):
+        if run in _NAME_WORDS:
+            names.add(run)
+        elif len(run) <= 3 and run.lower() not in _PROSE_WORDS:  # ax, abc; "radius of circle" lends no letters
+            names |= set(run)
+    return names
+
+
+def _base(symbol) -> str:
+    return str(symbol).split("_", 1)[0]
+
+
+def underived_quantities(facts: ExtractedFacts, path: GeneratedPath, problem_text: str = "") -> list[str]:
+    """One repair sentence per quantity a step brings in without the formula that makes it: a lower-case name the
+    problem never writes, used before any step's math defines it from other names (a setup step may name an
+    unknown), or given only a bare value; a value above ten written bare (|vec(u)|^2=20) that the problem and the
+    earlier steps never show; a claim that takes a value as a candidate and only confirms it. Advice for a repair
+    asked once, never a failure: a false alarm costs a call, not a solution."""
+    corpus = " ".join([problem_text] + [f"{fact.value} {fact.evidence}" for fact in facts.facts])
+    known = _letters(corpus)
+    shown = set(re.findall(r"\d+", corpus))
+    lines = []
+    for step in path.steps:
+        target = f"{path.id}/{step.id}"
+        if _GUESS.search(step.claim):
+            lines.append(f"{target}: the claim takes a value as a candidate and only confirms it; derive the value "
+                         "from the conditions in this step's math, so a student can find it without knowing the answer")
+        math = step.math.strip()
+        if not math:
+            continue
+        try:
+            statement = parse_statement(math)
+        except MathSyntaxError:
+            continue
+        operands = [operand for clause in statement.clauses for operand in clause.operands]
+        symbols = {s for operand in operands for s in getattr(operand, "free_symbols", set())}
+        sides = math.split("=")
+        bare = len(sides) == 2 and len(statement.clauses) == 1 and any(_BARE_VALUE.match(side) for side in sides)
+        new = 0
+        for symbol in sorted(symbols, key=str):
+            name = _base(symbol)
+            if name in known or not name[:1].islower():
+                continue  # capitals are points, lengths and areas, checked against the figure (length_reports)
+            definitions = [side for clause in statement.clauses if symbol in clause.operands
+                           for side in clause.operands if side != symbol]
+            if definitions and bare:
+                new += 1
+                lines.append(f"{target}: {symbol} is given a bare value with no computation; define it from the "
+                             "problem's quantities in this step's math and compute the value")
+            elif not definitions and step.role != "setup":
+                new += 1
+                lines.append(f"{target}: {symbol} is used before any step's math brings it in; write the relation "
+                             f"that defines it ({symbol}=... for a substitution, or the equation of a setup step that "
+                             "names an unknown) in that step's math")
+        # A bare value beside a computation in numbers (C(9,3)=84) is a computation; beside names it is not
+        if bare and not new and any(getattr(operand, "free_symbols", None) for operand in operands):
+            hidden = [n for side in sides if _BARE_VALUE.match(side) for n in re.findall(r"\d+", side)
+                      if int(n) > 10 and n not in shown]
+            if hidden:
+                lines.append(f"{target}: {math} gives {', '.join(hidden)} with no computation; show where it comes "
+                             "from (the vectors or lengths written out, then the computation that ends in it)")
+        known |= {_base(s) for s in symbols}
+        shown |= set(re.findall(r"\d+", math))
+    return lines
 
 
 def verify_open_path(facts: ExtractedFacts, path: GeneratedPath, independent_answer: str | None,
