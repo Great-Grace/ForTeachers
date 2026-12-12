@@ -1,7 +1,7 @@
 # ForTeachers as one local container: the dashboard, the checks and every document tool at pinned versions.
 # The model work is not in here: an agent on the teacher's machine answers the stage requests (agent/worker.py).
 
-FROM node:22-bookworm-slim AS web
+FROM node:25-bookworm-slim AS web
 WORKDIR /app
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
