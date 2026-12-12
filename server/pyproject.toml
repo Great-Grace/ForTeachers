@@ -13,7 +13,7 @@ dependencies = [
   "jsonschema>=4,<5",
   "sympy>=1.13,<2",
   "typst==0.15.2",
-  "python-hwpx==7.2.1",
+  "python-hwpx==7.3.0",
 ]
 
 [dependency-groups]
