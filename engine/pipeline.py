@@ -88,7 +88,13 @@ from scene import (
 )
 from scene_geometry import _coords
 from scene_schema import MAX_LISTED_FUNCTIONS, point_names, with_listed_functions
-from scene_stated import listed_functions, problem_functions
+from scene_stated import (
+    listed_functions,
+    piecewise_texts,
+    problem_functions,
+    problem_piecewise,
+)
+from scene_told import adds_to_figure
 from stage_execution import REVISE_TIMEOUT, StageExecution, StageRuntime
 from stage_execution import PipelineStop as PipelineStop  # noqa: PLC0414 - explicit re-export
 from stage_records import LEGACY_STATES
@@ -183,7 +189,8 @@ def _graph_scene(selected, facts, problem_text: str, *, has_image: bool) -> dict
         if value and "=" not in value and ("function" in str(fact.key) or "함수" in str(fact.key)):
             value = f"y={value}"  # extraction often keeps only the right-hand side of a function
         texts.append(value)
-    return graph_scene(texts, [step.math or "" for step in selected.steps], problem_text, has_image=has_image)
+    return graph_scene(texts, [step.math or "" for step in selected.steps], problem_text, has_image=has_image,
+                       piecewise=problem_piecewise(facts, selected, problem_text))
 
 
 def _note_scene(provenance: dict, scene: dict | None, path=None) -> None:
@@ -205,7 +212,8 @@ def _scene_checks(selected, facts, problem_text: str, steps: list[str], *, frame
     figure_facts = [line for line in problem_text.splitlines() if "\\overline" in line]
     shared = {"step_ids": [step.id for step in selected.steps],
               "step_math": [step.math or "" for step in selected.steps],
-              "max_frames": max_frames, "frame": frame, "conics": stated_conics(stated)}
+              "max_frames": max_frames, "frame": frame, "conics": stated_conics(stated),
+              "stated": piecewise_texts(facts.facts), "piecewise": problem_piecewise(facts, selected, problem_text)}
 
     listed = listed_functions(functions, MAX_LISTED_FUNCTIONS)
 
@@ -575,6 +583,11 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
                                        image=image if isinstance(image, str) and os.path.isfile(image) else None)
         except PipelineStop as stop:
             result.provenance["illustration"] = stop.code or stop.state
+            return None
+        if scene and image and not adds_to_figure(scene, problem_text):
+            # the problem's own figure is printed beside the explanation; a drawing that adds nothing a step uses
+            # only repeats it (2022 CSAT review)
+            result.provenance["illustration"] = "repeats_problem_figure"
             return None
         _note_scene(result.provenance, scene, selected)
         return scene

@@ -20,7 +20,8 @@ def scene(length: str) -> dict:
     return {"draw": True, "caption": "직각삼각형", "axes": False,
             "points": [point("C", "0", "0"), point("B", "3", "0"), point("A", "0", "4")],
             "segments": [{"from": "A", "to": "B", "aux": False, "length": length}],
-            "polygons": [{"vertices": ["A", "B", "C"], "shade": False}], "circles": [], "curves": [], "regions": [],
+            # shaded, so the drawing adds something to the problem's own figure (scene_told.adds_to_figure)
+            "polygons": [{"vertices": ["A", "B", "C"], "shade": True}], "circles": [], "curves": [], "regions": [],
             "marks": [{"kind": "right_angle", "vertex": "C", "from": "A", "to": "B", "value": ""}], "on_curves": []}
 
 
@@ -69,12 +70,16 @@ class ScriptedProvider:
         raise ValueError(f"Unknown stage: {spec.stage}")
 
 
+# The problem states the length the scenes print: a length no text writes is not printed (scene_told)
+TEXT = "x-2=0 (AB=5)"
+
+
 def generate(provider, root: Path, pipeline=None, key="illustrate"):
     figure = root / "figure.png"
     figure.write_bytes(PNG)
     pipeline = pipeline or HarnessPipeline(root / "inputs", provider, output_dir=root / "out")
     return pipeline.generate(GenerationRequest(
-        teacher_id="t1", domain_id="kr-middle-high1-v1", text="x-2=0", mode="replay", idempotency_key=key,
+        teacher_id="t1", domain_id="kr-middle-high1-v1", text=TEXT, mode="replay", idempotency_key=key,
         direction={"frame": "standard", "figure_image": str(figure)},
         teacher_policy={"version": 1, "teacher_id": "t1", "rules": []}))
 
@@ -174,6 +179,18 @@ class IllustrateStageTests(unittest.TestCase):
         self.assertFalse(second.provenance.get("narration_fallback", False))
         self.assertEqual(second.provenance["illustration"], "drawn")
         self.assertEqual(second.illustration["segments"][0]["length"], "5")
+
+    def test_a_drawing_that_only_repeats_the_problems_figure_is_left_out(self):
+        # Given: the problem came with its figure, and the scene adds nothing to it (2022 CSAT review)
+        repeated = scene("5")
+        repeated["polygons"][0]["shade"] = False
+        provider = ScriptedProvider(repeated)
+        with tempfile.TemporaryDirectory() as tmp:
+            result = generate(provider, Path(tmp))
+        # Then: the explanation stands without a drawing, and the run says why
+        self.assertEqual(result.state, "draft_ready", result.reason)
+        self.assertIsNone(result.illustration)
+        self.assertEqual(result.provenance["illustration"], "repeats_problem_figure")
 
     def test_no_drawing_when_one_would_not_help(self):
         provider = ScriptedProvider({**scene(""), "draw": False})

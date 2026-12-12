@@ -6,7 +6,7 @@
     "explore:open": "06b4c58eaa6d704ad876da444c77dd6f474f98754af293218573d2f90c9a1cca",
     "explore:repair": "1c6a3497ce4492a3f1da986a4219ca24e078de7db7e9261d712937e8a1c37e6e",
     "extract": "7f305ccd86667ecc3c6225baf833ab77b7eba39577c86e170a761b7c89c17377",
-    "illustrate": "ff76506d5c0e60fbbcc94b74f789dd90524f3759828bef4f079ecab3c8dda8af",
+    "illustrate": "a4b07ca5e01416d27102803bea6cd8d9eeda1c596a38539d57f13b2fe8c17369",
     "locate": "28f8be3cf100e9cc3e5e2e04474148eade08db166f09782c38f58a3c8c009c21",
     "narrate": "ee1be96f1ca10783bc56501b4834ab9c90591b458aa2edda5420db979b22bf94",
     "narrate:density": "f93f79a52860ade9888ec5dbf2e0b7c278a02332ed72f474f51e462cf250a211",
@@ -46,7 +46,7 @@
     "revise": "eb17554e7f672665ed3485069c8c02f7153dee2b74d29997bc89ccc405448313",
     "transcribe": "bcc1a00ca8247c0006075fb832b0cdb27e56148aaa81a2e7e115a4b686873874"
   },
-  "prompt_version": "teacher-pipeline-v34",
+  "prompt_version": "teacher-pipeline-v35",
   "schemas": {
     "block_revision.REVISE_SCHEMA": "a196c7eb0b090a5ed9fab286ebb903304da4083138947589be2ad2707d581607",
     "contracts.CHECK_SCHEMA": "21d04896315fa157b71d2bd7f053ea8c40e03367ffce3b0c0ad54a6858ae2685",
@@ -64,7 +64,7 @@
     "page_transcription.GRAPH_CHOICE_SCHEMA": "633dfe3a4b2a1867655e9b959c76cfd1a691026f9cf0c4fbf488068a415df75c",
     "page_transcription.TRANSCRIBE_SCHEMA": "143d3bc6af49566382cb749abf25bcbba69c4065a9ff4c1d39466cd886af2091",
     "scene.AUX_SCHEMA": "daddbbf07bf0aa2840baaeaff4235817bd1dc3aa78fdc8b6cf5f8b36abf29a06",
-    "scene.SCENE_SCHEMA": "cb5544fff6e6385f8f91050a25037e79c9afc7dbdc075de058557cd9cf4e3fde",
+    "scene.SCENE_SCHEMA": "9ee2c9563621c2b4ec6e11f554a14a4274b1acdd7441076435b80e66e29eab20",
     "scene.STAGE_SCHEMA": "d12c56a544c04d6911d6526937e561bbd6852acfdd4ee4c16fc9242d08f34b9c"
   }
 }

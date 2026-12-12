@@ -240,6 +240,44 @@ def _printed_coordinate_issues(output: dict, on_curve: set[str], issues: list[st
             issues.append(f"point {p.get('name')}: coordinates are printed only for a point on a listed curve")
 
 
+def _piece_ends(output: dict, points: dict[str, Point], curves: list) -> list[Point]:
+    """Where the drawn pieces of a graph end: each segment's end points and each function curve's two ends."""
+    ends = [points[name] for s in output.get("segments", [])[:MAX_SEGMENTS] if isinstance(s, dict)
+            for name in (s.get("from"), s.get("to")) if name in points]
+    for curve in curves:
+        if isinstance(curve, tuple):
+            expr, start, end = curve
+            ends += [(x, y) for x in (start, end) if (y := _at(expr, x)) is not None]
+    return ends
+
+
+def _dot_issues(output: dict, points: dict[str, Point], curves: list, piecewise: list | None,
+                issues: list[str]) -> None:
+    """An open dot marks the one-sided limit where a piece of the graph ends, so it sits at a drawn piece's end and
+    never where a closed dot says the function takes that value; with the problem's piecewise function known, the
+    open dot is at one of its one-sided limits but not at its value, and a closed dot at a jump is at its value (2022
+    CSAT review: every end was drawn closed, against the explanation)."""
+    ends = _piece_ends(output, points, curves)
+    closed = [points[p["name"]] for p in output.get("points", []) if isinstance(p, dict) and not p.get("open")
+              and p.get("name") in points]
+    graph = piecewise[0] if piecewise and len(piecewise) == 1 else None
+    for p in output.get("points", []):
+        if not isinstance(p, dict) or p.get("name") not in points:
+            continue
+        x, y = at = points[p["name"]]
+        if p.get("open"):
+            if not any(_close(x, ex) and _close(y, ey) for ex, ey in ends):
+                issues.append(f"open dot {p['name']}: it marks where a drawn piece of the graph ends (its one-sided "
+                              "limit); put it at the end of a segment or curve, or make it a closed dot")
+            if any(_close(x, cx) and _close(y, cy) for cx, cy in closed):
+                issues.append(f"open dot {p['name']}: a closed dot sits at the same place; the function takes that "
+                              "value there, so leave only the closed dot")
+            if graph is not None:
+                issues.extend(graph.open_dot_issues(p["name"], at))
+        elif graph is not None and not p.get("aux"):
+            issues.extend(graph.closed_dot_issues(p["name"], at))
+
+
 def _aux_shape_issue(entry) -> str:
     """Why an entry is not a recipe with the point names it takes, or \"\" when it is one."""
     if not isinstance(entry, dict) or not isinstance(entry.get("recipe"), str):
@@ -292,7 +330,7 @@ def _construction_issues(points: dict[str, Point], circles: list[tuple[str, floa
 
 
 def _element_issues(output: dict, functions: list | None, conic_indexes: set[int],
-                    issues: list[str]) -> tuple[dict[str, Point], list, list]:
+                    issues: list[str], piecewise: list | None = None) -> tuple[dict[str, Point], list, list]:
     """Every element of the scene against its coordinates. Returns the points' coordinates, the curves as
     _curve_issues reads them, and the auxiliary constructions."""
     if _caption_invalid(output.get("caption", "")):
@@ -305,6 +343,7 @@ def _element_issues(output: dict, functions: list | None, conic_indexes: set[int
     _region_issues(output, issues)
     _mark_issues(output, points, issues)
     _printed_coordinate_issues(output, _on_curve_issues(output, points, curves, issues), issues)
+    _dot_issues(output, points, curves, piecewise, issues)
     aux = _aux_issues(output, points, issues)
     issues.extend(_construction_issues(points, circles, aux[:MAX_AUX]))
     return points, curves, aux
