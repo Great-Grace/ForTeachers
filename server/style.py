@@ -70,7 +70,8 @@ def _named_moves(path: dict) -> list[dict]:
 def _verified(result, path: dict) -> bool:
     if "verified" in path:
         return bool(path["verified"])
-    targets = {path.get("id"), *(step.get("id") for step in path.get("steps", []))}
+    targets = {path.get("id"), *(step.get("id") for step in path.get("steps", [])),
+               *(f"{path.get('id')}/{step.get('id')}" for step in path.get("steps", []))}
     mine = [c for c in result.checks if c.get("target") in targets]
     return bool(mine) and all(c.get("status") == "pass" for c in mine)
 

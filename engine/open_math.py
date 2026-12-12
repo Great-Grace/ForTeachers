@@ -574,6 +574,16 @@ class _Parser:
                 with sp.evaluate(True):  # these nodes stay unevaluated anyway; avoids a stray Mul(1, f)
                     return build(*args)
             return build(*args)
+        if (re.fullmatch(r"[a-z]", token) and token not in ("e", "i") and self.peek() == "("
+                and self.at + 2 < len(self.tokens) and self.tokens[self.at + 2] == ")"
+                and re.fullmatch(r"\d+|[A-Za-z]|[A-Za-z]_?\d", self.tokens[self.at + 1])):
+            # v(0), x(t), v(c): a letter before one number or name in parentheses is a function value as the
+            # textbook writes it (velocity, position), never v*0. v(0)*v(1)<0 was refused as "0 < 0 is false" in a
+            # 수능 explanation (2026-12-13). x(x-6) with more inside stays a product; the value stays open for checks.
+            self.take("(")
+            argument = self.event()
+            self.take(")")
+            return _function_value(sp, token)(argument)
         if (re.fullmatch(r"[A-Za-z]|[A-Z]'+", token) or token in GREEK or _SUBSCRIPT.fullmatch(token)
                 or _GREEK_SUBSCRIPT.fullmatch(token)):
             return sp.Symbol(token)  # F' is a point of its own (the other focus); x' alone stays outside the grammar
@@ -631,9 +641,12 @@ def to_latex(text: Any) -> str:
     # sympy writes a partial derivative once a constant such as a sits beside x; school math derives in one variable.
     out = out.replace(r"\partial", "d")
     # Textbooks write \int, not sympy's \int\limits, and -3\sqrt{3}, not (-3)\sqrt{3}, at the start of a product.
+    # x*x written out is x \cdot x: juxtaposed, x x printed as the word "xx" (수능 20번, 2026-12-13)
+    out = _SAME_LETTERS.sub(r"\1 \\cdot \1", out)
     return _textbook_negatives(out.replace(r"\int\limits", r"\int"))
 
 
+_SAME_LETTERS = re.compile(r"(?<![\\\w{^_])([A-Za-z]) \1(?![\w{(_'])")
 _LEADING_NEGATIVE = re.compile(r"(^|\\frac\{|\\text\{ 그리고 \}|\\text\{ 또는 \}|, |[=<>] |\\(?:ne|le|ge|approx) )\\left\(-(\d+)\\right\)(?= [^\s^_])")
 
 

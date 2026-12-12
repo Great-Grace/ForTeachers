@@ -21,7 +21,8 @@ STEP_KINDS = ("identity", "transform", "reasoning")
 # does. Shared by the explore contract and the narration instructions, both in the cached static context.
 CURRICULUM_TERMS = ("Terms and routes outside the textbook and what to use instead: 법선 → 접선에 수직인 직선; a "
                     "coordinate (shoelace, 신발끈) area formula → a base and height read off the figure; 홀수 차수의 "
-                    "근 → 부호가 바뀌는 근 (단근, 삼중근); the variance of a sum of independent trials by adding "
+                    "근 → 부호가 바뀌는 근 (단근, 삼중근); 외적 (cross product) → a normal vector n with n·u=0 and n·v=0 for two "
+                    "vectors u, v of the plane; the variance of a sum of independent trials by adding "
                     "variances → V(X̄)=σ²/n for the sample mean (V(S)=V(nX̄)=n²·σ²/n) or the binomial distribution.")
 
 OPEN_CONTRACT = {

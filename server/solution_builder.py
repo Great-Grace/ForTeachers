@@ -91,7 +91,8 @@ def check_list(result, path: dict, is_proof: bool) -> list[Check]:
     """The teacher-facing check list: engine reports for the selected path plus the release notes."""
     statuses: dict[str, Literal["pass", "warning", "fail"]] = {
         "pass": "pass", "fail": "fail", "warning": "warning", "unsupported": "warning"}
-    targets = {path["id"], *(step["id"] for step in path["steps"])}
+    # Reports name their step as path/step since 2026-12-13; bare step ids are kept for results stored before
+    targets = {path["id"], *(step["id"] for step in path["steps"]), *(f"{path['id']}/{step['id']}" for step in path["steps"])}
     provenance = result.provenance or {}
     checks: list[Check] = []
     for c in result.checks:

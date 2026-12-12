@@ -297,8 +297,9 @@ def _segment_latex(segment: str) -> str | None:
 
 # A segment in LaTeX beside grammar in one formula ($\\overline{BO_2}=2*sqrt(2)*k$) had no reading, so the page printed
 # overlineBO_2=2*√2*k (2022 CSAT review, 2026-12-13). Each segment is read as a capital the formula does not use and
-# written back as it was given.
-_OVERLINE = re.compile(r"\\overline\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}")
+# written back as it was given. An angle or triangle named by its points ($\\angle QBA=2*theta$) is read the same way:
+# printed as angle QBA=2*theta in the same review.
+_OVERLINE = re.compile(r"\\overline\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}|\\(?:angle|triangle)\s*[A-Z]{1,3}(?![A-Za-z])")
 
 
 def _overlined(segment: str) -> str | None:

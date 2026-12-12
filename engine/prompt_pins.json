@@ -10,9 +10,9 @@
     "locate": "28f8be3cf100e9cc3e5e2e04474148eade08db166f09782c38f58a3c8c009c21",
     "narrate": "ee1be96f1ca10783bc56501b4834ab9c90591b458aa2edda5420db979b22bf94",
     "narrate:density": "f93f79a52860ade9888ec5dbf2e0b7c278a02332ed72f474f51e462cf250a211",
-    "narrate:frame:lesson": "fce42214c42b8c1d7cf1024292dbcddd314f82d71b4e3f70fe53cfca3d0845a2",
-    "narrate:frame:mistakes": "380a411c2e7ad983d77ef08bb5f97c80c974cfe7312c96c354e6c5b65a75dbc4",
-    "narrate:frame:standard": "554b025aecbf721bede6588e56846eb98303716957f69b68d1ef19db26ef4e79",
+    "narrate:frame:lesson": "3f2006e3ed6deaaf469e3037d5e541bccdc258d3ca8c2934298004b6bdba3750",
+    "narrate:frame:mistakes": "5255e1a6a661590c94b78dd456b675f60efea1978de457bcec406b5c366e0fc9",
+    "narrate:frame:standard": "697306dcf9adf15d490d133470e8fb51e21cecfe734ebca5e859ffe7106796c0",
     "narrate:plan:lesson:deep:plain": "cce1ae3b1bc1ce6b7e95535f92a397b7ba780cddb56b201b4bc1e271b67e1efa",
     "narrate:plan:lesson:deep:traps": "e60fe94374fc4383288f2774399f7382a06e2b3b0085004577ef322b0eb0260d",
     "narrate:plan:lesson:deep:traps+alternative": "7875c13a3f5183adbd7f8084e4832d5d191db27a5497b1fa084588e2f0c98d5d",
@@ -46,7 +46,7 @@
     "revise": "eb17554e7f672665ed3485069c8c02f7153dee2b74d29997bc89ccc405448313",
     "transcribe": "bcc1a00ca8247c0006075fb832b0cdb27e56148aaa81a2e7e115a4b686873874"
   },
-  "prompt_version": "teacher-pipeline-v36",
+  "prompt_version": "teacher-pipeline-v37",
   "schemas": {
     "block_revision.REVISE_SCHEMA": "a196c7eb0b090a5ed9fab286ebb903304da4083138947589be2ad2707d581607",
     "contracts.CHECK_SCHEMA": "21d04896315fa157b71d2bd7f053ea8c40e03367ffce3b0c0ad54a6858ae2685",

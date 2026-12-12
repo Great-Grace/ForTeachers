@@ -215,6 +215,16 @@ class NoEnglishTests(unittest.TestCase):
         for check in listed:
             self.assertFalse(has_english(check.message), check.message)
 
+    def test_a_path_not_shown_lends_no_check_to_the_shown_one(self):
+        # 2022 수능 8번 (2026-12-13): both paths had an s3, and the unshown path's false s3 was listed under the shown one
+        from server.solution_builder import check_list
+        checks = [{"target": "p1/s3", "status": "fail", "evidence": "Formula is false: 3*k^2 = 18"},
+                  {"target": "p2/s3", "status": "pass", "evidence": "Formula holds (CAS)"}]
+        engine = SimpleNamespace(checks=checks, provenance={})
+        listed = check_list(engine, {"id": "p2", "steps": [{"id": "s3"}]}, False)
+        self.assertEqual([c.status for c in listed if c.status == "fail"], [])
+        self.assertIn("pass", [c.status for c in listed])
+
     def test_edit_rechecks_speak_korean_polite_form(self):
         import inspect
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from audience import audience_reports, grade_rejection
 from contracts import EXPLORE_SCHEMA, ContractError, GeneratedPath, object_schema
@@ -186,7 +186,12 @@ class OpenStages:
             for path in paths:
                 checks, level = verify_open_path(facts, path, runtime["independent_answer"],
                                                  unshown.setdefault(path.id, []))
-                aud_checks = audience_reports(path, audience)
+                # Paths number their steps alike (s1, s2, ...): a step's report names its path, or a path not shown
+                # lends its false s3 to the shown path's notes (2026-12-13, 수능 8번: "이 단계의 식이 성립하지 않아요")
+                steps = {step.id for step in path.steps}
+                checks = [replace(c, target=f"{path.id}/{c.target}") if c.target in steps else c for c in checks]
+                aud_checks = [replace(c, target=f"{path.id}/{c.target}") if c.target in steps else c
+                              for c in audience_reports(path, audience)]
                 checks.extend(aud_checks)
                 reports.extend(checks)
                 has_aud_fail = any(c.status == "fail" for c in aud_checks)
