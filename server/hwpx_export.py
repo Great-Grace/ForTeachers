@@ -114,7 +114,7 @@ class HwpxWriter:
         return self.doc.add_paragraph("")
 
     def format(self, paragraph, size: float = BODY_PT, **options) -> None:
-        options.setdefault("line_spacing_percent", PITCH.get(size, 150))
+        options.setdefault("line_spacing", PITCH.get(size, 150))
         options.setdefault("spacing_before_pt", 0)
         options.setdefault("spacing_after_pt", 0)
         self.doc.styles.apply_paragraph_format(paragraphs=[paragraph], **options)
@@ -139,7 +139,7 @@ class HwpxWriter:
             if run.formula:
                 script = eqedit(run.text)
                 if script is not None:
-                    paragraph.add_equation(script, base_unit=round(size * 100))
+                    paragraph.add_equation(script, font_size=size)
                 else:
                     self.text(paragraph, plain_formula(run.text), size=size, font=SERIF, italic=True)
                 continue
@@ -161,15 +161,15 @@ class HwpxWriter:
             case "title":
                 self.text(p, "\t")
                 self.text(p, today(), size=7.5, color="#6E6E6E")
-                self.format(p, 11, line_spacing_percent=130, spacing_after_pt=4, keep_with_next=True,
+                self.format(p, 11, line_spacing=130, spacing_after_pt=4, keep_with_next=True,
                             tab_stops=[{"pos_mm": 182, "type": "RIGHT"}])
                 p = self.paragraph()
                 self.text(p, "".join(r.text for r in para.runs), size=14, bold=True)
-                self.format(p, 14, line_spacing_percent=130, spacing_after_pt=3, keep_with_next=True)
+                self.format(p, 14, line_spacing=130, spacing_after_pt=3, keep_with_next=True)
             case "meta":
                 self.text(p, "".join(r.text for r in para.runs), size=7.5, color="#6E6E6E")
-                self.format(p, 7.5, line_spacing_percent=130, spacing_after_pt=L,
-                            border={"sides": ("bottom",), "color": INK, "width": "0.15 mm", "offset_mm": (0, 0, 0, 4)})
+                self.format(p, 7.5, line_spacing=130, spacing_after_pt=L,
+                            border={"sides": ("bottom",), "color": INK, "width_mm": 0.15, "offset_mm": (0, 0, 0, 4)})
             case "problem":
                 number, points, *status = para.runs
                 self.step = 0
@@ -180,8 +180,8 @@ class HwpxWriter:
                 if status:
                     self.text(p, " ", size=9.5)
                     self.text(p, f" {status[0].text} ", size=7, bold=True, color=STATUS_TEXT, highlight=STATUS_FILL)
-                self.format(p, 9.5, line_spacing_percent=130, spacing_before_pt=2.2 * L, keep_with_next=True,
-                            keep_lines=True, border={"sides": ("bottom",), "color": DOTTED, "width": "0.12 mm",
+                self.format(p, 9.5, line_spacing=130, spacing_before_pt=2.2 * L, keep_with_next=True,
+                            keep_lines=True, border={"sides": ("bottom",), "color": DOTTED, "width_mm": 0.12,
                                                      "type": "DOT", "offset_mm": (0, 0, 0, 1.2)})
             case "question" | "question_display":
                 self.runs(p, para.runs, 9.5, SERIF)
@@ -191,7 +191,7 @@ class HwpxWriter:
                 self.runs(p, para.runs, 9.5, SERIF)
                 self.format(p, 9.5, alignment="JUSTIFY", indent_left_mm=2.5, indent_right_mm=2.5,
                             keep_with_next=True, spacing_before_pt=0.2 * L, spacing_after_pt=0.2 * L,
-                            border={"sides": ("left", "right", "top", "bottom"), "color": HAIR, "width": "0.15 mm",
+                            border={"sides": ("left", "right", "top", "bottom"), "color": HAIR, "width_mm": 0.15,
                                     "offset_mm": (1.5, 1.5, 1, 1), "connect": True})
             case "step":
                 self.step += 1
@@ -201,7 +201,7 @@ class HwpxWriter:
                 self.format(p, alignment="LEFT", spacing_before_pt=0.3 * L, keep_with_next=True)
             case "display":
                 self.runs(p, para.runs)
-                self.format(p, alignment="LEFT", line_spacing_percent=130, spacing_before_pt=0.3 * L,
+                self.format(p, alignment="LEFT", line_spacing=130, spacing_before_pt=0.3 * L,
                             spacing_after_pt=0.3 * L)
             case "answer":  # the first run is the 답 label: a dark shaded run with white text
                 self.text(p, " 답 ", size=7, bold=True, color="#FFFFFF", highlight=ICON)
@@ -210,7 +210,7 @@ class HwpxWriter:
                 self.format(p, alignment="RIGHT", keep_lines=True)
             case "table_title":
                 self.text(p, "".join(r.text for r in para.runs), size=10, bold=True)
-                self.format(p, 10, line_spacing_percent=130, spacing_before_pt=2.2 * L, spacing_after_pt=0.4 * L,
+                self.format(p, 10, line_spacing=130, spacing_before_pt=2.2 * L, spacing_after_pt=0.4 * L,
                             keep_with_next=True)
             case _:
                 if para.kind == "concept":
@@ -247,7 +247,7 @@ class HwpxWriter:
                 box_holder = self.paragraph(cell)
                 box = box_holder.add_table(1, 1, width=hwp(inner))
                 box.set_cell_border_fill(0, 0, self.doc.styles.ensure_border_fill(
-                    border_color=HAIR, border_width="0.15 mm", fill_color="#FFFFFF"))
+                    border_color=HAIR, border_width_mm=0.15, fill_color="#FFFFFF"))
                 box_cell = box.cell(0, 0)
                 box_cell.set_margins(left=hwp(2), right=hwp(2), top=hwp(1.2), bottom=hwp(1.2))
                 self.format(box_holder, spacing_before_pt=0.2 * L, spacing_after_pt=0.2 * L)
@@ -285,7 +285,7 @@ class HwpxWriter:
             else:
                 p = self.paragraph(right_cell)
                 image = self.doc.media.add_image(item.png, "png")
-                p.add_picture(str(image), width=hwp(item.width_mm), height=hwp(item.height_mm), align="CENTER")
+                p.add_picture(str(image), width=hwp(item.width_mm), height=hwp(item.height_mm), alignment="CENTER")
                 self.format(p, alignment="CENTER", spacing_before_pt=0.3 * L,
                             spacing_after_pt=0 if item.caption else 0.3 * L)
                 if item.caption:
@@ -297,8 +297,8 @@ class HwpxWriter:
         """A data table as a real table: the first row is the header (light fill), hairline rules, centred cells."""
         widths = widths_mm or data_table_widths(table)
         holder = self.paragraph(container)
-        rule = self.doc.styles.ensure_border_fill(border_color=DATA_RULE, border_width="0.12 mm")
-        head = self.doc.styles.ensure_border_fill(border_color=DATA_RULE, border_width="0.12 mm",
+        rule = self.doc.styles.ensure_border_fill(border_color=DATA_RULE, border_width_mm=0.12)
+        head = self.doc.styles.ensure_border_fill(border_color=DATA_RULE, border_width_mm=0.12,
                                                   fill_color=DATA_HEADER)
         grid = holder.add_table(len(table.rows), len(widths), width=hwp(sum(widths)), border_fill_id_ref=rule)
         grid.set_column_widths([hwp(w) for w in widths])
@@ -311,7 +311,7 @@ class HwpxWriter:
                 cell.set_margins(left=hwp(2), right=hwp(2), top=hwp(1.1), bottom=hwp(1.1))
                 p = self.paragraph(cell)
                 self.runs(p, row[c] if c < len(row) else [], 8.5)
-                self.format(p, 8.5, alignment="CENTER", line_spacing_percent=130)
+                self.format(p, 8.5, alignment="CENTER", line_spacing=130)
 
     def choices(self, choices: Choices, container=None, width_mm: float = COLUMN_MM) -> None:
         """One shaded borderless cell per option: one row when all are short, else two columns, else one."""
@@ -374,14 +374,14 @@ class HwpxWriter:
                 options["spacing_after_pt"] = space if index == len(block) - 1 else 0
             if kind == "check":
                 options["indent_left_mm"] = 2.5
-                options["border"] = {"sides": ("left",), "color": ACCENT, "width": "0.2 mm",
+                options["border"] = {"sides": ("left",), "color": ACCENT, "width_mm": 0.2,
                                      "offset_mm": (2.5, 0, 0, 0), "connect": True}
             self.format(p, **options)
 
     def section(self, section: Section) -> None:
         if section.columns == 2 and self.columns == 1:
             holder = self.paragraph()
-            self.doc.page.set_columns(2, same_gap=hwp(9), separator_type="SOLID", separator_width="0.12 mm",
+            self.doc.page.set_columns(2, same_gap=hwp(9), separator_type="SOLID", separator_width_mm=0.12,
                                  separator_color=RULE_TINT, paragraph=holder)
             self.columns = 2
         # later sections are ignored: the quick answers close the two-column body
@@ -400,7 +400,7 @@ class HwpxWriter:
         grid = holder.add_table(len(rows), len(starts) - 1, width=hwp(COLUMN_MM), border_fill_id_ref=none)
         grid.set_column_widths([sum(units[a:b]) for a, b in itertools.pairwise(starts)])
         for r, row in enumerate(rows):
-            fill = self.doc.styles.ensure_border_fill(border_color=INK, border_width="0.12 mm",
+            fill = self.doc.styles.ensure_border_fill(border_color=INK, border_width_mm=0.12,
                                                active_borders=("top", "bottom"), fill_color=TINT if r % 2 else None)
             for column in range(len(starts) - 1):
                 grid.set_cell_border_fill(r, column, fill)
@@ -414,10 +414,10 @@ class HwpxWriter:
                 p = self.paragraph(grid.cell(r, starts.index(start)))
                 if isinstance(content, str):
                     self.text(p, content, size=8, bold=True, color=ACCENT)
-                    self.format(p, 8, line_spacing_percent=130)
+                    self.format(p, 8, line_spacing=130)
                 else:
                     self.runs(p, content, 8.5)
-                    self.format(p, 8.5, alignment="LEFT", line_spacing_percent=130)
+                    self.format(p, 8.5, alignment="LEFT", line_spacing=130)
 
     def figure(self, figure: Figure) -> None:
         pic = self.doc.add_picture(
@@ -425,7 +425,7 @@ class HwpxWriter:
             "png",
             width_mm=figure.width_mm,
             height_mm=figure.height_mm,
-            align="CENTER",
+            alignment="CENTER",
         )
         self.format(
             pic.paragraph,

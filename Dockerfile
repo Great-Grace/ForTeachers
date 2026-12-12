@@ -13,7 +13,7 @@ COPY src src
 RUN pnpm exec vite build
 
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 LABEL org.opencontainers.image.title="ForTeachers" \
       org.opencontainers.image.description="수학 문제지에서 검산된 해설 초안을 만들고 선생님이 고쳐 내보내는 로컬 프로그램 (대시보드·검산·문서 도구)" \
       org.opencontainers.image.source="https://github.com/Great-Grace/ForTeachers" \
@@ -28,7 +28,8 @@ ARG UV_VERSION=0.11.8
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 
 # LibreOffice + Java: 한글·Word uploads (H2Orestart is a Java extension; the math module reads Hancom equations).
-# It comes from the LibreOffice PPA because Ubuntu 24.04's own 24.2 cannot open the HWPX files the export writes.
+# It comes from the LibreOffice PPA, which tracks the newest release: Ubuntu 24.04's own 24.2 could not open the HWPX
+# files the export writes.
 # libheif: HEIC photos. fonts-*: Korean fonts for conversion and PDF.
 RUN apt-get update -q \
  && apt-get install -y -q --no-install-recommends ca-certificates curl software-properties-common gpg-agent \

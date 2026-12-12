@@ -11,7 +11,7 @@ export class ApiError extends Error {
 }
 
 export const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
-export const api = ky.create({ prefixUrl: "/api/", credentials: "same-origin", retry: 0, timeout: 30000 });
+export const api = ky.create({ prefix: "/api/", credentials: "same-origin", retry: 0, timeout: 30000 });
 
 const CONNECTION_MESSAGE = "서버에 연결하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.";
 

@@ -10,7 +10,7 @@
 | 실행 스크립트 | `ft` | `docker compose`로 서버를 켜고, 대시보드를 열고, 작업자를 실행한다 |
 | 컨테이너 | `Dockerfile`, `compose.yaml` | 대시보드 번들(`dist`), 서버, 문서 도구(pandoc 3.9.0.2, Typst, LibreOffice + H2Orestart, 글꼴). `127.0.0.1:8030`에만 포트를 연다. 데이터는 `./data`를 `/data`로 마운트한다 |
 | 대시보드 | `src/` | React 18 + Vite. 문항 확인, 양식·대상, 해설 편집·승인, 내보내기. 에이전트 연결 상태 표시(`src/AgentStatus.tsx`) |
-| 서버 | `server/` | Python 3.12, 표준 라이브러리 `http.server` + SQLite. 경로표 `routes.py`, 작업 `jobs.py`, 생성 연결 `harness.py`, 내보내기(`pdf_export.py`, `docx_export.py`, `hwpx_export.py`) |
+| 서버 | `server/` | Python 3.12 이상, 표준 라이브러리 `http.server` + SQLite. 경로표 `routes.py`, 작업 `jobs.py`, 생성 연결 `harness.py`, 내보내기(`pdf_export.py`, `docx_export.py`, `hwpx_export.py`) |
 | 생성 엔진 | `engine/` | 단계 실행(`pipeline.py`, `stage_execution.py`), CAS 검산(`open_checks.py`, `open_verification.py`), 단계별 모델 배치(`routing.py`). 서버가 그대로 가져다 쓴다 |
 | 에이전트 대기열 | `engine/agent_provider.py` | `AgentProvider`(엔진이 부르는 공급자)와 `AgentBroker`(메모리 안 요청 대기열) |
 | 작업자 | `agent/worker.py` | 호스트에서 도는 표준 라이브러리 Python. 요청을 받아 `claude -p`나 `codex exec`로 답하거나(`run`), 에이전트가 손으로 답하도록 파일로 내려놓는다(`next`, `answer`) |

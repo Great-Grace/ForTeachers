@@ -23,6 +23,10 @@ updates:
       runtime:
         dependency-type: production
         update-types: [minor, patch]
+    ignore:
+      # @types/node follows the Node major the build and CI run (Dockerfile, verify.yml); it moves with that, not alone
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # The server's Python packages (server/pyproject.toml, server/uv.lock)
   - package-ecosystem: uv
@@ -38,3 +42,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Node majors (odd ones are never LTS) move by hand together with verify.yml's setup-node and @types/node
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]

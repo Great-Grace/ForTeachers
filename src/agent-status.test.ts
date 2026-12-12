@@ -60,12 +60,14 @@ describe("agent status contract", () => {
   });
 });
 
+/** Every status the hook returned, in render order; reset before each test. */
+let seen: (AgentStatus | null)[] = [];
+function Probe({ working }: { readonly working: boolean }) {
+  seen.push(useAgentStatus(working));
+  return null;
+}
+
 describe("useAgentStatus", () => {
-  let seen: (AgentStatus | null)[];
-  function Probe({ working }: { readonly working: boolean }) {
-    seen.push(useAgentStatus(working));
-    return null;
-  }
   const mount = (working = false) => act(async () => root.render(createElement(Probe, { working })));
   const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
   const calls = () => api.getAgentStatus.mock.calls.length;

@@ -117,6 +117,19 @@ describe("작업 카드의 실패 요약", () => {
   });
 });
 
+/** The failures the job watch reports, as the last render saw them; reset by the test that mounts it. */
+let seenMissed: Missed = {};
+function JobWatchProbe() {
+  const watch = useJobWatch({
+    activeId: { current: "worksheet-1" }, dirtyRef: { current: false }, setError: vi.fn(), report: vi.fn(),
+    showArrived: vi.fn(), showFinished: vi.fn(), setWorksheets: vi.fn(),
+  });
+  seenMissed = watch.missed;
+  const { setJobId } = watch;
+  useEffect(() => setJobId("job-1"), [setJobId]);
+  return null;
+}
+
 describe("진행 스트림의 실패", () => {
   class FakeSource {
     static instances: FakeSource[] = [];
@@ -132,22 +145,12 @@ describe("진행 스트림의 실패", () => {
     FakeSource.instances = [];
     vi.stubGlobal("EventSource", FakeSource);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
-    let seen: Missed = {};
-    function Probe() {
-      const watch = useJobWatch({
-        activeId: { current: "worksheet-1" }, dirtyRef: { current: false }, setError: vi.fn(), report: vi.fn(),
-        showArrived: vi.fn(), showFinished: vi.fn(), setWorksheets: vi.fn(),
-      });
-      seen = watch.missed;
-      const { setJobId } = watch;
-      useEffect(() => setJobId("job-1"), [setJobId]);
-      return null;
-    }
-    await act(async () => root.render(createElement(Probe)));
+    seenMissed = {};
+    await act(async () => root.render(createElement(JobWatchProbe)));
     await act(async () => FakeSource.instances[0].emit({
       id: "job-1", state: "running", completed: 1, total: 2, message: "", worksheetId: "worksheet-1", kind: "generate", missed: [failed],
     }));
-    expect(seen).toEqual({ m24: failed });
+    expect(seenMissed).toEqual({ m24: failed });
   });
 });
 

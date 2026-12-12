@@ -8,16 +8,16 @@ dependencies = [
   "pydantic>=2.13,<3",
   "pillow>=13,<14",
   "pdfplumber>=0.11,<0.12",
-  "pypdf>=5,<7",
+  "pypdf>=5,<8",
   "pypdfium2>=4,<6",
   "jsonschema>=4,<5",
   "sympy>=1.13,<2",
-  "typst==0.15.0",
-  "python-hwpx==6.8.0",
+  "typst==0.15.2",
+  "python-hwpx==7.2.1",
 ]
 
 [dependency-groups]
-dev = ["reportlab>=4,<5", "ruff>=0.11", "basedpyright>=1.28"]
+dev = ["reportlab>=4,<6", "ruff>=0.11", "basedpyright>=1.28"]
 
 [tool.uv]
 package = false

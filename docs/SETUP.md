@@ -242,7 +242,7 @@ FORTEACHERS_PROVIDER=anthropic ANTHROPIC_API_KEY=... ./ft server
 | `agent/` | 선생님 쪽 작업자(`worker.py`), 셸 명령(`desk.py`), 닿지 못한 원인과 `./ft doctor`(`reach.py`), 터미널 출력(`term.py`). 표준 라이브러리만 씀 |
 | `skills/forteachers/SKILL.md`, `AGENTS.md` | 에이전트가 직접 답할 때 따르는 지침 |
 | `src/` | 대시보드(React 18 + Vite, TypeScript) |
-| `server/` | Python 3.12 서버(표준 라이브러리 HTTP + SQLite): 해설지, 작업(`jobs.py`), 생성 연결(`harness.py`), 편집 재검산, 내보내기(PDF·Word·HWPX), 스타일 |
+| `server/` | Python 3.12 이상 서버(표준 라이브러리 HTTP + SQLite): 해설지, 작업(`jobs.py`), 생성 연결(`harness.py`), 편집 재검산, 내보내기(PDF·Word·HWPX), 스타일 |
 | `engine/` | 생성 엔진: 단계, CAS 검산, 교육과정·방법 목록, 그림 장면, 에이전트 대기열(`agent_provider.py`) |
 | `experiments/` | 실제 모델 평가 도구(`live_eval/`), 검수용 골든셋(`golden/`), 시제품 |
 | `e2e/` | 유즈케이스 E2E(`docs/product/USE_CASES.md` 기준) |

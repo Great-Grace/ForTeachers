@@ -7,10 +7,11 @@ const CACHE_LIMIT = 2000;
 
 /** KaTeX refuses input LaTeX would not accept. Two of its rules are about Hangul and jamo inside math — a boxed
  * blank `\boxed{(가)}`, a 보기 label `\text{ㄱ, ㄴ}` — which recognised problems write and the page prints, so those
- * two are let through (9 of 408 QA problem texts showed their source for this, 2026-11-17). Every other rule still
- * throws, and the caller shows the source instead of a wrong rendering. */
+ * two are let through (9 of 408 QA problem texts showed their source for this, 2026-11-17). Since KaTeX 0.19 a jamo
+ * in `\text` also reports `symbolNotInFont` (the warning KaTeX 0.18 printed to the console for it), so that code is
+ * let through too. Every other rule still throws, and the caller shows the source instead of a wrong rendering. */
 function strict(code: string): "ignore" | "error" {
-  return code === "unicodeTextInMathMode" || code === "unknownSymbol" ? "ignore" : "error";
+  return code === "unicodeTextInMathMode" || code === "unknownSymbol" || code === "symbolNotInFont" ? "ignore" : "error";
 }
 
 export function mathMarkup(value: string, displayMode = true): string {
