@@ -251,13 +251,20 @@ def audience_ceiling(audience_id: str) -> int:
 
 
 def recent_standards(audience_id: str) -> list[dict[str, str]]:
-    """Return list of [{"code", "text"}] for standards from the level before the reference level up to the
-    ceiling, ordered by level then code.
+    """Return list of [{"code", "text"}] for standards from the semester before the class's first semester up to
+    the ceiling, ordered by level then code.
+    The list is the class's, not the problem's: "h3@22" is offered what "h3" is. Until 2026-12-13 it started at the
+    problem's own semester (the focus after @), which comes from the extract stage's estimate, so one problem was
+    offered different lists when the estimate changed between runs, and a 미적분 problem (h3@22) could not cite the
+    대수 or 공통수학2 standard a step really used although 고3·수능 starts at 고2-1 (ADR-006 amendment 3). The
+    focus still decides how fully a step is explained (density).
     Excludes elementary, basic courses (10기수1, 10기수2), and fusion/career courses
     (12경수, 12인수, 12직수, 12수문, 12실통, 12수과).
     Raises KeyError for unknown audience_id.
     """
-    L, top = audience_level(audience_id), audience_ceiling(audience_id)
+    audience_spec(audience_id)  # an unknown id or a focus outside the class is refused as before
+    base = _AUDIENCE_BY_ID[normalize_audience(audience_id.partition("@")[0])]
+    L, top = base["lo"], base["hi"]
     candidates: list[dict[str, Any]] = []
 
     for std in _RAW_STANDARDS:

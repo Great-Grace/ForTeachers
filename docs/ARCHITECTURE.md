@@ -46,8 +46,8 @@
    `POST /api/agent/requests/{id}/answer`로 보낸다(`AgentBroker.answer`). 기다리던 스레드가 깨어난다.
 6. `AgentProvider.invoke`가 답을 단계의 출력으로 풀고(`contracts.decode_wire`), `StageExecution`이 스키마
    (`_validate_output`)와 단계별 검사(CAS 검산, 독립 풀이와 답 대조, 해설 문장 검사)를 돌린다. 반려되면
-   `_quality_call`이 검사기의 이유를 `repair_feedback`으로 입력에 넣어 같은 단계를 한 번 더 요청한다. 이
-   재요청도 대기열의 새 요청이다. 반려된 출력은 `data/harness/rejected/` 아래에 남는다.
+   `_quality_call`이 검사기의 이유를 `repair_feedback`으로, 반려된 답을 `previous_output`으로 입력에 넣어 같은 단계를
+   한 번 더 요청한다. 이 재요청도 대기열의 새 요청이다. 반려된 출력은 `data/harness/rejected/` 아래에 남는다.
 7. 엔진이 검증된 풀이를 돌려주면 `LiveHarness`가 화면용 해설(`Solution`)로 조립하고, `Jobs._persist`가 그
    사이 선생님이 문항을 고치지 않았을 때만 해설지에 저장한다.
 8. 문항이 초안 없이 끝나면 이유가 종류별로 남는다(`server/reasons.py`). 에이전트가 없거나(`agent_missing`)
@@ -71,7 +71,7 @@
 | `GET /api/agent/status` | 대시보드(출처 검사) | `{provider, connected, workers:[{name, backend, busy}], waiting, answering}` |
 | `GET /api/agent/next?wait=초&worker=이름&backend=이름` | 토큰 | 다음 요청(JSON) 또는 없으면 204. `wait`은 서버가 20초로 자르므로 작업자는 다시 물어야 한다 |
 | `GET /api/agent/requests/{id}/image` | 토큰 | 요청에 딸린 쪽·그림 이미지(없으면 404) |
-| `POST /api/agent/requests/{id}/answer?worker=이름` | 토큰 | 답 제출. 받으면 200 `{}`, 요청이 이미 끝났거나 다른 작업자로 넘어갔으면 409 `request_gone` |
+| `POST /api/agent/requests/{id}/answer?worker=이름` | 토큰 | 답 제출. 받으면 200 `{"verdict": "accepted"\|"rejected"\|"pending", "reason"}`(검사 결과를 `FORTEACHERS_AGENT_VERDICT_WAIT`초까지 기다림, `?verdict_wait=`로 줄일 수 있음), 요청이 이미 끝났거나 다른 작업자로 넘어갔으면 409 `request_gone` |
 
 작업자 이름은 `worker` 쿼리(또는 `X-Agent-Worker` 헤더)로 주고, 받은 이름과 보내는 이름이 같아야 답이 받아들여진다.
 
@@ -83,7 +83,7 @@
 | `stage` | `extract`, `crosscheck`, `explore`, `narrate`, `illustrate`, `locate`, `transcribe`, `classify`, `revise` |
 | `request_key` | 엔진의 요청 키(기록용) |
 | `instructions` | 이 단계의 지시문 |
-| `input` | 입력 JSON 텍스트. 반려 뒤의 재요청이면 안에 `repair_feedback`이 있다 |
+| `input` | 입력 JSON 텍스트. 반려 뒤의 재요청이면 안에 `repair_feedback`과 반려된 답 `previous_output`이 있다 |
 | `schema` | 답이 지켜야 할 JSON 스키마 |
 | `image` | 이미지의 MIME 종류(`image/png`·`jpeg`·`webp`·`gif`) 또는 `null`. 내용은 image 경로에서 받는다 |
 | `hint` | `{model, effort, max_output_tokens}`: 실측으로 정한 배치(`routing.py`)가 썼을 모델·노력. 작업자가 가진 모델에 맞춘다 |

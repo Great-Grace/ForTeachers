@@ -14,7 +14,7 @@ from contracts import (
     GeneratedStep,
 )
 from open_checks import bounded, check_statement, same_answer
-from open_math import MathSyntaxError, parse_statement, to_latex
+from open_math import OPEN_GRAMMAR, MathSyntaxError, parse_statement, to_latex
 from open_stages import OpenStages
 from open_verification import (
     LENGTH_LEARNED,
@@ -78,9 +78,38 @@ class GrammarTests(unittest.TestCase):
 class CoordinateListTests(unittest.TestCase):
     def test_a_coordinate_list_is_never_multiplied(self):
         # sympy crashed with AttributeError on these instead of a syntax error (2026 수능 기하 30, 2026-12-08)
-        for text in ("AB=2(1,2)", "(1,2)(3,4)", "A(1, 2, 3)", "(1,2)/2"):
+        for text in ("AB=2(1,2)", "(1,2)(3,4)", "2A(1, 2, 3)", "(1,2)/2", "(1,2)^2"):
             with self.subTest(text=text), self.assertRaises(MathSyntaxError):
                 parse_statement(text)
+
+    def test_a_capital_letter_before_a_coordinate_list_names_a_point(self):
+        # 2022 수능 dogfood (2026-12-13): $A(0, 0, 0)$ was refused by the CAS check and only A=(0, 0, 0) passed
+        from open_checks import check_statement
+        for text in ("A(0, 0, 0)", "M(1/2, 3)", "N(50, 10^2)", "A(1, 2)=B(1, 2)"):
+            with self.subTest(text=text):
+                self.assertEqual(check_statement(text)[0], "open")
+        self.assertEqual(to_latex("C(0, 4, 0)"), "C(0, 4, 0)")
+        self.assertEqual(check_statement("C(5, 2)=10")[0], "pass")  # two numbers after C stay a combination
+
+
+class EventChainTests(unittest.TestCase):
+    def test_a_probability_of_a_chained_event_reads_and_prints_as_written(self):
+        self.assertEqual(to_latex("P(2<=Y<=5)=0.5"), r"P(2 \leq Y \leq 5) = 0.5")
+        self.assertEqual(to_latex("P(X<=8)"), r"P(X \leq 8)")
+        from open_checks import check_statement
+        self.assertEqual(check_statement("P(0<=Z<=1.5)=0.4332")[0], "open")
+        self.assertEqual(check_statement("P(1<X<=3)+P(X>3)=1")[0], "open")
+
+
+class GreekSubscriptTests(unittest.TestCase):
+    def test_a_greek_letter_takes_a_subscript(self):
+        self.assertEqual(to_latex("θ_1+theta_2=π"), r"\theta_{1} + \theta_{2} = \pi")
+        self.assertEqual(to_latex("cos(alpha_n)"), r"\cos {\alpha_{n}}")
+
+    def test_a_rule_given_by_cases_reads(self):
+        text = "a_{n+1}=2*a_n and a_n<7 or a_{n+1}=a_n-7 and a_n>=7"
+        self.assertEqual(len(parse_statement(text).clauses), 4)
+        self.assertIn(text, OPEN_GRAMMAR)
 
     def test_a_point_given_its_coordinates_still_reads(self):
         self.assertEqual(str(parse_statement("P=(1,2)").clauses[0].operands[1]), "(1, 2)")

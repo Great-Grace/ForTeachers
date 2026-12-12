@@ -17,8 +17,11 @@ NARRATION_MATH = ("Write every formula inside $...$ in this grammar (it is verif
                   " A formula inside a sentence has its dollars too, however short ($a=3$이므로, $x>0$에서)."
                   " Only notation the grammar has no words for is written as plain LaTeX inside $...$: events"
                   r" ($P(A\cap B)$, $P(B\mid A)$), a figure named by its points ($ABCD$), a rate ($\frac{dy}{dx}$),"
-                  r" a list with $\dots$. Such notation is shown as written and not computed, so every number in it"
-                  " must come from problem_text or the steps so far; a computation stays in the grammar."
+                  r" a list with $\dots$, a percent ($95\%$), an interval ($[t, t+2]$), a sample mean ($\bar{X}$),"
+                  r" a limit's approach ($x\to 0+$). Such notation is shown as written and not computed, so every"
+                  " number in it must come from problem_text or the steps so far; a computation stays in the grammar."
+                  r" One $...$ is all grammar or all LaTeX, never a mix; a point named C, P or H is"
+                  r" $\mathrm{P}(1, 2)$."
                   " Numbers in plain prose must come from problem_text or the steps so far.")
 # A relation operator at either end means the formula is a fragment of a relation.
 FRAGMENT = re.compile(r"^\s*(?:<=|>=|!=|[<>=≤≥≠])|(?:<=|>=|!=|[<>=≤≥≠+\-*/^])\s*$")
@@ -30,6 +33,12 @@ BARE_OPERATOR = {"<=": r"\le", ">=": r"\ge", "!=": r"\ne", "≤": r"\le", "≥":
 # reasoning), so an explanation of a figure is not rejected for naming a right angle
 DISPLAY_ONLY = re.compile(r"\\(?:perp|parallel|angle|triangle|overline|overrightarrow|vec|cong|sim|equiv|square|circ|"
                           r"degree)\b|[∠⊥△∥≡°□]|[A-Za-z]'")
+# x \to 0+ names the side a limit is taken from: the sign at its end is no unfinished sum
+_APPROACH = re.compile(r"(?:\\to(?![A-Za-z])|→)\s*[^\s$]{1,12}[+\-]\s*$")
+# Spacing commands change nothing a check reads: $[t,\,t+2]$ is $[t, t+2]$
+_SPACING = re.compile(r"(?<!\\)\\[,;:!]")
+# A bare % inside dollars starts a LaTeX comment on screen; the percent sign is \%
+_BARE_PERCENT = re.compile(r"(?<!\\)%")
 SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 _SUPERSCRIPT_TOKEN = re.compile(r"(\([^()$]*\)|[A-Za-z]\w*|\d+(?:\.\d+)?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)")
 UNITS = ("mm", "cm", "km", "m")
@@ -51,7 +60,10 @@ _TEX_GREEK = {"theta": r"\theta", "alpha": r"\alpha", "beta": r"\beta", "gamma":
               "omega": r"\omega", "lam": r"\lambda", "mu": r"\mu", "sigma": r"\sigma", "rho": r"\rho", "tau": r"\tau",
               "θ": r"\theta", "α": r"\alpha", "β": r"\beta", "γ": r"\gamma", "φ": r"\phi", "ϕ": r"\phi", "ω": r"\omega",
               "λ": r"\lambda", "μ": r"\mu", "σ": r"\sigma", "ρ": r"\rho", "τ": r"\tau"}
-_TEX_FUNCTIONS = ("sin", "cos", "tan", "sec", "csc", "cot", "ln", "log")
+_TEX_FUNCTIONS = ("sin", "cos", "tan", "sec", "csc", "cot", "ln", "log", "lim")
+# Signs typed as characters where the display has a command, in a formula neither reader can read
+_TEX_SIGNS = {"π": r"\pi", "→": r"\to", "∈": r"\in", "∞": r"\infty", "≤": r"\le", "≥": r"\ge", "≠": r"\ne"}
+_SIMPLE_ROOT = re.compile(r"(?<![A-Za-z\\])sqrt\(([^(),$]+)\)")
 _VARIABLE = r"(?:[A-Za-z]|\\?(?:" + "|".join(name for name in _TEX_GREEK if name.isascii()) + r")|[θφϕαβγω])"
 # dy/dx read as a product printed as (dy/d)x; the quotient of differentials is written as the fraction it is
 _LEIBNIZ = re.compile(rf"(?<![A-Za-z\\])d({_VARIABLE})\s*/\s*d({_VARIABLE})(?![A-Za-z])")
@@ -153,7 +165,13 @@ def _as_latex(inner: str) -> str:
     inner = _LEIBNIZ.sub(lambda m: rf"\frac{{d{variable(m.group(1))}}}{{d{variable(m.group(2))}}}", inner)
     if _in_grammar(inner) or latex_to_open(inner, subscripts=True) is not None:
         return inner
-    return _NAME_WORD.sub(lambda m: _TEX_GREEK.get(m.group(1) or m.group(2), "\\" + (m.group(1) or "")), inner)
+    written = _NAME_WORD.sub(lambda m: _TEX_GREEK.get(m.group(1) or m.group(2), "\\" + (m.group(1) or "")), inner)
+    written = _SIMPLE_ROOT.sub(r"\\sqrt{\1}", written)
+    for char, command in _TEX_SIGNS.items():
+        written = re.sub(re.escape(char) + r"(?=[A-Za-z])", command.replace("\\", "\\\\") + " ", written).replace(char, command)
+    # Kept only when it now prints as written: a formula still unreadable is reported as the writer wrote it, not
+    # with a \theta the writer never typed (2022 수능 dogfood, 2026-12-13)
+    return written if shown_as_written(written) or DISPLAY_ONLY.search(written) else inner
 
 
 def normalize_prose(text: str, repaired: list[str] | None = None, plain: bool = True) -> str:
@@ -169,6 +187,8 @@ def normalize_prose(text: str, repaired: list[str] | None = None, plain: bool = 
             inner = part[1:-1].strip()
             if inner in BARE_OPERATOR:
                 parts[index] = f"${BARE_OPERATOR[inner]}$"
+            else:
+                parts[index] = "$" + _BARE_PERCENT.sub(r"\\%", _SPACING.sub(" ", part[1:-1])) + "$"
             continue
         parts[index] = _SUPERSCRIPT_TOKEN.sub(
             lambda m: m.group(0) if m.group(1) in UNITS else f"${m.group(1)}^{m.group(2).translate(SUPERSCRIPTS)}$", part)
@@ -238,7 +258,7 @@ _UPRIGHT = re.compile(r"\\(?:mathrm|operatorname)\{([A-Za-z]{1,4})\}")
 # LaTeX that KaTeX on screen and Pandoc in the PDF and Word exports both print: notation for what the grammar has no
 # reading for (events, figures named by their points, differentials, a list with an ellipsis, a bare function name)
 _SHOWN_COMMANDS = frozenset(
-    ["mathrm", "sum", "lim", "to", "int", "infty", "overline", "vec", "cap", "cup", "mid", "dots", "cdots", "ldots", "sin", "cos", "tan", "sec", "csc", "cot", "ln", "log", "theta", "alpha", "beta", "gamma", "phi", "omega", "lambda", "mu", "sigma", "rho", "tau", "pi", "pm", "mp", "sqrt", "frac", "dfrac", "tfrac", "le", "leq", "ge", "geq", "ne", "neq", "cdot", "times", "div", "left", "right"])
+    ["mathrm", "sum", "lim", "to", "int", "infty", "overline", "vec", "cap", "cup", "mid", "dots", "cdots", "ldots", "sin", "cos", "tan", "sec", "csc", "cot", "ln", "log", "theta", "alpha", "beta", "gamma", "phi", "omega", "lambda", "mu", "sigma", "rho", "tau", "pi", "pm", "mp", "sqrt", "frac", "dfrac", "tfrac", "le", "leq", "ge", "geq", "ne", "neq", "cdot", "times", "div", "left", "right", "in", "bar"])
 # Printed raw by KaTeX: grammar-only operators, arrows typed in ASCII, a two-digit script without braces
 _SHOWN_RAW = re.compile(r"[*~`#%&\"]|\\(?![A-Za-z])|<=|>=|!=|==|->|=>|<-|[\^_]\d{2,}|[^\x00-\x7f]")
 _WORDS = frozenset(["sin", "cos", "tan", "sec", "csc", "cot", "log", "ln", "exp", "lim", "sum", "abs", "vec", "dot", "gcd", "lcm", "max", "min", "mod", "and", "or", "not", "the", "phi", "rho", "tau", "mu", "pi", "oo", "lam", "for", "if"])
@@ -248,6 +268,7 @@ _RELATION_NAMES = {r"\le": "<=", r"\leq": "<=", r"\ge": ">=", r"\geq": ">=", r"\
 
 def shown_as_written(segment: str) -> bool:
     """Whether a formula outside the grammar is LaTeX every display prints the way it is written."""
+    segment = segment.replace(r"\%", " ")  # a percent sign prints as one
     if _SHOWN_RAW.search(segment) or not segment.strip():
         return False
     if any(command not in _SHOWN_COMMANDS for command in re.findall(r"\\([A-Za-z]+)", segment)):
@@ -399,7 +420,7 @@ def text_problems(label: str, text: str, seen: str, source_text: str = "",
     for segment in MATH_SEGMENT.findall(text):
         if segment.strip() in BARE_OPERATOR.values() or DISPLAY_ONLY.search(segment):
             continue  # a named symbol, or notation shown as written and not auto-checked
-        if FRAGMENT.search(segment):
+        if FRAGMENT.search(segment) and not _APPROACH.search(segment):
             problems.append(f"{label}: ${segment}$ is a fragment; write the whole relation in one $...$ "
                             "(for example $2*x+1>0$) or say it in words")
             continue

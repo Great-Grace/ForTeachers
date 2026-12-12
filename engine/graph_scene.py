@@ -19,7 +19,7 @@ from itertools import pairwise
 
 import sympy as sp
 from open_math import MathSyntaxError, parse_statement
-from scene_geometry import solved_for_y
+from scene_geometry import equation_texts, solved_for_y
 
 X = sp.Symbol("x")
 # A figure the explanation draws from points and lines, not from functions: the illustrate call places it.
@@ -33,11 +33,9 @@ LETTERS = "ABCDEFGHJKLMN"
 
 def _clauses(text: str):
     """The equations of one text, split the way known_functions splits facts and step math."""
-    for part in re.split(r"[,;]| and ", text or ""):
-        if "=" not in part:
-            continue
+    for part in equation_texts(text):
         try:
-            clause = parse_statement(part.strip()).clauses[0]
+            clause = parse_statement(part).clauses[0]
         except (MathSyntaxError, IndexError):
             continue
         if clause.ops == ("=",):
@@ -112,7 +110,7 @@ def function_text(value) -> str:
     number. A polynomial is written expanded, the way a problem writes it (x^2 - 2*x, not x*(x - 2))."""
     value = sp.expand(value) if value.is_polynomial(X) else sp.radsimp(sp.simplify(value))
     printed = str(value).replace("**", "^")
-    return re.sub(r"\bE\b", "e", re.sub(r"\blog\(", "ln(", printed))
+    return re.sub(r"\bE\b", "e", re.sub(r"\blog\(", "ln(", printed)).replace("Abs(", "abs(")
 
 
 def _label(curve) -> str:

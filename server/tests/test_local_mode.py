@@ -135,6 +135,56 @@ class AgentRouteTests(unittest.TestCase):
         self.assertTrue(after["connected"])
         self.assertEqual([(w["name"], w["busy"]) for w in after["workers"]], [("test-worker", False)])
 
+    def held(self, running: RunningServer, verdict: tuple[str, str] | None):
+        """A stage request a run is waiting on, claimed by test-worker; the run's check gives `verdict` (or none
+        in time) once the answer arrives."""
+        import threading
+
+        from contracts import CallSpec, RouteSpec
+        payload = {"input": [{"role": "developer", "content": [{"type": "input_text", "text": "Write the steps."}]},
+                             {"role": "user", "content": [{"type": "input_text", "text": "{}"}]}]}
+        broker = running.app.broker
+        ticket = broker.ask(CallSpec("narrate", RouteSpec("narrate", "m", "high", 1000, 2000), payload,
+                                     {"type": "object"}, "run:narrate:initial"))
+
+        def run():
+            broker.wait(ticket)
+            if verdict:
+                broker.judge(ticket.id, *verdict)
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 5)
+        bearer = {"Authorization": f"Bearer {running.app.agent_token}"}
+        status, request = ask(running, "GET", "/api/agent/next?wait=2&worker=test-worker", headers=bearer)
+        self.assertEqual((status, request["id"]), (200, ticket.id))
+        return request["id"], {**bearer, "Content-Type": "application/json"}
+
+    def test_an_answer_is_told_what_the_check_made_of_it(self):
+        for verdict in (("accepted", ""), ("rejected", "rejected: 2단계의 식이 답과 달라요")):
+            identifier, headers = self.held(self.running, verdict)
+            status, data = ask(self.running, "POST", f"/api/agent/requests/{identifier}/answer?worker=test-worker",
+                               body=b'{"output":{"steps":[]}}', headers=headers)
+            self.assertEqual((status, data), (200, {"verdict": verdict[0], "reason": verdict[1]}))
+
+    def test_a_check_that_takes_long_answers_pending_within_the_short_wait(self):
+        import time
+        quick = RunningServer(agent_verdict_wait=0.2)
+        self.addCleanup(quick.close)
+        identifier, headers = self.held(quick, None)
+        started = time.monotonic()
+        status, data = ask(quick, "POST", f"/api/agent/requests/{identifier}/answer?worker=test-worker",
+                           body=b'{"output":{"steps":[]}}', headers=headers)
+        self.assertEqual((status, data), (200, {"verdict": "pending", "reason": ""}))
+        self.assertLess(time.monotonic() - started, 2.0)
+        # A worker that does not want to wait at all says so; the query never lengthens the wait
+        identifier, headers = self.held(self.running, None)
+        started = time.monotonic()
+        status, data = ask(self.running, "POST",
+                           f"/api/agent/requests/{identifier}/answer?worker=test-worker&verdict_wait=0",
+                           body=b'{"output":{"steps":[]}}', headers=headers)
+        self.assertEqual((status, data["verdict"]), (200, "pending"))
+        self.assertLess(time.monotonic() - started, 2.0)
+
     def test_a_refused_poll_does_not_count_as_a_worker(self):
         self.assertEqual(self.next(Authorization="Bearer wrong")[0], 401)
         self.assertFalse(self.running.browser.request("GET", "/api/agent/status").data["connected"])

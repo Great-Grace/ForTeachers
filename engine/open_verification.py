@@ -61,9 +61,16 @@ OPEN_CONTRACT = {
                     "point or vector ((3, 7/2)), or 'proof' when the task is a proof. For a multiple-choice "
                     "problem (choices ①~⑤), write the circled number of the correct choice, then its value when "
                     "it has one (③ x=-2); when the problem says several choices are correct, write every one "
-                    "(②, ④).",
+                    "(②, ④). "
+                    # 2022 수능 dogfood (2026-12-13): agents sent it bare, quoted and quoted twice. All are read
+                    # (contracts.decode_wire, the crosscheck reader), so each stage is told its one form
+                    "Explore's schema holds it JSON-encoded (the field's text is \"② 800\" with its quotes); the "
+                    "independent solve writes it bare (② 800). The other form is read the same.",
     "facts": "source_fact_ids must be ids of extracted facts the step uses; cite at least one.",
-    "parameters": "Use {} for check parameters; the previous step's math is taken from the path itself.",
+    "parameters": "Use {} for check parameters (in the schema, the string {}); the previous step's math is taken "
+                  "from the path itself.",
+    "moves": "A step's move is an id of method_catalog; allowed_methods lists the ids of catalog problem types and "
+             "is not used here. A move outside method_catalog is recorded as routine_calculation, never refused.",
 }
 
 

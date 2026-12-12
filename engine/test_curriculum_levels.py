@@ -176,6 +176,17 @@ class TestCurriculumLevels(unittest.TestCase):
         with self.assertRaises(KeyError):
             recent_standards("unknown_audience")
 
+    def test_recent_standards_do_not_follow_the_focus(self):
+        # The list is the class's: the problem's own semester (after @) changes the density, not what is offered
+        self.assertEqual(recent_standards("h3@22"), recent_standards("h3"))
+        self.assertEqual(recent_standards("h3@21"), recent_standards("h3"))
+        self.assertEqual(recent_standards("h2s1@21"), recent_standards("h2s1"))
+        codes = {item["code"] for item in recent_standards("h3@22")}
+        self.assertTrue({"[12대수03-03]", "[12대수02-03]", "[10공수2-03-03]"} <= codes)
+        self.assertEqual(density("[12대수03-03]", "h3@22"), "fold")  # the focus still decides the density
+        with self.assertRaises(KeyError):
+            recent_standards("h3@19")  # a focus outside the class
+
     def test_above_audience_ops_spec_cases(self):
         # Given test formulas from specification
         # When checking above-audience operations

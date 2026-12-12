@@ -70,12 +70,13 @@ from prose_checks import register_problems as register_problems  # noqa: PLC0414
 from prose_checks import shown_as_written as shown_as_written  # noqa: PLC0414 - explicit re-export
 from prose_checks import text_problems as text_problems  # noqa: PLC0414 - explicit re-export
 from prose_checks import wrap_bare_formulas as wrap_bare_formulas  # noqa: PLC0414 - explicit re-export
-from stage_contract_adapter import STRING
 from stage_records import PipelineStop
 
 # The prose and notation checks live in prose_checks; every name that used to be defined here is still importable
 # from this module (the server and the tests import them from here).
-CROSSCHECK_SCHEMA = object_schema({"final_answer": STRING})
+# The independent answer is a plain string, not a JSON-encoded one like explore's final_answer (contracts.JSON_VALUE)
+CROSSCHECK_SCHEMA = object_schema({"final_answer": {"type": "string", "description": "The answer as plain text in "
+                                                    "the grammar, without quotes around it: ② 800"}})
 
 
 # What the catalog grading (pipeline._check_paths) and the open grading (_open_explore below) of an explore output

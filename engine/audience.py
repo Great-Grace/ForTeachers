@@ -15,11 +15,13 @@ from curriculum_levels import (
     above_audience_ops,
     audience_ceiling,
     audience_label,
+    audience_level,
     audience_op_limits,
     density,
     normalize_audience,
     recent_standards,
     stage_level,
+    stage_name,
 )
 
 
@@ -67,8 +69,9 @@ def audience_unit_guide() -> list[dict]:
 
 
 def extraction_direction(direction: dict) -> dict:
-    """Direction without the requested audience, so extract estimates the problem's own level."""
-    return {k: v for k, v in (direction or {}).items() if k != "audience"}
+    """Direction without the requested audience, so extract estimates the problem's own level, and without the
+    figure's file: that is a path on the server (a new temporary one every run), sent as the call's image instead."""
+    return {k: v for k, v in (direction or {}).items() if k not in ("audience", "figure_image")}
 
 
 def problem_above_audience(facts: Any, audience_id: str) -> str | None:
@@ -81,6 +84,10 @@ def problem_above_audience(facts: Any, audience_id: str) -> str | None:
 def explore_audience_context(audience_id: str) -> dict:
     """Prompt context providing target audience label, recent standards + PRIOR, and rules."""
     label = audience_label(audience_id)
+    if "@" in audience_id:
+        # The id is in the input too (audience_id); what follows @ is said once, where the class is named
+        level = audience_level(audience_id)
+        label += f" (audience_id {audience_id}: @{level} is this problem's own semester, {stage_name(level)}, explained in full)"
     standards = recent_standards(audience_id) + [
         {"code": PRIOR, "text": "learned at least two semesters before the first listed standard"}
     ]
@@ -154,7 +161,7 @@ def audience_reports(path: Any, audience_id: str) -> list[CheckReport]:
                 target=target,
                 kind="audience_code",
                 status="fail",
-                evidence=f"standard {standard} is not in the offered list",
+                evidence=f"standard {standard} is not in the offered list; write PRIOR for anything older",
             ))
 
         # Check above-audience operations in formula

@@ -28,6 +28,7 @@ import base64
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import socket
@@ -117,9 +118,19 @@ def fetch_image(request: dict) -> tuple[bytes, str] | None:
     return body, mime
 
 
+def deliver(request_id: str, worker: str, answer: dict) -> tuple[bool, dict]:
+    """Hands an answer over: whether the server took it, and what it said about it. A server that checks the answer
+    before it replies says `{"verdict": "accepted" | "rejected" | "pending", "reason": ...}`; an older one says `{}`."""
+    status, body, _ = call("POST", f"/api/agent/requests/{request_id}/answer?worker={worker}", answer)
+    try:
+        said = json.loads(body or b"{}")
+    except ValueError:
+        said = None
+    return status == 200, said if status == 200 and isinstance(said, dict) else {}
+
+
 def send(request_id: str, worker: str, answer: dict) -> bool:
-    status, _, _ = call("POST", f"/api/agent/requests/{request_id}/answer?worker={worker}", answer)
-    return status == 200
+    return deliver(request_id, worker, answer)[0]
 
 
 # --- backends: one model call per request ---------------------------------------------------------------------------
@@ -502,6 +513,61 @@ def _requests_folder() -> Path:
     return ROOT / ".forteachers" / "requests"
 
 
+ANSWERED_KEPT = 300  # answered request folders kept for re-reading: a long worksheet's requests and their repairs
+DEFAULT_WORKER = "skill"
+
+
+def _answered_folder() -> Path:
+    return _requests_folder() / "answered"
+
+
+def _same_work(key: object) -> str | None:
+    """A request key without its attempt ("…:narrate:initial" and "…:narrate:repair" are one piece of work)."""
+    return key.rsplit(":", 1)[0] if isinstance(key, str) and KEY_TAIL.search(key) else None
+
+
+def keep_answered(request_id: str, answer_file: str | None) -> Path | None:
+    """Moves an answered request's files to requests/answered/<id>/ with the answer that was sent, so a repair can
+    read both again, and drops the oldest folders past ANSWERED_KEPT. None when there was nothing to keep."""
+    source, target = _requests_folder() / request_id, _answered_folder() / request_id
+    try:
+        if not source.is_dir():
+            return None
+        if answer_file and Path(answer_file).is_file() and Path(answer_file).resolve() != (source / "answer.json").resolve():
+            shutil.copyfile(answer_file, source / "answer.json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(target, ignore_errors=True)
+        source.rename(target)
+        os.utime(target)  # answered now: the order the oldest are dropped in
+        kept = sorted((path for path in target.parent.iterdir() if path.is_dir()), key=lambda path: path.stat().st_mtime)
+        for old in kept[:-ANSWERED_KEPT]:
+            shutil.rmtree(old, ignore_errors=True)
+    except OSError:
+        shutil.rmtree(source, ignore_errors=True)  # a folder that cannot be kept must not pile up among the open ones
+        return None
+    return target
+
+
+def previous_answer(request_key: object) -> Path | None:
+    """The answer this computer sent last for the same piece of work, for a repair request to read."""
+    work = _same_work(request_key)
+    if work is None:
+        return None
+    found = []
+    try:
+        folders = [path for path in _answered_folder().iterdir() if path.is_dir()]
+    except OSError:
+        return None
+    for folder in folders:
+        try:
+            laid_out = json.loads((folder / "request.json").read_text())
+            if _same_work(laid_out.get("request_key")) == work and (folder / "answer.json").is_file():
+                found.append((folder.stat().st_mtime, folder / "answer.json"))
+        except (OSError, ValueError, AttributeError):
+            continue
+    return max(found)[1] if found else None
+
+
 def next_request(args: argparse.Namespace) -> int:
     """Takes one request and lays it out as files an agent can read."""
     deadline = time.monotonic() + args.wait
@@ -528,15 +594,34 @@ def next_request(args: argparse.Namespace) -> int:
     if image:
         image_path = folder / ("image" + {"image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}.get(image[1], ".png"))
         image_path.write_bytes(image[0])
-    print(json.dumps({
+    repair = '"repair_feedback"' in request["input"]
+    laid_out = {
         "id": request["id"], "stage": request["stage"],
-        "repair": '"repair_feedback"' in request["input"],
+        "repair": repair,
         "instructions": str(folder / "instructions.md"), "input": str(folder / "input.json"),
         "schema": str(folder / "schema.json"), "image": str(image_path) if image_path else None,
         "write_answer_to": str(folder / "answer.json"),
-        "then_run": f"./ft answer {request['id']} {folder / 'answer.json'}",
-    }, ensure_ascii=False, indent=1))
+        # The answer must go back under the name the request was taken with, or the server does not take it.
+        "then_run": (f"./ft answer {request['id']} {folder / 'answer.json'}"
+                     + ("" if args.worker == DEFAULT_WORKER else f" --worker {shlex.quote(args.worker)}")),
+    }
+    earlier = previous_answer(request.get("request_key")) if repair else None
+    if earlier is not None:  # only when this computer answered it; another worker's answer is not here
+        laid_out["previous_answer"] = str(earlier)
+    print(json.dumps(laid_out, ensure_ascii=False, indent=1))
     return 0
+
+
+def sent_line(verdict: dict) -> str:
+    """What `answer` says once the server took the answer, by the server's verdict when it gave one."""
+    said = verdict.get("verdict")
+    if said == "accepted":
+        return "보냈어요. 서버 검사를 통과했어요. ./ft next 로 이어 가세요."
+    if said == "rejected":
+        reason = " ".join(str(verdict.get("reason") or "").split())
+        return (f"보냈어요. 반려됐어요{': ' + reason if reason else ''} — 다시 요청으로 돌아와요. "
+                "./ft next 로 받아(repair) 고쳐 주세요.")
+    return "보냈어요. 서버가 검사하고, 고칠 것이 있으면 다음 요청(repair)으로 돌아와요. ./ft next 로 이어 가세요."
 
 
 def answer_request(args: argparse.Namespace) -> int:
@@ -553,7 +638,7 @@ def answer_request(args: argparse.Namespace) -> int:
             reach.report(reach.Problem("json", "답은 JSON 객체 하나여야 해요({ … }로 감싼 것).", [step]))
             return 2
         answer = {"output": output, "model": args.model or "agent"}
-    kept = send(args.id, args.worker, answer)
+    kept, verdict = deliver(args.id, args.worker, answer)
     try:
         laid_out = json.loads((_requests_folder() / args.id / "request.json").read_text())
     except (OSError, ValueError):
@@ -563,10 +648,13 @@ def answer_request(args: argparse.Namespace) -> int:
         record(laid_out, answer, time.time() - float(laid_out.get("claimed") or time.time()), kept,
                bool(laid_out.get("image")), "skill")
     if not kept:
-        print("서버가 이 답을 받지 않았어요. 요청이 이미 끝났거나 시간이 지나 다른 곳으로 넘어갔어요. ./ft next 로 다음 요청을 받아 주세요.")
+        print("서버가 이 답을 받지 않았어요. 요청이 이미 끝났거나 시간이 지나 다른 곳으로 넘어갔어요. ./ft next 로 다음 요청을 받아 주세요."
+              + ("" if args.worker != DEFAULT_WORKER else " 다른 이름(--worker)으로 받은 요청이면 같은 --worker 를 붙여 다시 보내 주세요."))
         return 4
-    shutil.rmtree(_requests_folder() / args.id, ignore_errors=True)
-    print("보냈어요. 서버가 검사하고, 고칠 것이 있으면 다음 요청(repair)으로 돌아와요. ./ft next 로 이어 가세요.")
+    folder = keep_answered(args.id, None if args.error else args.file)
+    print(sent_line(verdict))
+    if folder is not None:
+        print(f"보낸 요청과 답은 {folder} 에 남아 있어요(최근 {ANSWERED_KEPT}개까지).")
     return 0
 
 
@@ -911,7 +999,7 @@ def main(argv: list[str] | None = None) -> int:
     runner.set_defaults(handler=run)
     taker = commands.add_parser("next", help="요청 하나를 받아 파일로 내려놓아요")
     taker.add_argument("--wait", type=float, default=600, metavar="초", help="요청을 기다릴 시간(초)")
-    taker.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"), metavar="이름",
+    taker.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", DEFAULT_WORKER), metavar="이름",
                        help="작업자 이름(기본 skill)")
     taker.set_defaults(handler=next_request)
     giver = commands.add_parser("answer", help="받은 요청의 답을 보내요")
@@ -920,8 +1008,8 @@ def main(argv: list[str] | None = None) -> int:
     giver.add_argument("--error", choices=("quota", "incomplete", "unsupported", "timeout"),
                        help="답 대신 실패를 알려요")
     giver.add_argument("--model", metavar="이름", help="답한 모델 이름(기록용)")
-    giver.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", "skill"), metavar="이름",
-                       help="작업자 이름(기본 skill)")
+    giver.add_argument("--worker", default=os.environ.get("FORTEACHERS_WORKER", DEFAULT_WORKER), metavar="이름",
+                       help="작업자 이름(기본 skill). ./ft next 에 --worker 를 썼으면 같은 이름을 써요")
     giver.add_argument("--log", metavar="파일", help="사용량 기록 파일(기본 .forteachers/usage.jsonl, 끄려면 off)")
     giver.set_defaults(handler=answer_request)
     reporter = commands.add_parser("report", help="지금까지 답한 요청의 단계별·문항별 사용량")

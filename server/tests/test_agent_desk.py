@@ -145,6 +145,68 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(self.run_desk("delete", identifier)[0], 5)
         self.assertEqual(self.run_desk("delete", identifier, "--yes")[0], 0)
 
+    def test_the_next_step_follows_the_refusals_code_not_its_status(self):
+        identifier, file = self.made()
+        # Nothing approved (409): review and the teacher's approval, not the save conflict's step.
+        code, out = self.run_desk("export", identifier, "pdf")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out.splitlines()[0], r"^서버가 받지 않았어요: 승인한 문항이 없어요.+ \(409\)$")
+        self.assertIn(f"./ft save {identifier} --approve", out.splitlines()[1])
+        self.assertIn("승인은 선생님이 정해요", out.splitlines()[1])
+        self.assertNotIn("다른 곳에서 먼저 저장", out)
+        # A save from an old copy (409 too) keeps its own step, with the worksheet's id written in.
+        stale = file.read_text()
+        worksheet = json.loads(stale)
+        worksheet["title"] = "연습 2"
+        file.write_text(json.dumps(worksheet, ensure_ascii=False))
+        self.assertEqual(self.run_desk("save", identifier)[0], 0)
+        file.write_text(stale)
+        code, out = self.run_desk("save", identifier)
+        self.assertEqual(code, 1, out)
+        self.assertEqual(out.splitlines()[1], f"다음: 다른 곳에서 먼저 저장했어요. ./ft open {identifier} 로 새 판을 받아 "
+                                              "다시 고친 뒤 저장해 주세요.")
+
+    def test_making_without_an_audience_names_the_option_and_its_values(self):
+        identifier = json.loads(self.run_desk("new", "연습", "--text", "x-2=0")[1])["id"]
+        code, out = self.run_desk("make", identifier)
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out.splitlines()[0], r"^서버가 받지 않았어요: 해설 대상.+ \(422\)$")
+        step = out.splitlines()[1]
+        self.assertIn(f"./ft make {identifier} --audience", step)
+        for name in ("m1s1", "h2", "h3=고3·수능"):
+            self.assertIn(name, step)
+        # A value that is no audience is refused before anything is sent, with the values.
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed), self.assertRaises(SystemExit) as stopped:
+            self.run_desk("make", identifier, "--audience", "고3")
+        self.assertEqual(stopped.exception.code, 2)
+        self.assertIn("h3", printed.getvalue())
+
+    def test_the_audiences_are_the_servers_and_the_engines(self):
+        from engine.curriculum_levels import AUDIENCES
+
+        from server.models import AUDIENCE_IDS
+        self.assertEqual(tuple(desk.AUDIENCES), AUDIENCE_IDS)
+        self.assertEqual(desk.AUDIENCES, {entry["id"]: entry["label"] for entry in AUDIENCES})
+        self.assertIn("--audience", (AGENT.parent / "ft").read_text())
+
+    def test_a_repeated_number_is_told_apart_by_its_subject(self):
+        problems = [{"id": f"p{index}", "number": "23", "subject": subject, "text": "문제", "confirmed": True, "solution": None}
+                    for index, subject in enumerate(("확률과 통계", "미적분", ""))]
+        text = desk.outline({"title": "모의고사", "id": "w", "revision": 1, "frame": "standard", "audience": "h3",
+                             "problems": problems})
+        self.assertIn("## 확률과 통계 23번  [해설 없음]  problems[].id = p0", text)
+        self.assertIn("## 미적분 23번  [해설 없음]  problems[].id = p1", text)
+        self.assertIn("\n## 23번  [해설 없음]  problems[].id = p2", text)
+        # A job's missed problems carry the same name, not only an id.
+        state = {"state": "failed", "kind": "generate", "completed": 3, "total": 3, "message": "", "worksheetId": "w",
+                 "missed": [{"problemId": "p1", "reason": "failed", "cause": "unknown", "message": "다시 만들어 주세요."}]}
+        answers = {"/api/jobs/j": state, "/api/worksheets/w": {"problems": problems}}
+        with mock.patch.object(desk, "call", side_effect=lambda _method, path, *_, **__: answers[path]):
+            code, out = self.run_desk("job", "j")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(json.loads(out)["missed"][0]["problem"], "미적분 23번")
+
     def test_a_wrong_file_path_leaves_no_empty_worksheet_behind(self):
         code, out = self.run_desk("new", "제목", str(Path(self.folder.name) / "없는 문제지.pdf"))
         self.assertEqual(code, 1, out)

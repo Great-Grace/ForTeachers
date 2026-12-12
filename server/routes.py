@@ -437,14 +437,24 @@ def agent_image(http: Handler, _user: User, identifier: str) -> None:
 
 def agent_answer(http: Handler, _user: User, identifier: str) -> None:
     """A worker's answer: `{"output": {...}}`, or `{"error": code, "message": ...}` when it has none. The run
-    that asked checks the output; a rejected one comes back as that stage's next request."""
+    that asked checks the output; a rejected one comes back as that stage's next request. The response says what
+    the check made of it when that is known quickly: `{"verdict": "accepted" | "rejected" | "pending", "reason"}`."""
     name, _backend = _worker(http)
     answer = json.loads(http._json())
     if not isinstance(answer, dict):
         raise APIError(422, "invalid_input", "요청 형식이 올바르지 않아요.")
-    if not http.backend.app.broker.answer(identifier, name, answer):
+    app = http.backend.app
+    if not app.broker.answer(identifier, name, answer):
         raise APIError(409, "request_gone", "이 요청은 이미 끝났거나 다른 에이전트로 넘어갔어요.")
-    http._send(200, b"{}")
+    # The run's check of this answer usually ends within a second or two; the worker is told when it does inside
+    # the short wait (config.agent_verdict_wait), otherwise "pending". `verdict_wait` in the query may shorten it
+    # (0: do not wait), never lengthen it.
+    wait = app.config.agent_verdict_wait
+    try:
+        wait = min(wait, max(0.0, float(parse_qs(urlsplit(http.path).query).get("verdict_wait", [wait])[0])))
+    except ValueError:
+        pass
+    _send_json(http, app.broker.verdict(identifier, wait), ascii_only=False)
 
 
 # How the access log names the routes that share a shape: every download, and every one-word action.

@@ -95,6 +95,19 @@ class TestAudience(unittest.TestCase):
         self.assertIn("PRIOR", ctx["audience_rules"])
         self.assertIn("standard", ctx["audience_rules"])
 
+    def test_a_focused_class_is_offered_the_class_list_and_told_what_the_focus_is(self):
+        # 2022 수능 dogfood (2026-12-13): a 미적분 problem (h3@22) was offered no 대수 or 공통수학2 standard, and
+        # the same problem got another list when its estimated semester changed between runs
+        whole, focused = explore_audience_context("h3"), explore_audience_context("h3@22")
+        self.assertEqual(focused["standards"], whole["standards"])
+        self.assertEqual(whole["audience"], "고3·수능")
+        self.assertEqual(focused["audience"],
+                         "고3·수능 (audience_id h3@22: @22 is this problem's own semester, 고3, explained in full)")
+        for code in ("[10공수2-03-03]", "[12대수03-03]", "[12대수02-03]"):
+            step = GeneratedStep(id="s1", move="equation", claim="c", math="", depends_on=[], checks=[], standard=code)
+            path = GeneratedPath(id="p1", name="풀이", moves=["equation"], steps=[step], final_answer="1")
+            self.assertEqual([r for r in audience_reports(path, "h3@22") if r.status == "fail"], [], code)
+
     def test_audience_rules_name_what_the_class_may_not_use(self):
         middle2 = explore_audience_context("m2")["audience_rules"]
         self.assertIn("never use: the root sign", middle2)
@@ -189,7 +202,7 @@ class TestAudience(unittest.TestCase):
         self.assertEqual(len(fail_reports), 1)
         self.assertEqual(fail_reports[0].target, "p1/s1")
         self.assertEqual(fail_reports[0].kind, "audience_code")
-        self.assertEqual(fail_reports[0].evidence, "standard [9수99-99] is not in the offered list")
+        self.assertEqual(fail_reports[0].evidence, "standard [9수99-99] is not in the offered list; write PRIOR for anything older")
 
     def test_backward_compatible_parsing(self):
         # ExtractedFacts parses old dict without "audience" and defaults to "common1"

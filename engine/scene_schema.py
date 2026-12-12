@@ -167,15 +167,62 @@ NAME_RUN = re.compile(r"(?<![A-Za-z\\])((?:[A-Z]'?[0-9]?){1,4})(?![A-Za-z])")
 MAX_LISTED_FUNCTIONS, MAX_POINT_NAMES = 12, 20
 
 
+MATHRM = re.compile(r"\\(?:mathrm|rm|text)\s*\{\s*([A-Z](?:[A-Z']|_[0-9]|_\{[0-9]\}|\\prime|\^)*)\s*\}")
+SUBSCRIPT = re.compile(r"([A-Z]'?)_(?:\{\s*([0-9])\s*\}|([0-9])(?![0-9]))")
+PRIME = re.compile(r"(?<=[A-Z])\s*(?:\^\s*\{\s*\\prime\s*\}|\^\s*\\prime(?![A-Za-z])|′|’)")
+LOW_DIGITS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def plain_names(text):
+    """A text with its point names in the form the scene uses: F_1, F_{1}, \\mathrm{F}_1 and F₁ read F1, and
+    F^{\\prime} reads F'. A problem that names its foci F_1 and F_2 had its drawing refused for those names, and
+    its point_names said F (2022 수능 run, 2026-12-13). Lower-case names (a_1, x_2) are left as written."""
+    if not isinstance(text, str) or not text:
+        return text
+    text = PRIME.sub("'", MATHRM.sub(r"\1", text))
+    text = re.sub(r"(?<=[A-Z'])[₀-₉]", lambda found: found.group(0).translate(LOW_DIGITS), text)
+    return SUBSCRIPT.sub(lambda found: found.group(1) + (found.group(2) or found.group(3)), text)
+
+
 def point_names(texts: list[str]) -> list[str]:
-    """The point names the problem and the steps use, in order of first use."""
+    """The point names the problem and the steps use, in order of first use (F_1 as F1, the form a scene takes)."""
     names: list[str] = []
     for text in texts:
-        for run in NAME_RUN.findall(text or ""):
+        for run in NAME_RUN.findall(plain_names(text or "")):
             for name in re.findall(r"[A-Z]'?[0-9]?", run):
                 if name not in names:
                     names.append(name)
     return names[:MAX_POINT_NAMES]
+
+
+POINT_KEYS = {"points": ("name",), "segments": ("from", "to"), "circles": ("center",),
+              "marks": ("vertex", "from", "to"), "on_curves": ("point",), "aux": ("name",)}
+CONSTRUCTION = re.compile(r"^\s*[a-z_]+\s*\(")
+
+
+def with_plain_names(output):
+    """The scene with every point name in its plain form (plain_names), wherever a name is written: the points, what
+    joins them, and the constructions that build one point from others."""
+    if not isinstance(output, dict):
+        return output
+
+    def plain(value):
+        return plain_names(value.replace("$", "").strip()) if isinstance(value, str) else value
+
+    changed = dict(output)
+    for kind, keys in POINT_KEYS.items():
+        if isinstance(output.get(kind), list):
+            changed[kind] = [{**item, **{key: plain(item[key]) for key in keys if key in item}}
+                             if isinstance(item, dict) else item for item in output[kind]]
+    for kind, key in (("polygons", "vertices"), ("aux", "args")):
+        if isinstance(changed.get(kind), list):
+            changed[kind] = [{**item, key: [plain(name) for name in item[key]]}
+                             if isinstance(item, dict) and isinstance(item.get(key), list) else item
+                             for item in changed[kind]]
+    if isinstance(changed.get("points"), list):
+        changed["points"] = [{**p, "x": plain_names(p["x"])} if isinstance(p, dict) and isinstance(p.get("x"), str)
+                             and CONSTRUCTION.match(p["x"]) else p for p in changed["points"]]
+    return changed if changed != output else output  # a scene already in plain names is returned as it came
 
 
 def with_listed_functions(output, functions: list[str]):

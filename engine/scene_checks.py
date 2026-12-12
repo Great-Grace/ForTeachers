@@ -11,7 +11,6 @@ import math
 import re
 
 from scene_geometry import (
-    OVERLINE,
     _angle_at,
     _at,
     _circle_values,
@@ -22,6 +21,7 @@ from scene_geometry import (
     _latex_length,
     _number,
     _stage,
+    confirmed_lengths,
 )
 from scene_schema import (
     AUX_ARGS,
@@ -108,10 +108,33 @@ def _circle_issues(output: dict, points: dict[str, Point], issues: list[str]) ->
     return circles
 
 
+SAMPLES = (-2.37, -1.13, -0.41, 0.29, 0.83, 1.61, 2.93, 4.57)
+
+
+def _same_function(expr, known) -> bool:
+    """Whether two formulas in x are the same function. They are compared by value first: a factored cubic with a
+    surd coefficient and its expansion are the same curve whether or not simplify can show it, and two that differ
+    at one sample are settled without it."""
+    import sympy as sp
+    agree = 0
+    for x in SAMPLES:
+        a, b = _at(expr, x), _at(known, x)
+        if a is None and b is None:
+            continue
+        if a is None or b is None or abs(a - b) > 1e-9 * max(1.0, abs(a), abs(b)):
+            return False
+        agree += 1
+    if agree >= 4:
+        return True
+    try:
+        return sp.simplify(expr - known) == 0
+    except (TypeError, ValueError, NotImplementedError, RecursionError):
+        return False
+
+
 def _stated(expr, known: list) -> bool:
     """Whether a drawn function is one of those the problem or the solution states."""
-    import sympy as sp
-    return any(sp.simplify(expr - k) == 0 for k in known)
+    return any(_same_function(expr, k) for k in known)
 
 
 def _curve_issues(output: dict, conic_indexes: set[int], known: list, issues: list[str]) -> list:
@@ -288,19 +311,19 @@ def _element_issues(output: dict, functions: list | None, conic_indexes: set[int
 
 
 def _fact_issues(facts: list[str] | None, points: dict[str, Point]) -> list[str]:
-    """The teacher-confirmed lengths (\\overline{AB}=5) hold for the scene's points."""
+    """The teacher-confirmed lengths (\\overline{AB}=5, \\overline{OB}=2\\sqrt{2}) hold for the scene's points."""
     issues = []
     for fact in facts or []:
-        for a, b, value in OVERLINE.findall(fact):
-            if a in points and b in points and not _close(math.dist(points[a], points[b]), _latex_length(value)):
-                issues.append(f"the confirmed condition {a}{b}={value} does not hold for your points "
+        for a, b, written, value in confirmed_lengths(fact):
+            if a in points and b in points and not _close(math.dist(points[a], points[b]), value):
+                issues.append(f"the confirmed condition {a}{b}={written} does not hold for your points "
                               f"({math.dist(points[a], points[b]):.6g})")
     return issues
 
 
 # A length the problem's own text states between two named points: AB = 4, PF = 10, PF' = 2\sqrt{3}. Only "=" with a
 # plain number counts (a ratio AB : BC or an inequality PF' > PF is not a length).
-STATED_LENGTH = re.compile(r"(?<![A-Za-z\\{])([A-Z]'?)([A-Z]'?)\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\\sqrt\{[0-9]+\})?|\\sqrt\{[0-9]+\})"
+STATED_LENGTH = re.compile(r"(?<![A-Za-z\\{])([A-Z]'?[0-9]?)([A-Z]'?[0-9]?)\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\\sqrt\{[0-9]+\})?|\\sqrt\{[0-9]+\})"
                            r"(?![0-9.]|\s*[a-zA-Z(^\\])")
 
 

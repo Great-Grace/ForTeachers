@@ -170,6 +170,48 @@ class AgentProviderTests(unittest.TestCase):
             self.broker.answer(request["id"], "w1", {"output": {"problems": []}})
             thread.join(3)
 
+    def test_the_worker_is_told_what_the_checks_made_of_its_answer(self):
+        thread, results = ask(self.provider, spec())
+        request = self.broker.claim("w1", wait=2)
+        self.broker.answer(request["id"], "w1", {"output": {"steps": []}})
+        thread.join(3)
+        # Before the run has checked it: not known yet, and asking does not wait longer than it is told to
+        started = time.monotonic()
+        self.assertEqual(self.broker.verdict(request["id"], wait=0.05), {"verdict": "pending", "reason": ""})
+        self.assertLess(time.monotonic() - started, 1.0)
+        # When: the run's check rejects the answer while the worker's request is still waiting
+        waiting: list = []
+        asker = threading.Thread(target=lambda: waiting.append(self.broker.verdict(request["id"], wait=3)), daemon=True)
+        asker.start()
+        self.provider.judged(results[0], "rejected", "rejected: s1 is not explained")
+        asker.join(3)
+        self.assertEqual(waiting, [{"verdict": "rejected", "reason": "rejected: s1 is not explained"}])
+        # And a later look says the same without waiting
+        self.assertEqual(self.broker.verdict(request["id"])["verdict"], "rejected")
+
+    def test_an_answer_that_passed_is_accepted_and_other_providers_answers_are_ignored(self):
+        from contracts import ProviderResult
+        thread, results = ask(self.provider, spec())
+        request = self.broker.claim("w1", wait=2)
+        self.broker.answer(request["id"], "w1", {"output": {"steps": []}})
+        thread.join(3)
+        self.provider.judged(ProviderResult({"steps": []}, response_id=request["id"]), "rejected", "x")  # a replay's
+        self.assertEqual(self.broker.verdict(request["id"])["verdict"], "pending")
+        self.provider.judged(results[0], "accepted")
+        self.assertEqual(self.broker.verdict(request["id"]), {"verdict": "accepted", "reason": ""})
+
+    def test_old_verdicts_are_forgotten_and_closing_ends_a_wait(self):
+        for number in range(self.broker.VERDICTS_KEPT + 5):
+            self.broker.judge(f"r{number}", "accepted")
+        self.assertEqual(self.broker.verdict("r0")["verdict"], "pending")
+        self.assertEqual(self.broker.verdict(f"r{self.broker.VERDICTS_KEPT + 4}")["verdict"], "accepted")
+        closer = threading.Timer(0.05, self.broker.close)
+        closer.start()
+        started = time.monotonic()
+        self.assertEqual(self.broker.verdict("unknown", wait=5)["verdict"], "pending")
+        self.assertLess(time.monotonic() - started, 2.0)
+        closer.join()
+
     def test_a_call_without_instructions_is_unsupported(self):
         bad = CallSpec("narrate", RouteSpec("narrate", "m", "low", 1, 1), {"messages": []}, {"type": "object"}, "k")
         self.assertEqual(self.provider.invoke(bad).error_code, "unsupported")

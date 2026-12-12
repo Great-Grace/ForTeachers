@@ -90,6 +90,30 @@ REPAIR_TASK = (" Your previous output was rejected; repair_feedback lists the ve
                "problem and return the complete output again.")
 
 
+# The fields of a stage's answer that hold any JSON value and travel as a JSON-encoded string (contracts.JSON_VALUE).
+# The sentence about them went to every stage, with all three names, until 2026-12-13: locate and transcribe have no
+# such field and agents asked what it meant, and the independent answer, a plain string, came back quoted.
+FLEXIBLE_FIELDS = {"extract": ("fact.value",), "explore": ("check.parameters", "final_answer")}
+# What a repair's input may carry of the rejected answer when it could not be decoded (characters of its raw text).
+PREVIOUS_RAW_LIMIT = 20000
+
+
+def flexible_note(stage: str) -> str:
+    fields = FLEXIBLE_FIELDS.get(stage)
+    if not fields:
+        return ""
+    return f" Flexible JSON values ({', '.join(fields)}) must be JSON-encoded strings under the supplied strict schema."
+
+
+def _feedback_line(feedback: dict) -> str:
+    """The first line of a repair's feedback, for the agent that sent the rejected answer."""
+    details = feedback.get("details") or []
+    line = str(feedback.get("error") or "")
+    if details:
+        line = f"{line}: {details[0]}" if line else str(details[0])
+    return line.splitlines()[0][:300] if line else ""
+
+
 _log = logging.getLogger(__name__)
 
 
@@ -152,9 +176,10 @@ class OutputCutOff(ContractError):
 # Context that does not change from one problem to the next, most stable first. An explore call carried 13.8k input
 # tokens of which 18% were read from the cache, because only the instructions were in the cached prefix and these
 # rode in the user message at full price on every problem (QA 2026-11-15). Two groups, each its own cached block:
-# what every call of the stage sends, then what every problem of one semester sends. The audience's standards
-# follow the problem's own semester (focus_audience), so in one block with the contract they changed the block
-# from problem to problem and nothing was read back (first live check, same day).
+# what every call of the stage sends, then what every problem of one audience sends. The standards once followed the
+# problem's own semester (focus_audience) and, in one block with the contract, changed it from problem to problem so
+# nothing was read back (first live check, same day); they now follow the audience alone (2022 CSAT run, 2026-12-13),
+# and the second block still keeps them apart from the contract.
 SHARED_CONTEXT = (("open_contract", "verifier_contract", "method_catalog", "frame_instructions",
                    "density_instructions", "audience_guide", "audience_rule"),
                   ("standards", "audience_rules"))
@@ -227,7 +252,7 @@ class StageExecution:
                      "discarded is listed in traps at its step, with the reason.")
         if repair and "repair_feedback" in context:
             task += REPAIR_TASK
-        instructions = task + " Flexible JSON values (fact.value, check.parameters, final_answer) must be JSON-encoded strings under the supplied strict schema."
+        instructions = task + flexible_note(stage)
         payload = {"input": [
             {"role": "developer", "content": [{"type": "input_text", "text": instructions}]},
             {"role": "user", "content": [{"type": "input_text", "text": canonical_json(context)}]},
@@ -275,46 +300,90 @@ class StageExecution:
             return None
         return deadline
 
+    @staticmethod
+    def _wire(stage, output):
+        """The answer in the shape its schema describes (flexible values as JSON strings), with the fields older
+        recordings lack filled in."""
+        wire = deepcopy(output)
+        if stage == "extract":
+            for f in wire.get("facts", []):
+                f["value"] = canonical_json(f["value"])
+        elif stage == "explore":
+            for path in wire.get("paths", []):
+                path["final_answer"] = canonical_json(path["final_answer"])
+                path.setdefault("traps", [])  # outputs recorded before ADR-008
+                for step in path.get("steps", []):
+                    step.setdefault("key", False)  # outputs recorded before the key flag existed
+                    step.setdefault("role", "key" if step["key"] else "compute")
+                    for check in step.get("checks", []):
+                        check["parameters"] = canonical_json(check["parameters"])
+        elif stage == "narrate" and "steps" in wire and "title" in wire:
+            wire.setdefault("alternative", {"path_id": "", "explanation": ""})  # recorded before ADR-008
+        elif stage == "transcribe":
+            for problem in wire.get("problems", []):
+                if isinstance(problem, dict):
+                    problem.setdefault("tables", [])  # read before tables were (F6)
+        elif stage == "illustrate":
+            wire.setdefault("aux", [])  # scenes recorded before auxiliary constructions were requestable
+            # Scenes recorded before staged drawings carried no stages; each element belongs to stage 0.
+            wire.setdefault("stages", [])
+            for kind in ("points", "segments", "polygons", "circles", "curves", "regions", "marks", "aux"):
+                for item in wire.get(kind) or []:
+                    if isinstance(item, dict):
+                        item.setdefault("stage", 0)
+            scene_to_wire(wire)
+        return wire
+
     def _validate_output(self, stage, output, schema):
         from jsonschema import ValidationError, validate
-        wire = deepcopy(output)
         try:
-            if stage == "extract":
-                for f in wire.get("facts", []):
-                    f["value"] = canonical_json(f["value"])
-            elif stage == "explore":
-                for path in wire.get("paths", []):
-                    path["final_answer"] = canonical_json(path["final_answer"])
-                    path.setdefault("traps", [])  # outputs recorded before ADR-008
-                    for step in path.get("steps", []):
-                        step.setdefault("key", False)  # outputs recorded before the key flag existed
-                        step.setdefault("role", "key" if step["key"] else "compute")
-                        for check in step.get("checks", []):
-                            check["parameters"] = canonical_json(check["parameters"])
-            elif stage == "narrate" and "steps" in wire and "title" in wire:
-                wire.setdefault("alternative", {"path_id": "", "explanation": ""})  # recorded before ADR-008
-            elif stage == "transcribe":
-                for problem in wire.get("problems", []):
-                    if isinstance(problem, dict):
-                        problem.setdefault("tables", [])  # read before tables were (F6)
-            elif stage == "illustrate":
-                wire.setdefault("aux", [])  # scenes recorded before auxiliary constructions were requestable
-                # Scenes recorded before staged drawings carried no stages; each element belongs to stage 0.
-                wire.setdefault("stages", [])
-                for kind in ("points", "segments", "polygons", "circles", "curves", "regions", "marks", "aux"):
-                    for item in wire.get(kind) or []:
-                        if isinstance(item, dict):
-                            item.setdefault("stage", 0)
-                scene_to_wire(wire)
-            validate(wire, schema)
+            validate(self._wire(stage, output), schema)
         except (ValidationError, ValueError, TypeError, KeyError) as e:
             raise ContractError("Stage output violates schema") from e
+
+    def _previous_output(self, stage, output, response):
+        """The rejected answer as its repair's input carries it: in the schema's shape, so the next answer can keep
+        everything the feedback does not name (a repair often goes to another worker, which never saw it). An
+        answer that could not be decoded goes as its raw text; one that never arrived (cut off, no text) is None."""
+        if output is None and response is not None:
+            output = response.output
+        if output is not None:
+            try:
+                return self._wire(stage, output)
+            except (ValueError, TypeError, KeyError, AttributeError):
+                return output
+        raw = getattr(response, "raw_text", None) if response is not None else None
+        return raw[:PREVIOUS_RAW_LIMIT] if isinstance(raw, str) and raw else None
+
+    def _judged(self, response, verdict, reason=""):
+        """Tells the provider what the checks made of an answer, when it wants to know (an agent's worker is told
+        whether its answer was accepted, agent_provider.AgentBroker.judge). Never part of the run's outcome."""
+        judged = getattr(getattr(self, "provider", None), "judged", None)
+        if response is None or judged is None:
+            return
+        try:
+            judged(response, verdict, reason)
+        except Exception:  # noqa: BLE001 - a courtesy to the worker; the run goes on without it
+            _log.exception("stage.verdict_not_delivered")
 
     def _invoke(self, request, run_id, stage, context, schema, runtime, *, repair=False, image=None):
         if runtime["calls"] >= getattr(self, "call_limit", 10):
             raise PipelineStop("failed", "Global call limit reached", "budget_blocked")
         spec = self._spec(request, stage, context, schema, repair, image,
                           effort=runtime.get("efforts", {}).get(stage), escalate=runtime.get("escalate", False))
+        tokens = None
+        if request.mode == "live" and "previous_output" in context:
+            # The rejected answer is a help, not a requirement: where it would push a billed call past the stage's
+            # input cap (a long explore beside 13-16k tokens of context), the repair goes without it, as before.
+            try:
+                tokens = self.provider.count_input_tokens(spec)
+            except ProviderError:
+                tokens = None  # counted again below, where a provider's failure is handled
+            if tokens is not None and tokens > spec.route.max_input_tokens:
+                context = {key: value for key, value in context.items() if key != "previous_output"}
+                spec = self._spec(request, stage, context, schema, repair, image,
+                                  effort=runtime.get("efforts", {}).get(stage), escalate=runtime.get("escalate", False))
+                tokens = None
         runtime["spec"] = spec
         runtime["response"] = None
         runtime["reservation"] = None
@@ -324,7 +393,8 @@ class StageExecution:
             if request.mode == "live":
                 if self.ledger is None:
                     raise PipelineStop("budget_blocked", "A budget ledger is required for live requests", "budget_blocked")
-                tokens = self.provider.count_input_tokens(spec)
+                if tokens is None:
+                    tokens = self.provider.count_input_tokens(spec)
                 if tokens > spec.route.max_input_tokens:
                     raise PipelineStop("budget_blocked", "Input exceeds stage token cap", "budget_blocked")
                 reservation = self.ledger.reserve(run_id, spec, tokens)
@@ -392,15 +462,19 @@ class StageExecution:
             status: StageState = "completed"
             terminal_state = None
             output = None
+            answered = None  # this attempt's own response: a check may ask other stages through the same runtime
             try:
                 output = self._invoke(request, run_id, stage, context, schema, runtime, repair=attempt + repair_from, image=image)
+                answered = runtime.get("response")
                 checked = _checked(stage, check, output)
             except ContractError as e:
+                answered = answered or runtime.get("response")
                 failure = getattr(e, "failure_code", None) or (
                     "source_invalid" if stage in ("extract", "transcribe")
                     else "narration_invalid" if stage in ("narrate", "revise") else "provider_failure")
                 status = "failed"
                 feedback = {"error": str(e), "details": getattr(e, "details", [])}
+                self._judged(answered, "rejected", _feedback_line(feedback))
                 self._keep_rejected(run_id, stage, attempt + 1 + repair_from, failure, feedback, runtime)
                 cut_offs += isinstance(e, OutputCutOff)
                 # One repair per stage unless the caller allows a single try; and however many tries a stage has,
@@ -410,8 +484,15 @@ class StageExecution:
                     raise PipelineStop(state, str(e), failure) from e
                 runtime["repair_used"] = True
                 context = {**context, "repair_feedback": feedback}
+                # The answer being repaired rides along (2022 수능 dogfood: "fix only what repair_feedback names" was
+                # impossible for a worker that had not written it). The newest rejected answer replaces an older one.
+                previous = self._previous_output(stage, output, answered)
+                context.pop("previous_output", None)
+                if previous is not None:
+                    context["previous_output"] = previous
                 continue
             except PipelineStop as e:
+                self._judged(answered or runtime.get("response"), "rejected", str(e).splitlines()[0][:300] if str(e) else "")
                 failure = e.code or ("source_ambiguous" if e.state == "needs_clarification" else "provider_failure")
                 status = LEGACY_STATES[e.state]
                 terminal_state = e.state
@@ -437,6 +518,7 @@ class StageExecution:
                              attempt=attempt + 1 + repair_from, model=spec.route.model if spec else None,
                              usage=response.usage if response else None, cost=cost,
                              artifact_data=output if not failure else None)
+            self._judged(answered, "accepted")
             self._event(run_id, stage, "after_stage", output_hash=stable_hash(output),
                         usage=measured_usage(response.usage), model=spec.route.model)
             return checked

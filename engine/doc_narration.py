@@ -114,7 +114,8 @@ def frame_instructions(frame: str) -> str:
         "and names the numbers it acts on in digits. No sentence only announces or rephrases the formula "
         "(…아래와 같이 정리된다, 즉 …이 된다), and the formula is never appended after the last sentence. Only when the "
         "formula shows several relations may a sentence name one of them to say which case or value it is about "
-        "((i) $n=4$이면 …). A step that applies the concept's idea names it in a clause and does not "
+        "((i) $n=4$이면 …). The one exception is a step marked formula_shown false: nothing is displayed below it, "
+        "so its explanation states the result (density_instructions). A step that applies the concept's idea names it in a clause and does not "
         "explain it again. "
         # 9 of 50 rejected narrations wrote a step id in a sentence (2026-11-15)
         "Never write a step id (s1, s2, …) in a sentence: the student does not see ids. Refer to an earlier step by "
@@ -133,7 +134,8 @@ def frame_instructions(frame: str) -> str:
         "where each given point goes ($A(0, 0)$), and a value used later (a sine, a term of a sequence) is "
         "stated where it is found, in brief steps too. "
         "Notation as in Korean textbooks: a segment $\\overline{AB}$, an angle $\\angle ABC$, $\\cos A$ without "
-        "brackets, a point with coordinates $A(1, 2)$ without an equals sign, an area in words (삼각형 ABC의 넓이), "
+        "brackets, a point with coordinates $A(1, 2)$ without an equals sign ($\\mathrm{P}(1, 2)$ for a point "
+        "named C, P or H), an area in words (삼각형 ABC의 넓이), "
         "rationalised denominators. Use only terms and formulas of the school curriculum (중근, not 중복도); a "
         "formula outside it, such as a coordinate formula for a triangle's area, is replaced by a textbook route. "
         f"{CURRICULUM_TERMS} "
@@ -412,8 +414,11 @@ def plan_instructions(plan: dict) -> str:
         parts.append("full and brief steps: at most the sentences the budget gives each step id; one sentence is enough "
                      "when the formula line shows the rest, and a key step still says why; fold steps: empty.")
     if plan.get("total"):
+        # What _sentence_count and _Checking.add_text count (2022 수능 dogfood, 2026-12-13: agents could not tell)
         parts.append(f"The whole explanation (concept, steps, check, cautions, 다른 풀이 together) is at most "
-                     f"{plan['total']} sentences: fold routine steps into one sentence and cut filler before cutting reasons.")
+                     f"{plan['total']} sentences: fold routine steps into one sentence and cut filler before cutting reasons. "
+                     "A sentence ends at . ! or ? followed by a space or the end of the field (a formula counts as a "
+                     "word); title, headings, teacher_points and summary are not counted.")
     if budget:
         listed = ", ".join(f"{name} {n}" for name, n in budget.items())
         parts.append(f"Sentence budget, the most each block may use, summing to the total: {listed}. "

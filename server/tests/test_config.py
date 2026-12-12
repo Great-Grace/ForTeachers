@@ -73,6 +73,11 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual((config.api_monthly_micro_usd, config.agent_wait), (5_000_000, 30.0))
         self.assertEqual(from_env(FORTEACHERS_AGENT_WAIT="0").agent_wait, 1.0)  # never less than a second
 
+    def test_the_answer_route_waits_a_few_seconds_for_the_verdict_and_never_long(self):
+        self.assertEqual(from_env().agent_verdict_wait, 3.0)
+        self.assertEqual(from_env(FORTEACHERS_AGENT_VERDICT_WAIT="0").agent_verdict_wait, 0.0)
+        self.assertEqual(from_env(FORTEACHERS_AGENT_VERDICT_WAIT="600").agent_verdict_wait, 10.0)
+
     def test_disk_minimum_is_1024_mb_unless_the_environment_says_otherwise(self):
         self.assertEqual(from_env().disk_min_mb, 1024)
         self.assertEqual(from_env(FORTEACHERS_DISK_MIN_MB="2048").disk_min_mb, 2048)

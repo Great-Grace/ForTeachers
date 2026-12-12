@@ -195,6 +195,28 @@ class InstructionTests(unittest.TestCase):
         self.assertIn("never repeats a caution", frame_instructions("standard"))
         self.assertIn("short Korean title", density_instructions({}))
 
+    def test_the_instructions_say_what_the_2022_dogfood_run_had_to_guess(self):
+        # 2026-12-13: how sentences are counted, the formula_shown exception, which ids a move uses, which form the
+        # encoded fields take, how a printed blank is written and when a figure is needed
+        from contracts import JSON_VALUE
+        from doc_narration import _sentence_count
+        from open_stages import CROSSCHECK_SCHEMA
+        from page_transcription import TRANSCRIBE_TASK
+        selected = path(step("s1", "x=1"))
+        text = plan_instructions(explanation_plan(selected, "standard", "standard", {"s1": "full"}))
+        self.assertIn("A sentence ends at . ! or ? followed by a space or the end of the field", text)
+        self.assertIn("title, headings, teacher_points and summary are not counted", text)
+        self.assertEqual(_sentence_count("값은 $x=1.5$이다. 따라서 답이다! 끝"), 3)  # as the instruction says
+        self.assertIn("The one exception is a step marked formula_shown false", frame_instructions("standard"))
+        self.assertIn("method_catalog", OPEN_CONTRACT["moves"])
+        self.assertIn("allowed_methods", OPEN_CONTRACT["moves"])
+        self.assertIn("② 800", OPEN_CONTRACT["final_answer"])
+        self.assertIn("② 800", CROSSCHECK_SCHEMA["properties"]["final_answer"]["description"])
+        for example in ("fact.value", "check.parameters: {}", "final_answer"):
+            self.assertIn(example, JSON_VALUE["description"])
+        self.assertIn(r"$\boxed{(가)}$", TRANSCRIBE_TASK)
+        self.assertIn("only shows where things are", TRANSCRIBE_TASK)
+
 
 class FigureTests(unittest.TestCase):
     def test_stage_caps_follow_the_form(self):

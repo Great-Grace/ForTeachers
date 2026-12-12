@@ -21,6 +21,10 @@ from catalog_problem import (
 )
 from contracts import CheckReport, ExtractedFacts, GeneratedPath
 
+# A digit that is part of a name (F_1, x_{2}, the point O_2) is no numerical claim: the no-digits rule made writers
+# paraphrase subscripted names (2022 수능 dogfood, 2026-12-13)
+_NAME_DIGITS = re.compile(r"[A-Za-z]_(?:\{\d+\}|\d+)")
+
 PREMISES = frozenset({"right_angle", "similar"})
 
 
@@ -171,7 +175,7 @@ def verify_path(facts: ExtractedFacts, path: GeneratedPath) -> list[CheckReport]
                         raise
                     except (UnsupportedMath, TypeError) as exc:
                         raise UnsupportedMath("Claim contains an unchecked mathematical assertion") from exc
-                elif re.search(r"\d", step.claim) and step.claim.strip() != step.math.strip():
+                elif re.search(r"\d", _NAME_DIGITS.sub("", step.claim)) and step.claim.strip() != step.math.strip():
                     raise UnsupportedMath("Numerical prose claims require a separate supported mathematical statement")
                 report(step.id, check.kind, "pass", "Checked against authoritative extracted facts")
             except UnsupportedMath as exc:

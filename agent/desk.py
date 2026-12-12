@@ -45,6 +45,12 @@ UPLOADS = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg",
            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 STATUS = {"approved": "승인", "draft": "초안"}
 SHORT_ID = 8  # characters of an id `list` prints; any unique prefix works
+# Who the explanations are written for: a copy of AUDIENCE_IDS in server/models.py with the labels the dashboard
+# shows (agent/ imports no server code; server/tests/test_agent_desk.py keeps the ids equal).
+AUDIENCES = {"m1s1": "중1-1", "m1s2": "중1-2", "m1": "중1 전체", "m2s1": "중2-1", "m2s2": "중2-2", "m2": "중2 전체",
+             "m3s1": "중3-1", "m3s2": "중3-2", "m3": "중3 전체", "h1s1": "고1-1", "h1s2": "고1-2", "h1": "고1 전체",
+             "h2s1": "고2-1", "h2s2": "고2-2", "h2": "고2 전체", "h3": "고3·수능"}
+AUDIENCE_LIST = ", ".join(f"{name}={label}" for name, label in AUDIENCES.items())
 
 
 class Refused(Exception):
@@ -56,9 +62,31 @@ class Refused(Exception):
         self.problem = problem
 
 
-# What to do after the server refused a request, by its status (the server's sentence says why).
-NEXT_STEP = {404: "./ft list 로 해설지가 아직 있는지, ID가 맞는지 확인해 주세요.",
-             409: "다른 곳에서 먼저 저장했어요. ./ft open ID 로 새 판을 받아 다시 고친 뒤 저장해 주세요."}
+# What to do after the server refused a request, by the error's code (the server's sentence says why): one status
+# covers unlike refusals (409 is a save conflict, a running job and a worksheet with nothing approved). ID becomes
+# the worksheet's id when the request named one.
+NEXT_STEP = {
+    "not_found": "./ft list 로 해설지가 아직 있는지, ID가 맞는지 확인해 주세요.",
+    "revision_conflict": "다른 곳에서 먼저 저장했어요. ./ft open ID 로 새 판을 받아 다시 고친 뒤 저장해 주세요.",
+    "not_exportable": ("./ft open ID 로 해설을 선생님과 확인하고, 선생님이 승인하라고 한 문항만 status를 approved로 바꿔 "
+                       "./ft save ID --approve 로 저장한 뒤 다시 내보내 주세요. 승인은 선생님이 정해요."),
+    "job_active": "./ft next 로 남은 요청에 답하고, ./ft job 작업ID --wait 60 으로 작업이 끝난 것을 확인한 뒤 다시 실행해 주세요.",
+    "audience_required": f"./ft make ID --audience 대상 으로 해설 대상을 정해 다시 실행해 주세요. 대상: {AUDIENCE_LIST}.",
+}
+# Refusals without a code of their own above, by status.
+NEXT_STEP_BY_STATUS = {404: NEXT_STEP["not_found"],
+                       409: "서버의 말대로 한 뒤 다시 실행해 주세요. 해설지가 바뀌었을 수 있으니 ./ft open ID 로 지금 상태를 확인해요.",
+                       429: "잠시 뒤 다시 실행해 주세요."}
+
+
+def next_step(status: int, code: object, path: str) -> str:
+    """The line after "다음:" for a refusal, with the worksheet's id written in when the path holds it."""
+    step = (NEXT_STEP.get(code) if isinstance(code, str) else None) or NEXT_STEP_BY_STATUS.get(status) or (
+        "./ft logs 로 서버 기록을 확인해 주세요." if status >= 500 else "위 문장대로 고친 뒤 다시 실행해 주세요.")
+    parts = path.split("?", 1)[0].split("/")
+    if parts[:3] == ["", "api", "worksheets"] and len(parts) > 3 and parts[3]:
+        step = step.replace(" ID ", f" {parts[3]} ")
+    return step
 
 
 def call(method: str, path: str, body=None, *, raw: bytes | None = None, headers: dict | None = None,
@@ -75,14 +103,14 @@ def call(method: str, path: str, body=None, *, raw: bytes | None = None, headers
         if blocked:  # a sandbox proxy's answer, not the server's
             raise reach.Unreachable(blocked) from None
         try:
-            message = json.loads(text)["error"]["message"]
-        except (ValueError, KeyError, TypeError):
-            message = None
+            said = json.loads(text)["error"]
+            message, code = said["message"], said.get("code")
+        except (ValueError, KeyError, TypeError, AttributeError):
+            message = code = None
         if not isinstance(message, str) or not message:  # not the server's own answer: no raw HTML on screen
             raise Refused(reach.server_answer(error.code, text, server_url())) from None
-        step = NEXT_STEP.get(error.code) or ("./ft logs 로 서버 기록을 확인해 주세요." if error.code >= 500 else
-                                             "위 문장대로 고친 뒤 다시 실행해 주세요.")
-        raise Refused(reach.Problem("refused", f"서버가 받지 않았어요: {message} ({error.code})", [step])) from None
+        raise Refused(reach.Problem("refused", f"서버가 받지 않았어요: {message} ({error.code})",
+                                    [next_step(error.code, code, path)])) from None
     return json.loads(content) if kind == "application/json" and content else content
 
 
@@ -121,6 +149,13 @@ def folder(identifier: str) -> Path:
     return path
 
 
+def label(problem: dict) -> str:
+    """How a problem is named: "24번", or "미적분 24번" when the source names its section, which is what tells apart
+    the numbers a paper repeats (a CSAT paper's 23 to 30). The server's reasons.problem_label has the same rule."""
+    subject = (problem.get("subject") or "").strip()
+    return f"{subject} {problem['number']}번" if subject else f"{problem['number']}번"
+
+
 def outline(worksheet: dict) -> str:
     """The worksheet at a glance: each problem, its state, and its blocks by id."""
     lines = [(f"# {worksheet['title']}  (id {worksheet['id']}, revision {worksheet['revision']}, "
@@ -129,7 +164,7 @@ def outline(worksheet: dict) -> str:
         solution = problem.get("solution")
         state = "해설 없음" if not solution else STATUS.get(solution["status"], solution["status"])
         text = " ".join(problem["text"].split())
-        lines.append(f"\n## {problem['number']}번  [{state}]  problems[].id = {problem['id']}"
+        lines.append(f"\n## {label(problem)}  [{state}]  problems[].id = {problem['id']}"
                      f"{'' if problem.get('confirmed') else '  (문항 확인 전)'}")
         lines.append(f"문제: {text[:160]}{'…' if len(text) > 160 else ''}")
         if not solution:
@@ -217,10 +252,10 @@ def save(args) -> int:
         return 2
     before = call("GET", f"/api/worksheets/{args.id}")
     was = _states(before)
-    newly = [p["number"] for p in edited.get("problems", [])
+    newly = [label(p) for p in edited.get("problems", [])
              if (p.get("solution") or {}).get("status") == "approved" and was.get(p["id"]) != "approved"]
     if newly and not args.approve:
-        reach.report(reach.Problem("approval", f"{', '.join(newly)}번을 승인으로 바꾸려 해요. 승인은 선생님이 정해요.",
+        reach.report(reach.Problem("approval", f"{', '.join(newly)}을 승인으로 바꾸려 해요. 승인은 선생님이 정해요.",
                                    [(f"선생님이 승인하라고 했다면 ./ft save {args.id} --approve 로 다시 실행하고, 아니면 "
                                      "status를 draft로 두세요.")]))
         return 5
@@ -241,7 +276,7 @@ def save(args) -> int:
         notes += [f"{check['status']}: {check['message']}" for check in (problem.get("solution") or {}).get("checks", [])
                   if check["status"] != "pass"]
         if notes:
-            print(f"  {problem['number']}번: " + " | ".join(notes))
+            print(f"  {label(problem)}: " + " | ".join(notes))
     print(f"다시 볼 파일: {folder(args.id) / 'outline.md'}")
     return 0
 
@@ -312,8 +347,12 @@ def job(args) -> int:
         sys.stderr.write(f"{term.mark('ok' if done else 'fail' if state['state'] == 'failed' else 'wait', sys.stderr)} "
                          f"{JOB_NAMES.get(state.get('kind'), '작업')} {state.get('completed', 0)}/{state.get('total', 0)}"
                          f" {'끝났어요' if done else '멈췄어요' if state['state'] == 'failed' else '아직 하는 중이에요'}\n")
-    print(json.dumps({key: state.get(key) for key in ("state", "kind", "completed", "total", "message", "missed") if key in state},
-                     ensure_ascii=False, indent=1))
+    shown = {key: state.get(key) for key in ("state", "kind", "completed", "total", "message", "missed") if key in state}
+    if shown.get("missed") and state.get("worksheetId"):  # a missed problem by its name, not only its id
+        with contextlib.suppress(Refused, OSError, KeyError, TypeError):
+            names = {p["id"]: label(p) for p in call("GET", f"/api/worksheets/{state['worksheetId']}")["problems"]}
+            shown["missed"] = [{"problem": names.get(item.get("problemId"), "?"), **item} for item in shown["missed"]]
+    print(json.dumps(shown, ensure_ascii=False, indent=1))
     return 0 if state["state"] != "failed" else 1
 
 
@@ -387,7 +426,8 @@ def main(argv: list[str] | None = None) -> int:
     maker = commands.add_parser("make")
     maker.add_argument("id", metavar="ID")
     maker.add_argument("numbers", nargs="*", metavar="번호", help="문항 번호(없으면 전부)")
-    maker.add_argument("--audience", metavar="대상", help="해설 대상(예: m3s1, common1). 없으면 해설지에 정해진 것")
+    maker.add_argument("--audience", metavar="대상", choices=tuple(AUDIENCES),
+                       help=f"해설 대상(시험지의 학년·학기): {AUDIENCE_LIST}. 없으면 해설지에 정해진 것")
     maker.set_defaults(handler=make)
     watcher = commands.add_parser("job")
     watcher.add_argument("job", metavar="작업ID")
