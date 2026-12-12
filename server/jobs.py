@@ -45,7 +45,7 @@ from server.transcribed import (
     transcribed_problem,
 )
 from server.uploads import source_bands, source_regions, with_bands
-from server.worksheets import generation_input, now, owned, record_version, save
+from server.worksheets import generation_input, now, owned, problem_labels, record_version, save
 
 
 def _inside(band: tuple[float, float, float, float], crop: tuple[float, float, float, float]) -> bool:
@@ -422,6 +422,15 @@ class Jobs:
                 raise APIError(422, "confirmation_required", "문항 내용을 확인한 뒤 해설을 제작해 주세요.")
             if worksheet.audience == "auto":  # ADR-006 amendment 2026-10-20: the teacher chooses the audience
                 raise APIError(422, "audience_required", "해설 대상(시험지의 학년·학기)을 고른 뒤 해설을 제작해 주세요.")
+            # A draft never replaces an explanation (_persist), so a problem that has one was made in full and then
+            # dropped as "changed": six problems of a 수능 paper asked again through ./ft make (2026-12-13). Say so
+            # before any call; the explanation is removed first to make it again.
+            explained = [p for p in inputs if p.solution is not None]
+            if explained:
+                labels = problem_labels(worksheet.problems)
+                named = ", ".join(labels[p.id] for p in explained[:6]) + (f" 외 {len(explained) - 6}문항" if len(explained) > 6 else "")
+                raise APIError(409, "already_explained",
+                               f"이미 해설이 있는 문항이에요: {named}. 다시 만들려면 지금 해설을 지운 뒤 제작해 주세요.")
             return len(inputs), lambda: self._job_input(user, worksheet, inputs), ()
 
         return self._start(user, identifier, specification.revision, "generate",

@@ -190,6 +190,19 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(desk.AUDIENCES, {entry["id"]: entry["label"] for entry in AUDIENCES})
         self.assertIn("--audience", (AGENT.parent / "ft").read_text())
 
+    def test_an_explained_problem_is_made_again_only_with_again(self):
+        # 2026-12-13: six explained problems were made in full and then dropped as "changed"; now the job is refused
+        # before any call, and --again removes the explanation first.
+        identifier, _file = self.made()
+        code, out = self.run_desk("make", identifier)
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out.splitlines()[0], r"이미 해설이 있는 문항이에요: 1번.+\(409\)$")
+        self.assertIn(f"./ft make {identifier} 번호 --again", out.splitlines()[1])
+        code, out = self.run_desk("make", identifier, "--again")
+        self.assertEqual(code, 0, out)
+        code, out = self.run_desk("job", json.loads(out)["job"], "--wait", "60")
+        self.assertEqual((code, json.loads(out)["state"]), (0, "completed"), out)
+
     def test_make_picks_one_electives_problem_by_subject_and_number(self):
         from agent.desk import picked
         calculus, geometry = {"number": "29", "subject": "미적분"}, {"number": "29", "subject": "기하"}

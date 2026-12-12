@@ -71,6 +71,8 @@ NEXT_STEP = {
     "not_exportable": ("./ft open ID 로 해설을 선생님과 확인하고, 선생님이 승인하라고 한 문항만 status를 approved로 바꿔 "
                        "./ft save ID --approve 로 저장한 뒤 다시 내보내 주세요. 승인은 선생님이 정해요."),
     "job_active": "./ft next 로 남은 요청에 답하고, ./ft job 작업ID --wait 60 으로 작업이 끝난 것을 확인한 뒤 다시 실행해 주세요.",
+    "already_explained": ("선생님이 다시 만들라고 했을 때만 ./ft make ID 번호 --again 으로 지금 해설을 지우고 만들어요. "
+                          "지운 판은 ./ft versions ID 와 ./ft restore 로 되돌릴 수 있어요."),
     "audience_required": f"./ft make ID --audience 대상 으로 해설 대상을 정해 다시 실행해 주세요. 대상: {AUDIENCE_LIST}.",
 }
 # Refusals without a code of their own above, by status.
@@ -312,9 +314,14 @@ def make(args) -> int:
                                    [f"./ft open {args.id} 로 문항 번호를 확인해 주세요." if missing else
                                     f"문제지를 올리거나(./ft new) 쪽을 읽은 뒤(./ft read {args.id}) 다시 실행해 주세요."]))
         return 2
-    if any(not p.get("confirmed") for p in chosen) or worksheet.get("audience") == "auto" and args.audience is None:
+    # --again: the chosen explanations are removed in the same save, since a draft never replaces one (the earlier
+    # save stays in ./ft versions).
+    again = bool(getattr(args, "again", False)) and any(p.get("solution") for p in chosen)
+    if again or any(not p.get("confirmed") for p in chosen) or worksheet.get("audience") == "auto" and args.audience is None:
         for problem in chosen:
             problem["confirmed"] = True
+            if again:
+                problem["solution"] = None
         body = {"revision": worksheet["revision"], "problems": worksheet["problems"]}
         if args.audience:
             body["audience"] = args.audience
@@ -434,6 +441,8 @@ def main(argv: list[str] | None = None) -> int:
     maker.add_argument("id", metavar="ID")
     maker.add_argument("numbers", nargs="*", metavar="번호",
                        help="문항 번호(없으면 전부). 번호가 과목마다 겹치면 과목:번호 (예: 미적분:29)")
+    maker.add_argument("--again", action="store_true",
+                       help="이미 해설이 있는 문항의 해설을 지우고 다시 만들기(지난 판은 ./ft versions 로 되돌릴 수 있어요)")
     maker.add_argument("--audience", metavar="대상", choices=tuple(AUDIENCES),
                        help=f"해설 대상(시험지의 학년·학기): {AUDIENCE_LIST}. 없으면 해설지에 정해진 것")
     maker.set_defaults(handler=make)
