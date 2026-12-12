@@ -190,11 +190,18 @@ def standardness(path: Any, audience: str, step_methods: dict[str, list[str]] | 
     return round(current / steps, 2), -steps
 
 
+SHORTER_BY = 2  # steps fewer than the selected path's for a verified route to be shown at any depth
+
+
 def alternative_for(selected: Any, eligible: list, depth: str) -> Any | None:
-    """A verified path that solves it another way, shown as 다른 풀이 in a deep explanation."""
-    if depth != "deep":
-        return None
-    return next((p for p in eligible if p.id != selected.id and set(p.moves) != set(selected.moves)), None)
+    """A verified path that solves it another way, shown as 다른 풀이 in a deep explanation, and at any depth when it
+    is markedly shorter: the textbook route is explained first, and a teacher wants the short one beside it (2022
+    수능 dogfood, 2026-12-13: the symmetry of 6x-x^2 about x=3 ended a problem solved through a cubic)."""
+    others = [p for p in eligible if p.id != selected.id and set(p.moves) != set(selected.moves)]
+    shorter = [p for p in others if len(p.steps) <= len(selected.steps) - SHORTER_BY]
+    if shorter:
+        return min(shorter, key=lambda p: len(p.steps))
+    return others[0] if others and depth == "deep" else None
 
 
 def requested_depth(direction: dict | None) -> str | None:

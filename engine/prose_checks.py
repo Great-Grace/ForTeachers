@@ -417,6 +417,7 @@ def text_problems(label: str, text: str, seen: str, source_text: str = "",
     markup = sorted(set(re.findall(r"[【】〔〕`]|</?[A-Za-z]+>", text)))
     if markup:
         problems.append(f"{label}: markup {markup} is not part of an explanation; write plain sentences")
+    problems.extend(_unfounded_substitutions(label, text, f"{seen} {source_text}"))
     for segment in MATH_SEGMENT.findall(text):
         if segment.strip() in BARE_OPERATOR.values() or DISPLAY_ONLY.search(segment):
             continue  # a named symbol, or notation shown as written and not auto-checked
@@ -445,6 +446,24 @@ def text_problems(label: str, text: str, seen: str, source_text: str = "",
         jobs.append(["check", [formula, "closed"]])
         owners.append((label, segment))
     return problems, jobs, owners
+
+
+# "$b$를 대입하면" for a b that no formula gives a value: a sentence saying to do what the step's formula does not
+# (2022 수능 dogfood, 2026-12-13: b was removed by differentiating, and the sentence said to substitute it)
+_SUBSTITUTED = re.compile(r"\$\s*\\?([A-Za-z]+(?:_\{?[A-Za-z0-9]+\}?)?)\s*\$\s*(?:의\s*값)?\s*(?:을|를)\s*(?:[^.$]{0,12}?)대입")
+
+
+def _unfounded_substitutions(label: str, text: str, seen: str) -> list[str]:
+    problems = []
+    for name in dict.fromkeys(_SUBSTITUTED.findall(text)):
+        plain = name.replace("{", "").replace("}", "")
+        if len(plain.split("_", 1)[0]) > 1 and plain not in _TEX_GREEK:
+            continue  # a word, not a name
+        pattern = re.escape(plain).replace("_", r"_\{?") + r"\}?"
+        if not re.search(rf"(?<![A-Za-z_\\]){pattern}\s*=(?!=)", seen.replace("{", "").replace("}", "")):
+            problems.append(f"{label}: says to substitute {plain}, but no formula of the steps gives {plain} a value; "
+                            "say what the step's formula does (미분하면 상수항이 사라진다, 정리하면) or write the value first")
+    return problems
 
 
 REGISTER_ENDINGS = ("니다", "세요", "해요", "에요", "예요", "아요", "어요", "지요")

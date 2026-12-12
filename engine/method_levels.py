@@ -127,5 +127,19 @@ def method_reports(labels: dict[tuple[str, str], list[str]], audience_id: str) -
                             f"{_course_label(method['standard'])}, after {label}")
             else:
                 continue
-            reports.append(CheckReport(f"{path_id}/{step_id}", "audience_method", "fail", evidence))
+            reports.append(CheckReport(f"{path_id}/{step_id}", "audience_method", "fail",
+                                       evidence + "; solve this step with a method the class has learned"))
     return reports
+
+
+def move_reports(path: Any, audience_id: str) -> list[CheckReport]:
+    """The same failures for the move each step names itself (explore picks it from this catalog). Unlike the
+    classify stage this costs no call, so it always runs: a path that says it uses a method taught after the
+    audience is refused with a request for the class's own route (2022 수능 dogfood, 2026-12-13). A move the 2022
+    curriculum leaves out is not judged from the path's own label: in the recorded QA runs all four such labels
+    were 이심률 for the parabola's own definition (a focus and its directrix), on correct solutions. The classify
+    stage, which picks labels apart from the solving, still judges those. Moves outside the catalog (math-v1
+    moves) are not judged here."""
+    labels = {(path.id, step.id): [step.move] for step in path.steps
+              if step.move in _BY_ID and method_level(step.move) is not None}
+    return method_reports(labels, audience_id)
