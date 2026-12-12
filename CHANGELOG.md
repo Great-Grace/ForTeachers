@@ -1,8 +1,10 @@
 # 변경 기록
 
-## 다음 판
+## v0.3.1 (2026-12-12)
 
-- **의존성 갱신:** 대시보드의 KaTeX 0.19, ky 2, zod 4.6, Biome 2.6, @vitejs/plugin-react 5와 서버의 python-hwpx 7,
+의존성을 최신 판으로 올리고, 컨테이너 이미지의 바탕을 Ubuntu 26.04로 옮겼습니다. 새 기능은 없고, 바뀐 라이브러리에 맞춰 코드를 고쳤습니다.
+
+- **의존성 갱신:** 대시보드의 KaTeX 0.19, ky 2, zod 4.6, Biome 2.6, @vitejs/plugin-react 5와 서버의 python-hwpx 7.3,
   pypdf 7, reportlab 5(시험용), typst 0.15.2 등으로 올렸습니다. KaTeX 0.19가 수식 안 `\text{ㄱ}` 같은 자모를 새 규칙
   (`symbolNotInFont`)으로 거부해 보기 라벨이 원문으로 보이지 않도록 그 규칙도 통과시키고, python-hwpx 7에서 바뀐 인자
   이름(줄 간격, 선 굵기, 그림 정렬, 수식 글자 크기)을 맞췄습니다. 한글(HWPX) 내보내기는 같은 해설지를 예전 판과 새 판으로
