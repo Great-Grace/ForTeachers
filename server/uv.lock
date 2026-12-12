@@ -1,14 +1,14 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'darwin'",
-    "python_full_version < '3.14' and sys_platform == 'darwin'",
     "python_full_version >= '3.14' and platform_machine == 'aarch64' and sys_platform == 'linux'",
-    "python_full_version < '3.14' and platform_machine == 'aarch64' and sys_platform == 'linux'",
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "(python_full_version >= '3.14' and platform_machine != 'aarch64' and sys_platform == 'linux') or (python_full_version >= '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'win32')",
+    "python_full_version < '3.14' and sys_platform == 'darwin'",
+    "python_full_version < '3.14' and platform_machine == 'aarch64' and sys_platform == 'linux'",
     "python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version < '3.14' and sys_platform == 'emscripten'",
     "(python_full_version < '3.14' and platform_machine != 'aarch64' and sys_platform == 'linux') or (python_full_version < '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'linux' and sys_platform != 'win32')",
@@ -354,7 +354,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.13,<3" },
     { name = "pypdf", specifier = ">=5,<8" },
     { name = "pypdfium2", specifier = ">=4,<6" },
-    { name = "python-hwpx", specifier = "==7.2.1" },
+    { name = "python-hwpx", specifier = "==7.3.0" },
     { name = "sympy", specifier = ">=1.13,<2" },
     { name = "typst", specifier = "==0.15.2" },
 ]
@@ -805,14 +805,14 @@ wheels = [
 
 [[package]]
 name = "python-hwpx"
-version = "7.2.1"
+version = "7.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lxml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7f/72/370189c090bc0eef9e171b3978e2e18d0d12f22aac9f0e138a2c3ec19d2a/python_hwpx-7.2.1.tar.gz", hash = "sha256:7d82f6759e58fb38f3583c94c64d7a617978daf66b89e62fcdfc36930b158b54", size = 1656748, upload-time = "2026-12-08T07:44:00.163Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/98/ab0bc1c8512ffb94596fa4690925cc494bbb6cf530d4fa44e2d664503794/python_hwpx-7.3.0.tar.gz", hash = "sha256:7e0d184e376c292a90e53ec07561bcdf57cdd8cce94f6c1922eedc464d04b149", size = 1654992, upload-time = "2026-12-09T08:39:06.606Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d5/05/998ae0351a2d8935cceeb3ef588dc38d40b342463ae643c1996ae1d59ef5/python_hwpx-7.2.1-py3-none-any.whl", hash = "sha256:fe31a901ff9071018db616c5395ca247bd243a8c2b542c5788c2d6d6fcfbb253", size = 1754560, upload-time = "2026-12-08T07:43:58.09Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/57/87e3a7c099734d41d1f40652e42250326eb6a4734a63b7695184aab0cb4e/python_hwpx-7.3.0-py3-none-any.whl", hash = "sha256:fa2b9691430483e212993952e0a37286939fbac6bcb7d6c29445e4bcf4d55163", size = 1754220, upload-time = "2026-12-09T08:39:04.746Z" },
 ]
 
 [[package]]
