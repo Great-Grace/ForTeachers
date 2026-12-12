@@ -190,6 +190,14 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(desk.AUDIENCES, {entry["id"]: entry["label"] for entry in AUDIENCES})
         self.assertIn("--audience", (AGENT.parent / "ft").read_text())
 
+    def test_make_picks_one_electives_problem_by_subject_and_number(self):
+        from agent.desk import picked
+        calculus, geometry = {"number": "29", "subject": "미적분"}, {"number": "29", "subject": "기하"}
+        self.assertTrue(picked(calculus, {"미적분:29"}))
+        self.assertFalse(picked(geometry, {"미적분:29"}))
+        self.assertTrue(picked(geometry, {"29"}))  # a bare number still takes every subject's 29
+        self.assertFalse(picked({"number": "8"}, {"미적분:8"}))
+
     def test_a_repeated_number_is_told_apart_by_its_subject(self):
         problems = [{"id": f"p{index}", "number": "23", "subject": subject, "text": "문제", "confirmed": True, "solution": None}
                     for index, subject in enumerate(("확률과 통계", "미적분", ""))]

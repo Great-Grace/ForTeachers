@@ -294,11 +294,18 @@ def read(args) -> int:
     return _start(f"/api/worksheets/{args.id}/transcribe", {"revision": worksheet["revision"]}, "쪽 읽기")
 
 
+def picked(problem: dict, wanted: set[str]) -> bool:
+    """Whether a problem is one of the wanted: by number (23: every 23), or by subject and number (미적분:29) when a
+    paper repeats numbers under its electives."""
+    subject = (problem.get("subject") or "").strip()
+    return problem["number"] in wanted or bool(subject) and f"{subject}:{problem['number']}" in wanted
+
+
 def make(args) -> int:
     worksheet = call("GET", f"/api/worksheets/{args.id}")
     wanted = set(args.numbers)
-    chosen = [p for p in worksheet["problems"] if not wanted or p["number"] in wanted]
-    missing = wanted - {p["number"] for p in chosen}
+    chosen = [p for p in worksheet["problems"] if not wanted or picked(p, wanted)]
+    missing = {token for token in wanted if not any(picked(p, {token}) for p in chosen)}
     if missing or not chosen:
         reach.report(reach.Problem("numbers", f"없는 문항 번호예요: {', '.join(sorted(missing))}." if missing else
                                    "이 해설지에는 아직 문항이 없어요.",
@@ -314,7 +321,7 @@ def make(args) -> int:
         worksheet = call("PATCH", f"/api/worksheets/{args.id}", body)
     elif args.audience and args.audience != worksheet.get("audience"):
         worksheet = call("PATCH", f"/api/worksheets/{args.id}", {"revision": worksheet["revision"], "audience": args.audience})
-    ids = [p["id"] for p in worksheet["problems"] if not wanted or p["number"] in wanted]
+    ids = [p["id"] for p in worksheet["problems"] if not wanted or picked(p, wanted)]
     return _start(f"/api/worksheets/{args.id}/generate", {"revision": worksheet["revision"], "problemIds": ids},
                   f"해설 만들기 {len(ids)}문항")
 
@@ -425,7 +432,8 @@ def main(argv: list[str] | None = None) -> int:
     saver.set_defaults(handler=save)
     maker = commands.add_parser("make")
     maker.add_argument("id", metavar="ID")
-    maker.add_argument("numbers", nargs="*", metavar="번호", help="문항 번호(없으면 전부)")
+    maker.add_argument("numbers", nargs="*", metavar="번호",
+                       help="문항 번호(없으면 전부). 번호가 과목마다 겹치면 과목:번호 (예: 미적분:29)")
     maker.add_argument("--audience", metavar="대상", choices=tuple(AUDIENCES),
                        help=f"해설 대상(시험지의 학년·학기): {AUDIENCE_LIST}. 없으면 해설지에 정해진 것")
     maker.set_defaults(handler=make)
