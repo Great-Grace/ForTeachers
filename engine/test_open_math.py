@@ -580,5 +580,15 @@ class NarrationMathTests(unittest.TestCase):
             self.narrate("2x = 8 이 됩니다.")
 
 
+class NegatedTermTests(unittest.TestCase):
+    """(a-b)-(-b) printed as (a - b) - - b (2022 CSAT review, 2026-12-13)."""
+
+    def test_a_negative_term_after_a_minus_keeps_its_parentheses(self):
+        self.assertEqual(to_latex("(a-b)-(-b)=a"), r"\left(a - b\right) - \left(- b\right) = a")
+        self.assertEqual(to_latex("h-(-h)=sqrt(3)/2*a"), r"h - \left(- h\right) = \frac{\sqrt{3}}{2} a")
+        self.assertEqual(to_latex("x-(-2*y)+1"), r"x - \left(- 2 y\right) + 1")
+        self.assertEqual(to_latex("a-b"), "a - b")
+
+
 if __name__ == "__main__":
     unittest.main()

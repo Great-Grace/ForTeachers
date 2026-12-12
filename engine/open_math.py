@@ -661,5 +661,28 @@ def _textbook_negatives(latex: str) -> str:
     latex = _NAMED_ANGLE.sub(lambda m: f"\\{m.group(1)}{m.group(2) or ''}{{\\left({m.group(3).replace(' ', '')} \\right)}}",
                              latex)
     latex = _NUMBER_BEFORE_FRACTION.sub(r" \\cdot ", latex)
-    return unit_negatives(_LEADING_NEGATIVE.sub(lambda m: f"{m.group(1)}-{m.group(2)}", latex))
+    return negated_terms(unit_negatives(_LEADING_NEGATIVE.sub(lambda m: f"{m.group(1)}-{m.group(2)}", latex)))
+
+
+_TERM_END = re.compile(r" [-+=<>,] | \\(?:ne|le|ge|approx) |\\text\{")
+
+
+def negated_terms(latex: str) -> str:
+    """sympy prints a negative term after a minus with no parentheses: (a-b)-(-b) became (a - b) - - b and h-(-h)
+    became h - - h (2022 CSAT review, 2026-12-13). The term keeps its sign inside parentheses: - \\left(- b\\right)."""
+    out, at = [], 0
+    while (start := latex.find(" - - ", at)) >= 0:
+        depth, end = 0, start + 5
+        while end < len(latex):
+            char = latex[end]
+            if char in "{(":
+                depth += 1
+            elif char in "})":
+                depth -= 1
+            elif depth == 0 and _TERM_END.match(latex, end):
+                break
+            end += 1
+        out.append(latex[at:start] + r" - \left(- " + latex[start + 5:end] + r"\right)")
+        at = end
+    return "".join(out) + latex[at:]
 

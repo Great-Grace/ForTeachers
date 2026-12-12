@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from open_math import unit_negatives
+from open_math import negated_terms, unit_negatives
 
 GEOMETRY_NAMES = ("점", "선분", "삼각형", "사각형", "다각형", "사다리꼴", "평행사변형", "직사각형", "정사각형", "마름모",
                   "호", "원", "직선", "반직선", "중선", "꼭짓점", "외접원", "내접원", "둘레", "밑면", "변")
@@ -249,7 +249,7 @@ def display_latex(latex: str, points: frozenset[str] = frozenset(), triangles: f
     """Stored LaTeX as a textbook prints it. Only forms with one reading are rewritten; the rest stays as written."""
     if not latex:
         return latex
-    out = _one_side(unit_negatives(_trailing_count(_fractions(latex))))
+    out = _one_side(negated_terms(unit_negatives(_trailing_count(_fractions(latex)))))
     if points and not counting:
         out = _signed_runs(out)
         out = _triangles(out, points, triangles)

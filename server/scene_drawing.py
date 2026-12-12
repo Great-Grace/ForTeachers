@@ -381,6 +381,40 @@ def _place_labels(canvas: Canvas, lengths: list[_LengthJob], curves: list[_Curve
                                    label.content))
 
 
+def _fitted_height(view: tuple[float, float, float, float], points: dict[str, Spot]) -> tuple[float, float, float, float]:
+    """A curve beside a figure of one scale is cut to the drawing's proportions around the points: a tangent graph's
+    branches ran tall and the triangle on it shrank to a few millimetres (2022 CSAT review, 공통 11, 2026-12-13).
+    The curves are clipped to the view's height already."""
+    x0, x1, y0, y1 = view
+    tallest = (x1 - x0) * (MAX_HEIGHT_MM - 2 * PAD_MM) / (WIDTH_MM - 2 * PAD_MM)
+    if y1 - y0 <= tallest or not points:
+        return view
+    low, high = min(y for _, y in points.values()), max(y for _, y in points.values())
+    span = max(tallest, (high - low) * 1.16)
+    middle = (low + high) / 2
+    return x0, x1, max(y0, middle - span / 2), min(y1, middle + span / 2)
+
+
+def _shape_of_segments(spec: SceneSpec) -> bool:
+    """Whether the segments draw a figure whose shape is the point: a closed path (a triangle drawn side by side) or
+    a stated length. An equilateral triangle on a tangent graph came out as a flat obtuse one when the graph filled
+    its box (2022 CSAT review, 공통 11, 2026-12-13)."""
+    if any(segment.length.strip() for segment in spec.segments):
+        return True
+    parent: dict[str, str] = {}
+
+    def root(name: str) -> str:
+        while parent.setdefault(name, name) != name:
+            name = parent[name]
+        return name
+    for segment in spec.segments:
+        a, b = root(segment.a), root(segment.b)
+        if a == b:
+            return True
+        parent[a] = b
+    return False
+
+
 def _draw_scene(spec: SceneSpec, frame: int | None,
                 fixed: dict[tuple[str, str, str], tuple[tuple[float, float, float, float], str | None]]
                 | None = None) -> SceneLayout:
@@ -389,7 +423,9 @@ def _draw_scene(spec: SceneSpec, frame: int | None,
     view = _view(figure, spec.axes)
     # A graph of functions fills its box; a conic, a circle, a polygon or a marked angle keeps one scale for x and y,
     # or a circle is drawn as an ellipse and a right angle as an oblique one (x^2+y^2=25, live run H, 2026-12-06).
-    shaped = bool(spec.conics or spec.circles or spec.polygons or spec.marks)
+    shaped = bool(spec.conics or spec.circles or spec.polygons or spec.marks) or _shape_of_segments(spec)
+    if shaped and figure.curves:
+        view = _fitted_height(view, points)
     canvas = Canvas(view, _scale(view, graph=bool(figure.curves) and not shaped), _centre(points, view), frame,
                     bool(spec.stages),
                     fixed)

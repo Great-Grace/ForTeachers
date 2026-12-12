@@ -245,5 +245,21 @@ class StagedSceneTests(unittest.TestCase):
             self.staged(3)
 
 
+class EqualScaleTests(unittest.TestCase):
+    """An equilateral triangle drawn side by side on a tangent graph came out flat when the graph filled its box
+    (2022 CSAT review, 공통 11, 2026-12-13): a closed path of segments keeps one scale for x and y."""
+
+    def test_a_triangle_of_segments_on_a_graph_keeps_its_sides_equal(self):
+        spec = SceneSpec(axes=True, points=[
+            ScenePoint(name="O", x="0", y="0"), ScenePoint(name="A", x="-sqrt(3)/3", y="-1"),
+            ScenePoint(name="B", x="sqrt(3)/3", y="1"), ScenePoint(name="C", x="sqrt(3)", y="-1")],
+            segments=[SceneSegment(a="A", b="B"), SceneSegment(a="B", b="C"), SceneSegment(a="A", b="C")],
+            curves=[SceneCurve(expr="tan(sqrt(3)*pi*x/4)", start="-1.05", end="1.05")])
+        drawn = dict(layout_scene(spec).points)
+        sides = [math.dist(drawn[a], drawn[b]) for a, b in ("AB", "BC", "AC")]
+        self.assertAlmostEqual(min(sides) / max(sides), 1.0, places=2)
+        self.assertGreater(min(sides), 20)  # the tall branches of the tangent no longer shrink the triangle
+
+
 if __name__ == "__main__":
     unittest.main()
