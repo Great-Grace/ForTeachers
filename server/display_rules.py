@@ -70,8 +70,9 @@ def _restored(latex: str, saved: dict[str, str]) -> str:
 # 17 \cdot \frac{1}{13} is \frac{17}{13}. Multiplying by 1/n is dividing by n, so the reading cannot change.
 _FACTOR = (r"(?:-?\d+(?:\.\d+)?\s*)?"
            r"(?:\\sqrt\{[^{}]*\}|[A-Za-z]|\d+(?:\.\d+)?)(?:\s*\^\s*\{[^{}]*\})?")
-# A ratio written with a slash in a formula (3/2) is the fraction it is.
-_SIMPLE_RATIO = re.compile(r"(?<![\w\\{.])(\d+)\s*/\s*(\d+)(?![\w/])")
+# A ratio written with a slash in a formula (3/2) is the fraction it is; not an exponent's digit (s^2/4 is s² over 4,
+# printed s^{2/4} in the second 2022 수능 review, 2026-12-13).
+_SIMPLE_RATIO = re.compile(r"(?<![\w\\{.^_])(\d+)\s*/\s*(\d+)(?![\w/])")
 _UNIT_PRODUCT = re.compile(rf"({_FACTOR})\s*\\cdot\s*\\frac\{{1\}}\{{([^{{}}]+)\}}")
 # A factor of 1 is never dropped: 6 \cdot 1^{2} + 2a \cdot 1 is a substitution of x = 1 the step shows, and dropping
 # `\cdot 1` printed it as 6^{2} + 2a (parent check of the paid A/B render, 2026-11-19).

@@ -115,6 +115,9 @@ class MixedSegmentTests(unittest.TestCase):
         self.assertEqual(narration_markup("$\\overline{AB}+\\overline{BC}=2*sqrt(3)$"),
                          "$\\overline{AB} + \\overline{BC} = 2 \\sqrt{3}$")
 
+    def test_an_exponent_is_not_read_as_a_ratio(self):
+        self.assertEqual(narration_markup("$g = \\sqrt{3}s^2/4$"), "$g = \\sqrt{3}s^2/4$")
+
     def test_an_angle_named_by_its_points_beside_grammar(self):
         # printed as 원주각 angle QBA=2*theta (2022 CSAT 미적분 29, second review)
         self.assertEqual(narration_markup("원주각 $\\angle QBA=2*theta$에 대한"), "원주각 $\\angle QBA = 2 \\theta$에 대한")
