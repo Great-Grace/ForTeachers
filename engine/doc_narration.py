@@ -8,6 +8,7 @@ from typing import Any
 from contracts import ContractError, object_schema
 from contracts import rejected as _rejected
 from curriculum_levels import density
+from method_levels import move_standard
 from open_checks import bounded
 from open_verification import CURRICULUM_TERMS, answer_text
 from prose_checks import (
@@ -27,9 +28,12 @@ from style_features import problems as style_problems
 
 FRAMES = ("standard", "lesson", "mistakes")
 CATEGORIES = ("concept", "condition", "case", "direction", "reading", "arithmetic")
-# A trap found while solving becomes a caution right after its step, labelled with the matching mistake category
+# A trap found while solving becomes a caution right after its step, labelled with the matching mistake category.
+# Explore names a condition the solution must not leave out as equality_condition (6 of 6 in the 2022 수능 run,
+# 2026-12-13: "미분계수 조건까지 써야 a가 정해져요", "코사인을 곱해야 한다"), so it is labelled 조건·범위 누락,
+# which also fits an equality kept or dropped at a boundary; 부등식 방향·부호 was wrong on every one.
 TRAP_CATEGORY = {"extraneous_root": "condition", "domain_restriction": "condition", "endpoint_comparison": "case",
-                 "case_split": "case", "sign_condition": "condition", "equality_condition": "direction",
+                 "case_split": "case", "sign_condition": "condition", "equality_condition": "condition",
                  "rounding": "arithmetic", "index_boundary": "case"}
 # A trap whose caution needs to say something the general caution line does not; only emitted when the plan has it
 CAUTION_HINTS = {"index_boundary": "The boundary caution names the term or index that does not follow the general "
@@ -114,7 +118,8 @@ def frame_instructions(frame: str) -> str:
         "and names the numbers it acts on in digits. No sentence only announces or rephrases the formula "
         "(…아래와 같이 정리된다, 즉 …이 된다), and the formula is never appended after the last sentence. Only when the "
         "formula shows several relations may a sentence name one of them to say which case or value it is about "
-        "((i) $n=4$이면 …). A step that applies the concept's idea names it in a clause and does not "
+        "((i) $n=4$이면 …). The one exception is a step marked formula_shown false: nothing is displayed below it, "
+        "so its explanation states the result (density_instructions). A step that applies the concept's idea names it in a clause and does not "
         "explain it again. "
         # 9 of 50 rejected narrations wrote a step id in a sentence (2026-11-15)
         "Never write a step id (s1, s2, …) in a sentence: the student does not see ids. Refer to an earlier step by "
@@ -133,7 +138,8 @@ def frame_instructions(frame: str) -> str:
         "where each given point goes ($A(0, 0)$), and a value used later (a sine, a term of a sequence) is "
         "stated where it is found, in brief steps too. "
         "Notation as in Korean textbooks: a segment $\\overline{AB}$, an angle $\\angle ABC$, $\\cos A$ without "
-        "brackets, a point with coordinates $A(1, 2)$ without an equals sign, an area in words (삼각형 ABC의 넓이), "
+        "brackets, a point with coordinates $A(1, 2)$ without an equals sign ($\\mathrm{P}(1, 2)$ for a point "
+        "named C, P or H), an area in words (삼각형 ABC의 넓이), "
         "rationalised denominators. Use only terms and formulas of the school curriculum (중근, not 중복도); a "
         "formula outside it, such as a coordinate formula for a triangle's area, is replaced by a textbook route. "
         f"{CURRICULUM_TERMS} "
@@ -214,7 +220,8 @@ def unfold_reason(steps, index: int, trap_steps: set[str] | frozenset[str] = fro
     'reasoning' - one of its checks is verbal reasoning, which no formula line can carry;
     'no_formula' - it has no formula the page can print, so folded it would show nothing at all;
     'no_anchor' - it is the first step with a formula, or the step before it has none the page can print: nothing on
-    screen says where its expression comes from.
+    screen says where its expression comes from;
+    'new_name' - its formula brings in a letter no earlier step wrote (a substitution t = x + 1).
     A formula the page cannot print counts as no formula both for the step itself and as the anchor of the next one
     (handoff 2026-11-17 §9-3): counting it as an anchor would fold the next step under a line the student never sees,
     and the page must never hold a step with neither a formula nor a sentence.
@@ -228,7 +235,20 @@ def unfold_reason(steps, index: int, trap_steps: set[str] | frozenset[str] = fro
         return "no_formula"
     if index == 0 or not formula_shown(_field(steps[index - 1], "math", "")):
         return "no_anchor"
+    if _new_letters(steps, index):
+        return "new_name"
     return None
+
+
+def _new_letters(steps, index: int) -> set[str]:
+    """Single letters the step's formula writes that no earlier step wrote: a variable brought in (f(t) with t = x+1)
+    needs a sentence saying what it is (수능 20번, 2026-12-13, showed f(t) = ... under a heading alone)."""
+    def letters(math: str) -> set[str]:
+        return set(re.findall(r"(?<![A-Za-z_])[a-z](?![A-Za-z(])", math or ""))
+    earlier = set().union(*(letters(_field(s, "math", "")) for s in steps[:index])) if index else set()
+    # The name a clause computes (y in y=x+2=5) is its result, not a variable brought in
+    used = " ".join(re.sub(r"^\s*[a-z]\s*=(?!=)", " ", clause) for clause in (_field(steps[index], "math", "") or "").split(","))
+    return letters(used) - earlier
 
 
 def step_densities(selected, audience_id: str, frame: str = "standard") -> dict[str, str]:
@@ -246,6 +266,10 @@ def step_densities(selected, audience_id: str, frame: str = "standard") -> dict[
     trap_steps = _trap_steps(selected)
     for index, step in enumerate(steps):
         code = getattr(step, "standard", None) or "PRIOR"
+        if code == "PRIOR" and (taught := move_standard(getattr(step, "move", None))) not in (None, "PRIOR"):
+            # A step labelled as earlier work whose own move is taught in a later course is explained as that course:
+            # a 수능 미적분 explanation showed its two trigonometric limits (labelled PRIOR) as bare formulas, 2026-12-13
+            code = taught
         try:
             d = density(code, audience_id)
         except KeyError:
@@ -412,8 +436,11 @@ def plan_instructions(plan: dict) -> str:
         parts.append("full and brief steps: at most the sentences the budget gives each step id; one sentence is enough "
                      "when the formula line shows the rest, and a key step still says why; fold steps: empty.")
     if plan.get("total"):
+        # What _sentence_count and _Checking.add_text count (2022 수능 dogfood, 2026-12-13: agents could not tell)
         parts.append(f"The whole explanation (concept, steps, check, cautions, 다른 풀이 together) is at most "
-                     f"{plan['total']} sentences: fold routine steps into one sentence and cut filler before cutting reasons.")
+                     f"{plan['total']} sentences: fold routine steps into one sentence and cut filler before cutting reasons. "
+                     "A sentence ends at . ! or ? followed by a space or the end of the field (a formula counts as a "
+                     "word); title, headings, teacher_points and summary are not counted.")
     if budget:
         listed = ", ".join(f"{name} {n}" for name, n in budget.items())
         parts.append(f"Sentence budget, the most each block may use, summing to the total: {listed}. "

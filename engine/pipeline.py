@@ -57,7 +57,7 @@ from generation_steps import (
     release_state,
 )
 from graph_choices import GRAPH_CHOICE_TASK, read_graph_choice, resolve_graph_choice
-from graph_scene import function_text, graph_scene
+from graph_scene import graph_scene
 from ingestion import IngestionError, ingest
 from method_levels import (
     CLASSIFY_SCHEMA,
@@ -83,12 +83,18 @@ from scene import (
     SCENE_SCHEMA,
     check_scene,
     decoration_note,
-    known_functions,
     salvage_scene,
     wants_drawing,
 )
 from scene_geometry import _coords
 from scene_schema import MAX_LISTED_FUNCTIONS, point_names, with_listed_functions
+from scene_stated import (
+    listed_functions,
+    piecewise_texts,
+    problem_functions,
+    problem_piecewise,
+)
+from scene_told import adds_to_figure
 from stage_execution import REVISE_TIMEOUT, StageExecution, StageRuntime
 from stage_execution import PipelineStop as PipelineStop  # noqa: PLC0414 - explicit re-export
 from stage_records import LEGACY_STATES
@@ -146,22 +152,21 @@ class _Run:
         return self.result.generation_id
 
 
+# What extract is told about a figure sent with the problem's text. The text already lists what the page reading took
+# from the figure, and facts are held to quotes of the text (_check_facts), so the image is for understanding those
+# lines; a condition only the image shows can be given as derived, which a teacher then compares with the original.
+EXTRACT_FIGURE = ("The attached image shows the figure of this problem. Use it to understand what problem_text says "
+                  "about the figure. Facts still quote problem_text with origin explicit_text, including the lines "
+                  "that list what was read from the figure; do not list again what the figure merely shows. Only a "
+                  "condition the problem needs that the image shows and problem_text states nowhere is a fact with "
+                  "origin derived.")
 SOLVED_KEPT = 256  # verified solutions whose explanation failed, kept in memory for the next try
 
 
-def _listed_functions(selected, facts) -> list[str]:
+def _listed_functions(selected, facts, problem_text: str = "", steps: list[str] | None = None) -> list[str]:
     """The functions the problem and the solution state, as the illustrate call may pick them (@0, @1, ...): a
     model that re-typed a function got it wrong in 44 of 338 rejection reasons (FIGURE_STRATEGY.md section 1)."""
-    stated = [str(f.value) for f in facts.facts] + [step.math for step in selected.steps if step.math]
-    listed: list[str] = []
-    for function in known_functions(stated):
-        try:
-            text = function_text(function)
-        except (TypeError, ValueError, AttributeError):
-            continue
-        if text not in listed:
-            listed.append(text)
-    return listed[:MAX_LISTED_FUNCTIONS]
+    return listed_functions(problem_functions(facts, selected, problem_text, steps), MAX_LISTED_FUNCTIONS)
 
 
 def _scene_context(selected, facts, problem_text: str, steps: list[str], *, with_figure: bool) -> dict:
@@ -169,7 +174,7 @@ def _scene_context(selected, facts, problem_text: str, steps: list[str], *, with
     context = {"problem_text": problem_text, "facts": [asdict(f) for f in facts.facts],
                "selected_path": {"steps": [{"id": s.id, "claim": s.claim, "math": s.math} for s in selected.steps],
                                  "final_answer": selected.final_answer},
-               "steps_text": steps, "functions": _listed_functions(selected, facts),
+               "steps_text": steps, "functions": _listed_functions(selected, facts, problem_text, steps),
                "point_names": point_names([problem_text, *steps])}
     if with_figure:
         context["figure"] = "The attached image is the problem's figure; keep its layout and point names."
@@ -184,7 +189,8 @@ def _graph_scene(selected, facts, problem_text: str, *, has_image: bool) -> dict
         if value and "=" not in value and ("function" in str(fact.key) or "함수" in str(fact.key)):
             value = f"y={value}"  # extraction often keeps only the right-hand side of a function
         texts.append(value)
-    return graph_scene(texts, [step.math or "" for step in selected.steps], problem_text, has_image=has_image)
+    return graph_scene(texts, [step.math or "" for step in selected.steps], problem_text, has_image=has_image,
+                       piecewise=problem_piecewise(facts, selected, problem_text))
 
 
 def _note_scene(provenance: dict, scene: dict | None, path=None) -> None:
@@ -202,13 +208,14 @@ def _scene_checks(selected, facts, problem_text: str, steps: list[str], *, frame
     """check_scene and salvage_scene with everything but the scene itself bound: the lengths the figure states, the
     functions and conics the facts and the steps name, the explanation's text and steps, and the stage cap."""
     stated = [str(f.value) for f in facts.facts] + [step.math for step in selected.steps if step.math]
-    functions = known_functions(stated)
+    functions = problem_functions(facts, selected, problem_text, steps)
     figure_facts = [line for line in problem_text.splitlines() if "\\overline" in line]
     shared = {"step_ids": [step.id for step in selected.steps],
               "step_math": [step.math or "" for step in selected.steps],
-              "max_frames": max_frames, "frame": frame, "conics": stated_conics(stated)}
+              "max_frames": max_frames, "frame": frame, "conics": stated_conics(stated),
+              "stated": piecewise_texts(facts.facts), "piecewise": problem_piecewise(facts, selected, problem_text)}
 
-    listed = _listed_functions(selected, facts)
+    listed = listed_functions(functions, MAX_LISTED_FUNCTIONS)
 
     def check(output, **options):
         return check_scene(with_listed_functions(output, listed), figure_facts, functions, steps, problem_text,
@@ -577,6 +584,11 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
         except PipelineStop as stop:
             result.provenance["illustration"] = stop.code or stop.state
             return None
+        if scene and image and not adds_to_figure(scene, problem_text):
+            # the problem's own figure is printed beside the explanation; a drawing that adds nothing a step uses
+            # only repeats it (2022 CSAT review)
+            result.provenance["illustration"] = "repeats_problem_figure"
+            return None
         _note_scene(result.provenance, scene, selected)
         return scene
 
@@ -658,6 +670,14 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
                       "source": asdict(ingested.source), "direction": extraction_direction(request.direction),
                       "audience_guide": audience_unit_guide(),
                       "audience_rule": "Set audience to the earliest semester (a 2015-curriculum course such as 수학Ⅱ counts as the semester audience_guide lists it under) whose units cover the problem's core content (what the question asks the student to do), using audience_guide. Ignore any requested audience."}
+        # The problem's figure goes with the reading, as it goes with the independent answer (open_stages): until
+        # 2026-12-13 the input named the server's temporary file (direction.figure_image), which no agent can open,
+        # and no image was attached. A source that is itself an image stays the one image of the call.
+        figure = request.direction.get("figure_image") if isinstance(request.direction, dict) else None
+        image = ingested.image_path
+        if not image and isinstance(figure, str) and os.path.isfile(figure):
+            image = figure
+            extraction["figure"] = EXTRACT_FIGURE
         run.stage = "extract"
         run.solved = solved = self._take_solved(run.solved_key)
         if solved is not None:
@@ -667,7 +687,7 @@ class HarnessPipeline(StageExecution, OpenStages, BlockRevision, PageTranscripti
             result.human_review_pending.extend(solved["pending"])
         else:
             facts = self._quality_call(request, run.run_id, "extract", extraction, FACTS_SCHEMA, run.runtime,
-                                       lambda o: self._check_facts(o, ingested), image=ingested.image_path)
+                                       lambda o: self._check_facts(o, ingested), image=image)
         run.facts = facts
         result.extracted = asdict(facts)
 

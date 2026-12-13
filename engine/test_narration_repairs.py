@@ -136,8 +136,31 @@ class NotationTests(unittest.TestCase):
         self.assertEqual(problems_of("$dalpha/dbeta$를 구한다."), [])
 
     def test_the_instructions_say_what_the_checks_accept(self):
-        for phrase in ("has its dollars too", r"P(A\cap B)", r"P(B\mid A)", "must come from problem_text or the steps so far"):
+        for phrase in ("has its dollars too", r"P(A\cap B)", r"P(B\mid A)", "must come from problem_text or the steps so far",
+                       r"$95\%$", "$[t, t+2]$", r"$\bar{X}$", r"$x\to 0+$", r"$\mathrm{P}(1, 2)$", "never a mix"):
             self.assertIn(phrase, NARRATION_MATH)
+
+    def test_notation_the_2022_dogfood_run_was_refused_for(self):
+        # 2026-12-13: each of these cost a narration repair although the instructions never ruled it out
+        seen = "신뢰도 95 구간 2 5 0.5 1.5 0.4332"
+        for written in (r"신뢰도 $95\%$", "신뢰도 $95%$", r"구간 $[t,\,t+2]$", "$[0, 2π]$", "$A(0, 0, 0)$",
+                        r"$\mathrm{B}(n, 1/3)$", r"$\mathrm{V}(X)=4$", "$P(2<=Y<=5)=0.5$", "$P(0<=Z<=1.5)=0.4332$",
+                        r"$\bar{X}$", r"$E(\bar{X})=m$", "$θ→0+$", r"$x\to 0-$", "$θ∈(0, π/2)$", "$θ_1+θ_2=π$",
+                        "$sinθ/θ→1$", r"$\lim_{θ\to 0+}\frac{f(θ)}{θ}=sqrt(3)/2$", "$sqrt(3)cosθ-sinθ=2cos(θ+π/6)$"):
+            with self.subTest(written=written):
+                self.assertEqual(problems_of(written, seen=seen), [])
+        self.assertEqual(normalize_prose("$95%$"), r"$95\%$")  # a bare % would start a comment on screen
+        self.assertEqual(normalize_prose(r"$[t,\,t+2]$"), "$[t, t+2]$")
+        self.assertEqual(normalize_prose("$θ∈(0, π/2)$"), r"$\theta\in(0, \pi/2)$")
+
+    def test_a_formula_still_unreadable_is_reported_as_it_was_written(self):
+        # θ had become \theta before the refusal, which then named a character the writer never typed
+        self.assertEqual(normalize_prose("$θ = π/3 일 때$"), "$θ = π/3 일 때$")
+        found = problems_of("$θ = π/3 일 때$")
+        self.assertTrue(found and "\\theta" not in found[0], found)
+        self.assertTrue(any("fragment" in p for p in problems_of("$x+$")))  # an unfinished sum is still a fragment
+        # A percent is shown, not computed: its number must be one the sentence could say
+        self.assertTrue(any("['37']" in p for p in problems_of(r"$37\%$", seen="")))
 
 
 class WrittenFormDisplayTests(unittest.TestCase):

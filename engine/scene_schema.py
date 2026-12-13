@@ -43,6 +43,14 @@ AUX_SCHEMA = object_schema({
     "name": {**STRING, "description": "name for the added point (default H, M, I, G); for external_tangents the prefix of the two tangent points (default T1, T2); empty for the default"},
     "stage": STAGE,
 })
+# How a point is shown. One enum instead of three flags: the schema is at the grammar's limit (54 properties, the
+# compiled grammar refused at about 56, 2026-11-09). contracts.scene_from_wire turns it into the scene's own
+# show_coordinates, named and open; a recorded scene with show_coordinates is read as before.
+DOTS = ("named", "coordinates", "unnamed", "open")
+DOT = {"type": "string", "enum": list(DOTS),
+       "description": "named: a dot with its name; coordinates: its name and coordinates (only on a listed curve); "
+                      "unnamed: a dot no step names, its coordinates shown on the axes; open: a hollow dot without a "
+                      "name where a piece of a graph ends but the function does not take that value"}
 TOLERANCE = 1e-6
 SCENE_SCHEMA = object_schema({
     "draw": BOOLEAN,
@@ -54,7 +62,7 @@ SCENE_SCHEMA = object_schema({
     # Anthropic's structured-output limit, and every illustrate call was refused with HTTP 400 (2026-11-09).
     # decode_wire turns them back into the scene's top-level on_curves.
     "points": {"type": "array", "items": object_schema({
-        "name": STRING, "x": STRING, "y": STRING, "aux": BOOLEAN, "show_coordinates": BOOLEAN, "stage": STAGE,
+        "name": STRING, "x": STRING, "y": STRING, "aux": BOOLEAN, "dot": DOT, "stage": STAGE,
         "on_curves": {"type": "array", "items": {"type": "integer"},
                       "description": "indexes into curves of the curves this point lies on; [] for none"}})},
     "segments": {"type": "array", "items": object_schema({
@@ -78,8 +86,12 @@ ILLUSTRATE_TASK = (
     "describe the drawing as a scene on a coordinate plane: choose coordinates that satisfy every condition of the "
     "problem and every value the solution finds (for a figure without coordinates, place it, e.g. a right angle at the "
     "origin). All numbers and formulas in the grammar (sqrt(2), 3/2, pi, x^3-3*x+1). points: each named point (A, B, "
-    "O, H, P1) with x and y; aux=true for a point the solution adds; show_coordinates=true prints its coordinates and is "
-    "allowed only for a point on a listed curve. Instead of computing a point's coordinates, write its x as how it is "
+    "O, H, P1) with x and y; aux=true for a point the solution adds; dot says how it is shown: \"named\" (a dot "
+    "with its name), \"coordinates\" (also its coordinates, only for a point on a listed curve), \"unnamed\" (a dot "
+    "without a name, for a corner or end of a graph no step names: its coordinates are printed on the axes) or "
+    "\"open\" (a hollow dot without a name where a piece of a graph ends but the function does not take that value, "
+    "at the one-sided limit; the dot at the function value stays closed). Name only points the problem or the steps "
+    "name; every other point is unnamed or open, never a letter of your own. Instead of computing a point's coordinates, write its x as how it is "
     "constructed and its y as \"\" — its exact coordinates are computed for you, so a foot, a midpoint or a length you "
     "build holds exactly: midpoint(A, B); divide(A, B, m, n) (internal division m:n); foot(P, A, B) (foot of the "
     "perpendicular from P to line AB); meet(A, B, C, D) (lines AB and CD); polar(A, r, t) (r from A at t degrees from "
@@ -96,7 +108,8 @@ ILLUSTRATE_TASK = (
     "then y, 1 the leftmost. Give the first one or two points plain coordinates to fix the layout and build "
     "the rest; prefer a construction whenever the problem states a length, angle, ratio, foot or a point on a curve. "
     "segments: from and to point names; aux=true for an auxiliary line the "
-    "solution draws (printed dashed); length is the value to print beside it, \"\" for none. polygons: vertex names in "
+    "solution draws (printed dashed); length is the value to print beside it, \"\" for none; print only a length the "
+    "problem or the steps write (a length the steps call k gets none). polygons: vertex names in "
     "order, shade=true to shade it. circles: center name and radius. curves: functions of x with the plotted range "
     "(from, to) and an optional label (y=f(x)); only functions the problem or the solution states. functions lists "
     "them: write a curve's expr, and a region's upper or lower, as @k for the k-th listed function (@0 the first) "
@@ -140,7 +153,10 @@ ILLUSTRATE_TASK = (
     "exactly: do not label P' or a different letter when the steps say P for the same point. A problem whose text "
     "is about a figure — two similar triangles, a circle, a solid — should get draw=true even when its steps name no "
     "points: give the vertices the problem's letters or A, B, C, and put the steps' numbers on it. draw=false is for "
-    "a problem no drawing would help, not for one whose points are hard to name. "
+    "a problem no drawing would help, not for one whose points are hard to name. When the problem has its own figure "
+    "(figure says so), do not redraw it: draw only when the drawing adds something a step uses (an auxiliary line or "
+    "point, a shaded region, a printed value the steps compute, or a stage), else draw=false. A problem whose key is "
+    "reading a graph (a cubic and a horizontal line, a piecewise function, a velocity graph) gets the graph. "
     "axes=true for a graph on the coordinate plane, false for a pure geometry figure.")
 # Words that make a problem about a figure or a graph; bare 원 or 각 would also match 원소 or 생각.
 DRAWING_WORDS = ("그림", "삼각형", "사각형", "다각형", "반지름", "지름", "원의", "원이", "원과", "원을", "원 위", "선분", "직선",
@@ -167,15 +183,62 @@ NAME_RUN = re.compile(r"(?<![A-Za-z\\])((?:[A-Z]'?[0-9]?){1,4})(?![A-Za-z])")
 MAX_LISTED_FUNCTIONS, MAX_POINT_NAMES = 12, 20
 
 
+MATHRM = re.compile(r"\\(?:mathrm|rm|text)\s*\{\s*([A-Z](?:[A-Z']|_[0-9]|_\{[0-9]\}|\\prime|\^)*)\s*\}")
+SUBSCRIPT = re.compile(r"([A-Z]'?)_(?:\{\s*([0-9])\s*\}|([0-9])(?![0-9]))")
+PRIME = re.compile(r"(?<=[A-Z])\s*(?:\^\s*\{\s*\\prime\s*\}|\^\s*\\prime(?![A-Za-z])|′|’)")
+LOW_DIGITS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def plain_names(text):
+    """A text with its point names in the form the scene uses: F_1, F_{1}, \\mathrm{F}_1 and F₁ read F1, and
+    F^{\\prime} reads F'. A problem that names its foci F_1 and F_2 had its drawing refused for those names, and
+    its point_names said F (2022 수능 run, 2026-12-13). Lower-case names (a_1, x_2) are left as written."""
+    if not isinstance(text, str) or not text:
+        return text
+    text = PRIME.sub("'", MATHRM.sub(r"\1", text))
+    text = re.sub(r"(?<=[A-Z'])[₀-₉]", lambda found: found.group(0).translate(LOW_DIGITS), text)
+    return SUBSCRIPT.sub(lambda found: found.group(1) + (found.group(2) or found.group(3)), text)
+
+
 def point_names(texts: list[str]) -> list[str]:
-    """The point names the problem and the steps use, in order of first use."""
+    """The point names the problem and the steps use, in order of first use (F_1 as F1, the form a scene takes)."""
     names: list[str] = []
     for text in texts:
-        for run in NAME_RUN.findall(text or ""):
+        for run in NAME_RUN.findall(plain_names(text or "")):
             for name in re.findall(r"[A-Z]'?[0-9]?", run):
                 if name not in names:
                     names.append(name)
     return names[:MAX_POINT_NAMES]
+
+
+POINT_KEYS = {"points": ("name",), "segments": ("from", "to"), "circles": ("center",),
+              "marks": ("vertex", "from", "to"), "on_curves": ("point",), "aux": ("name",)}
+CONSTRUCTION = re.compile(r"^\s*[a-z_]+\s*\(")
+
+
+def with_plain_names(output):
+    """The scene with every point name in its plain form (plain_names), wherever a name is written: the points, what
+    joins them, and the constructions that build one point from others."""
+    if not isinstance(output, dict):
+        return output
+
+    def plain(value):
+        return plain_names(value.replace("$", "").strip()) if isinstance(value, str) else value
+
+    changed = dict(output)
+    for kind, keys in POINT_KEYS.items():
+        if isinstance(output.get(kind), list):
+            changed[kind] = [{**item, **{key: plain(item[key]) for key in keys if key in item}}
+                             if isinstance(item, dict) else item for item in output[kind]]
+    for kind, key in (("polygons", "vertices"), ("aux", "args")):
+        if isinstance(changed.get(kind), list):
+            changed[kind] = [{**item, key: [plain(name) for name in item[key]]}
+                             if isinstance(item, dict) and isinstance(item.get(key), list) else item
+                             for item in changed[kind]]
+    if isinstance(changed.get("points"), list):
+        changed["points"] = [{**p, "x": plain_names(p["x"])} if isinstance(p, dict) and isinstance(p.get("x"), str)
+                             and CONSTRUCTION.match(p["x"]) else p for p in changed["points"]]
+    return changed if changed != output else output  # a scene already in plain names is returned as it came
 
 
 def with_listed_functions(output, functions: list[str]):

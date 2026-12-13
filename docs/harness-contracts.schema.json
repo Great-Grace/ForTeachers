@@ -1196,6 +1196,7 @@
     },
     "ScenePoint": {
       "additionalProperties": false,
+      "description": "A dot. named=False draws it without its name (its name only joins it to segments): a limit graph's corners\nwere lettered L, A, B, C, D, G, E, F, R that the explanation never used (2022 CSAT review). open=True draws a\nhollow dot, where a piece of a graph ends but the function does not take that value.",
       "properties": {
         "name": {
           "pattern": "^[A-Z][A-Za-z0-9']{0,3}$",
@@ -1222,6 +1223,21 @@
         "showCoordinates": {
           "default": false,
           "title": "Showcoordinates",
+          "type": "boolean"
+        },
+        "named": {
+          "default": true,
+          "title": "Named",
+          "type": "boolean"
+        },
+        "open": {
+          "default": false,
+          "title": "Open",
+          "type": "boolean"
+        },
+        "hidden": {
+          "default": false,
+          "title": "Hidden",
           "type": "boolean"
         },
         "stage": {
@@ -1383,6 +1399,15 @@
           "default": false,
           "title": "Axes",
           "type": "boolean"
+        },
+        "axisNames": {
+          "items": {
+            "pattern": "^[a-zA-Z]$",
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Axisnames",
+          "type": "array"
         },
         "stages": {
           "items": {

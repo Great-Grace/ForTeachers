@@ -8,6 +8,7 @@ toward a label that would pass; the level comparison is done here, from the cata
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,12 @@ def method_level(method_id: str) -> int | None:
     return 0 if standard == PRIOR else level_of(standard)
 
 
+def move_standard(move: str | None) -> str | None:
+    """The standard that teaches a catalog move, or None for a move outside the catalog or the curriculum."""
+    entry = _BY_ID.get(move or "")
+    return entry["standard"] if entry else None
+
+
 def classify_context(problem_text: str, paths: list) -> dict:
     """Input for the classify stage: the problem, the steps to label and the catalog, without audience or levels."""
     return {"problem_text": problem_text,
@@ -127,5 +134,37 @@ def method_reports(labels: dict[tuple[str, str], list[str]], audience_id: str) -
                             f"{_course_label(method['standard'])}, after {label}")
             else:
                 continue
-            reports.append(CheckReport(f"{path_id}/{step_id}", "audience_method", "fail", evidence))
+            reports.append(CheckReport(f"{path_id}/{step_id}", "audience_method", "fail",
+                                       evidence + "; solve this step with a method the class has learned"))
+    return reports
+
+
+def move_reports(path: Any, audience_id: str) -> list[CheckReport]:
+    """The same failures for the move each step names itself (explore picks it from this catalog). Unlike the
+    classify stage this costs no call, so it always runs: a path that says it uses a method taught after the
+    audience is refused with a request for the class's own route (2022 수능 dogfood, 2026-12-13). A move the 2022
+    curriculum leaves out is not judged from the path's own label: in the recorded QA runs all four such labels
+    were 이심률 for the parabola's own definition (a focus and its directrix), on correct solutions. The classify
+    stage, which picks labels apart from the solving, still judges those. Moves outside the catalog (math-v1
+    moves) are not judged here."""
+    labels = {(path.id, step.id): [step.move] for step in path.steps
+              if step.move in _BY_ID and method_level(step.move) is not None}
+    return method_reports(labels, audience_id) + named_route_reports(path)
+
+
+# Routes no 2022 course teaches, found by the name a step gives them: a 기하 explanation took a plane's normal
+# vector as the cross product of two vectors in it, labelled with an in-curriculum move (2022 수능, 2026-12-13).
+OUTSIDE_ROUTES = ((re.compile(r"외적|cross product|cross\(", re.IGNORECASE),
+                   "takes a cross product, which the 2022 curriculum does not teach; find the normal vector n as the "
+                   "vector with n·u=0 and n·v=0 for two vectors u, v of the plane, or use the plane's equation"),)
+
+
+def named_route_reports(path: Any) -> list[CheckReport]:
+    """A failed audience check for every step whose claim or math names a route outside the curriculum."""
+    reports = []
+    for step in path.steps:
+        written = f"{getattr(step, 'claim', '')} {getattr(step, 'math', '')}"
+        for pattern, evidence in OUTSIDE_ROUTES:
+            if pattern.search(written):
+                reports.append(CheckReport(f"{path.id}/{step.id}", "audience_method", "fail", f"Step {step.id} {evidence}"))
     return reports

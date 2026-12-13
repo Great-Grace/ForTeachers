@@ -57,6 +57,12 @@ def pack(table: AnswerTable) -> list[Row]:
     current: Row = []
     used = 0
     for number, runs in (pair for row in table.rows for pair in row):
+        if not number:  # a subject's name (수능 electives) opens a row of its own
+            if current:
+                rows.append([*current, Filler(ANSWERS_PER_ROW - used)])
+                current, used = [], 0
+            rows.append([Pair(number, runs, ANSWERS_PER_ROW)])
+            continue
         natural = answer_width_mm(runs) + 2 * PAD_MM
         slots = min(ANSWERS_PER_ROW, 1 + math.ceil(max(0.0, (natural - ANSWER_MM) / SLOT_MM)))
         if used + slots > ANSWERS_PER_ROW:

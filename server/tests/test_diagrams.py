@@ -254,7 +254,7 @@ class SceneFigureTests(unittest.TestCase):
                      {"name": "T", "x": "5*sqrt(6)/2", "y": "-sqrt(6)/2", "aux": False, "show_coordinates": True}],
                  "on_curves": [{"point": "T"}]}
         drawing = typst_scene(scene_from_stage(stage))
-        self.assertIn("T(5√6/2, -√6/2)", drawing)
+        self.assertIn('"T"; $(frac(5 sqrt(6), 2), -frac(sqrt(6), 2))$', drawing)  # typeset as math
         self.assertNotIn("6.12372", drawing)
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from audience import audience_reports, grade_rejection
 from contracts import EXPLORE_SCHEMA, ContractError, GeneratedPath, object_schema
@@ -18,6 +18,7 @@ from open_verification import (
     OPEN_CONTRACT,
     normalize_moves,
     number_choices,
+    underived_quantities,
     unused_conditions,
     verify_open_path,
 )
@@ -70,12 +71,18 @@ from prose_checks import register_problems as register_problems  # noqa: PLC0414
 from prose_checks import shown_as_written as shown_as_written  # noqa: PLC0414 - explicit re-export
 from prose_checks import text_problems as text_problems  # noqa: PLC0414 - explicit re-export
 from prose_checks import wrap_bare_formulas as wrap_bare_formulas  # noqa: PLC0414 - explicit re-export
-from stage_contract_adapter import STRING
 from stage_records import PipelineStop
 
 # The prose and notation checks live in prose_checks; every name that used to be defined here is still importable
 # from this module (the server and the tests import them from here).
-CROSSCHECK_SCHEMA = object_schema({"final_answer": STRING})
+# The independent answer is a plain string, not a JSON-encoded one like explore's final_answer (contracts.JSON_VALUE)
+CROSSCHECK_SCHEMA = object_schema({"final_answer": {"type": "string", "description": "The answer as plain text in "
+                                                    "the grammar, without quotes around it: ② 800"},
+                                   "shortcut": {"type": "string", "description": "Empty, unless your route is much "
+                                                "shorter than the textbook's standard one (a graph's symmetry ends it): "
+                                                "then its idea in one short Korean sentence"}})
+SHORTCUT_LIMIT = 200  # characters of the independent solver's shortcut passed on to explore
+MIN_STEPS_FOR_SHORTCUT = 4  # a solution already this short is not asked for a shorter route
 
 
 # What the catalog grading (pipeline._check_paths) and the open grading (_open_explore below) of an explore output
@@ -131,10 +138,14 @@ class OpenStages:
                 figure_image = fig_path
                 crosscheck_context["figure"] = "The attached image shows the figure of this problem; read conditions from it directly."
 
+        def read_crosscheck(output):
+            # A shorter route the independent solver took, offered to explore as a second path (2022 수능 dogfood)
+            runtime["shortcut"] = str(output.get("shortcut") or "").strip()[:SHORTCUT_LIMIT]
+            return output["final_answer"].strip().strip('"').strip() or None  # Opus quoted it
+
         def crosscheck(slots=runtime, **kwargs):
             return self._quality_call(request, run_id, "crosscheck", crosscheck_context, CROSSCHECK_SCHEMA, slots,
-                                      lambda output: output["final_answer"].strip().strip('"').strip() or None,  # Opus quoted it
-                                      image=figure_image, **kwargs)
+                                      read_crosscheck, image=figure_image, **kwargs)
 
         # The independent answer is never sent to explore, so both are asked at once; grading waits for it. The
         # background call has its own per-call slots (spec, response, reservation) and shares the result and counters.
@@ -175,7 +186,12 @@ class OpenStages:
             for path in paths:
                 checks, level = verify_open_path(facts, path, runtime["independent_answer"],
                                                  unshown.setdefault(path.id, []))
-                aud_checks = audience_reports(path, audience)
+                # Paths number their steps alike (s1, s2, ...): a step's report names its path, or a path not shown
+                # lends its false s3 to the shown path's notes (2026-12-13, 수능 8번: "이 단계의 식이 성립하지 않아요")
+                steps = {step.id for step in path.steps}
+                checks = [replace(c, target=f"{path.id}/{c.target}") if c.target in steps else c for c in checks]
+                aud_checks = [replace(c, target=f"{path.id}/{c.target}") if c.target in steps else c
+                              for c in audience_reports(path, audience)]
                 checks.extend(aud_checks)
                 reports.extend(checks)
                 has_aud_fail = any(c.status == "fail" for c in aud_checks)
@@ -213,14 +229,25 @@ class OpenStages:
             unused = [f"Condition {fact.id} ({fact.evidence}) is never used: read the conditions and the question "
                       f"apart again and solve with every condition, citing it in the step that uses it"
                       for path in checked[1] for fact in unused_conditions(facts, path)]
-            if (missing or unused) and first_try:
+            # A quantity a step brings in without the formula that makes it (a candidate only confirmed, a
+            # substitution said in words): the explanation would skip the work. Asked once, as above.
+            underived = [line for path in checked[1] for line in underived_quantities(facts, path, problem_text)]
+            # The independent solver found a much shorter route that no path takes: asked once for it as a second
+            # path, shown beside the standard one (problem_profile.alternative_for)
+            shortcut = runtime.get("shortcut")
+            routes = {frozenset(path.moves) for path in checked[1]}
+            shorter = []
+            if shortcut and len(routes) == 1 and min(len(path.steps) for path in checked[1]) >= MIN_STEPS_FOR_SHORTCUT:
+                shorter.append(f"An independent solver used a shorter route: {shortcut} If it holds and the class "
+                                 "knows it, add it as a second path; keep the existing paths exactly as they are")
+            if (missing or unused or underived or shorter) and first_try:
                 runtime["unshown_fallback"] = {"output": deepcopy(output), "checked": checked, "levels": dict(levels)}
-                reason = ("A value the solution finds, or the choice it answers, is never written; change "
-                          "nothing else" if missing and not unused else
-                          "The solution never uses a condition the problem gives" if not missing else
-                          "The solution never uses a condition the problem gives, and a value it finds is never "
-                          "written in a step's math")
-                raise _rejected(reason, [*missing, *unused])
+                reasons = (["a value the solution finds, or the choice it answers, is never written"] if missing else []) + \
+                    (["the solution never uses a condition the problem gives"] if unused else []) + \
+                    (["a step brings in a quantity without the formula that makes it"] if underived else []) + \
+                    (["a shorter route is not offered"] if shorter else [])
+                reason = "; ".join(reasons).capitalize() + ("; change nothing else" if missing and len(reasons) == 1 else "")
+                raise _rejected(reason, [*missing, *unused, *underived, *shorter])
             runtime.pop("unshown_fallback", None)
             return checked
 

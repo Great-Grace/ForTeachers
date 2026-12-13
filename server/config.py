@@ -40,6 +40,9 @@ class Config:
     api_monthly_micro_usd: int = 20_000_000
     # How long a stage request waits for an agent to pick it up before its problem is left without a draft.
     agent_wait: float = 600.0
+    # How long the answer route waits for the run's check of that answer before it replies "pending" (seconds,
+    # 0 to 10): long enough for a schema and CAS check, short enough that a worker's request never hangs.
+    agent_verdict_wait: float = 3.0
     # The port the dashboard is opened on when it differs from `port` (a container's published port).
     published_port: int | None = None
     # Experimental: label each solution step's methods with a separate model call and reject paths that use a
@@ -63,6 +66,7 @@ class Config:
             model_profile=model_profile,
             api_monthly_micro_usd=int(os.environ.get("FORTEACHERS_API_MONTHLY_MICRO_USD", "20000000")),
             agent_wait=max(1.0, float(os.environ.get("FORTEACHERS_AGENT_WAIT", "600"))),
+            agent_verdict_wait=min(10.0, max(0.0, float(os.environ.get("FORTEACHERS_AGENT_VERDICT_WAIT", "3")))),
             published_port=int(published) if published else None,
             method_check=os.environ.get("FORTEACHERS_METHOD_CHECK") == "1",
             data_path=Path(os.environ.get("FORTEACHERS_DATA_PATH", str(cls().data_path))),

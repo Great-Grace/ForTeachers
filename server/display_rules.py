@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from open_math import unit_negatives
+from open_math import negated_terms, unit_negatives
 
 GEOMETRY_NAMES = ("점", "선분", "삼각형", "사각형", "다각형", "사다리꼴", "평행사변형", "직사각형", "정사각형", "마름모",
                   "호", "원", "직선", "반직선", "중선", "꼭짓점", "외접원", "내접원", "둘레", "밑면", "변")
@@ -70,8 +70,9 @@ def _restored(latex: str, saved: dict[str, str]) -> str:
 # 17 \cdot \frac{1}{13} is \frac{17}{13}. Multiplying by 1/n is dividing by n, so the reading cannot change.
 _FACTOR = (r"(?:-?\d+(?:\.\d+)?\s*)?"
            r"(?:\\sqrt\{[^{}]*\}|[A-Za-z]|\d+(?:\.\d+)?)(?:\s*\^\s*\{[^{}]*\})?")
-# A ratio written with a slash in a formula (3/2) is the fraction it is.
-_SIMPLE_RATIO = re.compile(r"(?<![\w\\{.])(\d+)\s*/\s*(\d+)(?![\w/])")
+# A ratio written with a slash in a formula (3/2) is the fraction it is; not an exponent's digit (s^2/4 is s² over 4,
+# printed s^{2/4} in the second 2022 수능 review, 2026-12-13).
+_SIMPLE_RATIO = re.compile(r"(?<![\w\\{.^_])(\d+)\s*/\s*(\d+)(?![\w/])")
 _UNIT_PRODUCT = re.compile(rf"({_FACTOR})\s*\\cdot\s*\\frac\{{1\}}\{{([^{{}}]+)\}}")
 # A factor of 1 is never dropped: 6 \cdot 1^{2} + 2a \cdot 1 is a substitution of x = 1 the step shows, and dropping
 # `\cdot 1` printed it as 6^{2} + 2a (parent check of the paid A/B render, 2026-11-19).
@@ -249,7 +250,7 @@ def display_latex(latex: str, points: frozenset[str] = frozenset(), triangles: f
     """Stored LaTeX as a textbook prints it. Only forms with one reading are rewritten; the rest stays as written."""
     if not latex:
         return latex
-    out = _one_side(unit_negatives(_trailing_count(_fractions(latex))))
+    out = _one_side(negated_terms(unit_negatives(_trailing_count(_fractions(latex)))))
     if points and not counting:
         out = _signed_runs(out)
         out = _triangles(out, points, triangles)

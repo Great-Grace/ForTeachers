@@ -11,7 +11,6 @@ import math
 import re
 
 from scene_geometry import (
-    OVERLINE,
     _angle_at,
     _at,
     _circle_values,
@@ -22,6 +21,7 @@ from scene_geometry import (
     _latex_length,
     _number,
     _stage,
+    confirmed_lengths,
 )
 from scene_schema import (
     AUX_ARGS,
@@ -108,10 +108,33 @@ def _circle_issues(output: dict, points: dict[str, Point], issues: list[str]) ->
     return circles
 
 
+SAMPLES = (-2.37, -1.13, -0.41, 0.29, 0.83, 1.61, 2.93, 4.57)
+
+
+def _same_function(expr, known) -> bool:
+    """Whether two formulas in x are the same function. They are compared by value first: a factored cubic with a
+    surd coefficient and its expansion are the same curve whether or not simplify can show it, and two that differ
+    at one sample are settled without it."""
+    import sympy as sp
+    agree = 0
+    for x in SAMPLES:
+        a, b = _at(expr, x), _at(known, x)
+        if a is None and b is None:
+            continue
+        if a is None or b is None or abs(a - b) > 1e-9 * max(1.0, abs(a), abs(b)):
+            return False
+        agree += 1
+    if agree >= 4:
+        return True
+    try:
+        return sp.simplify(expr - known) == 0
+    except (TypeError, ValueError, NotImplementedError, RecursionError):
+        return False
+
+
 def _stated(expr, known: list) -> bool:
     """Whether a drawn function is one of those the problem or the solution states."""
-    import sympy as sp
-    return any(sp.simplify(expr - k) == 0 for k in known)
+    return any(_same_function(expr, k) for k in known)
 
 
 def _curve_issues(output: dict, conic_indexes: set[int], known: list, issues: list[str]) -> list:
@@ -217,6 +240,44 @@ def _printed_coordinate_issues(output: dict, on_curve: set[str], issues: list[st
             issues.append(f"point {p.get('name')}: coordinates are printed only for a point on a listed curve")
 
 
+def _piece_ends(output: dict, points: dict[str, Point], curves: list) -> list[Point]:
+    """Where the drawn pieces of a graph end: each segment's end points and each function curve's two ends."""
+    ends = [points[name] for s in output.get("segments", [])[:MAX_SEGMENTS] if isinstance(s, dict)
+            for name in (s.get("from"), s.get("to")) if name in points]
+    for curve in curves:
+        if isinstance(curve, tuple):
+            expr, start, end = curve
+            ends += [(x, y) for x in (start, end) if (y := _at(expr, x)) is not None]
+    return ends
+
+
+def _dot_issues(output: dict, points: dict[str, Point], curves: list, piecewise: list | None,
+                issues: list[str]) -> None:
+    """An open dot marks the one-sided limit where a piece of the graph ends, so it sits at a drawn piece's end and
+    never where a closed dot says the function takes that value; with the problem's piecewise function known, the
+    open dot is at one of its one-sided limits but not at its value, and a closed dot at a jump is at its value (2022
+    CSAT review: every end was drawn closed, against the explanation)."""
+    ends = _piece_ends(output, points, curves)
+    closed = [points[p["name"]] for p in output.get("points", []) if isinstance(p, dict) and not p.get("open")
+              and p.get("name") in points]
+    graph = piecewise[0] if piecewise and len(piecewise) == 1 else None
+    for p in output.get("points", []):
+        if not isinstance(p, dict) or p.get("name") not in points:
+            continue
+        x, y = at = points[p["name"]]
+        if p.get("open"):
+            if not any(_close(x, ex) and _close(y, ey) for ex, ey in ends):
+                issues.append(f"open dot {p['name']}: it marks where a drawn piece of the graph ends (its one-sided "
+                              "limit); put it at the end of a segment or curve, or make it a closed dot")
+            if any(_close(x, cx) and _close(y, cy) for cx, cy in closed):
+                issues.append(f"open dot {p['name']}: a closed dot sits at the same place; the function takes that "
+                              "value there, so leave only the closed dot")
+            if graph is not None:
+                issues.extend(graph.open_dot_issues(p["name"], at))
+        elif graph is not None and not p.get("aux"):
+            issues.extend(graph.closed_dot_issues(p["name"], at))
+
+
 def _aux_shape_issue(entry) -> str:
     """Why an entry is not a recipe with the point names it takes, or \"\" when it is one."""
     if not isinstance(entry, dict) or not isinstance(entry.get("recipe"), str):
@@ -269,7 +330,7 @@ def _construction_issues(points: dict[str, Point], circles: list[tuple[str, floa
 
 
 def _element_issues(output: dict, functions: list | None, conic_indexes: set[int],
-                    issues: list[str]) -> tuple[dict[str, Point], list, list]:
+                    issues: list[str], piecewise: list | None = None) -> tuple[dict[str, Point], list, list]:
     """Every element of the scene against its coordinates. Returns the points' coordinates, the curves as
     _curve_issues reads them, and the auxiliary constructions."""
     if _caption_invalid(output.get("caption", "")):
@@ -282,25 +343,26 @@ def _element_issues(output: dict, functions: list | None, conic_indexes: set[int
     _region_issues(output, issues)
     _mark_issues(output, points, issues)
     _printed_coordinate_issues(output, _on_curve_issues(output, points, curves, issues), issues)
+    _dot_issues(output, points, curves, piecewise, issues)
     aux = _aux_issues(output, points, issues)
     issues.extend(_construction_issues(points, circles, aux[:MAX_AUX]))
     return points, curves, aux
 
 
 def _fact_issues(facts: list[str] | None, points: dict[str, Point]) -> list[str]:
-    """The teacher-confirmed lengths (\\overline{AB}=5) hold for the scene's points."""
+    """The teacher-confirmed lengths (\\overline{AB}=5, \\overline{OB}=2\\sqrt{2}) hold for the scene's points."""
     issues = []
     for fact in facts or []:
-        for a, b, value in OVERLINE.findall(fact):
-            if a in points and b in points and not _close(math.dist(points[a], points[b]), _latex_length(value)):
-                issues.append(f"the confirmed condition {a}{b}={value} does not hold for your points "
+        for a, b, written, value in confirmed_lengths(fact):
+            if a in points and b in points and not _close(math.dist(points[a], points[b]), value):
+                issues.append(f"the confirmed condition {a}{b}={written} does not hold for your points "
                               f"({math.dist(points[a], points[b]):.6g})")
     return issues
 
 
 # A length the problem's own text states between two named points: AB = 4, PF = 10, PF' = 2\sqrt{3}. Only "=" with a
 # plain number counts (a ratio AB : BC or an inequality PF' > PF is not a length).
-STATED_LENGTH = re.compile(r"(?<![A-Za-z\\{])([A-Z]'?)([A-Z]'?)\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\\sqrt\{[0-9]+\})?|\\sqrt\{[0-9]+\})"
+STATED_LENGTH = re.compile(r"(?<![A-Za-z\\{])([A-Z]'?[0-9]?)([A-Z]'?[0-9]?)\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\\sqrt\{[0-9]+\})?|\\sqrt\{[0-9]+\})"
                            r"(?![0-9.]|\s*[a-zA-Z(^\\])")
 
 

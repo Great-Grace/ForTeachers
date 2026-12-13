@@ -12,10 +12,18 @@ from scene_schema import DRAWABLES, TOLERANCE
 from scene_stages import _caption_invalid, _construction_at, _merge_stage
 
 
+GENERIC_CAPTIONS = ("그래프", "그림", "도형", "그래프 그리기")
+
+
 def _fix_captions(fixed: dict, notes: list[str]) -> dict:
     """Empty the scene caption and the stage captions that break the caption rule."""
     if "caption" in fixed and _caption_invalid(fixed.get("caption")):
         notes.append(f"dropped an invalid caption {fixed.get('caption')!r} (numbers, formulas or over 40 characters)")
+        fixed = {**fixed, "caption": ""}
+    caption = str(fixed.get("caption") or "").strip()
+    if caption and (caption in GENERIC_CAPTIONS or ("그래프" in caption and not fixed.get("axes"))):
+        # a figure without axes is not a 그래프, and 그래프 alone names nothing (2022 CSAT review, render sheet)
+        notes.append(f"dropped the caption {caption!r} (a 그래프 caption needs axes and a kind)")
         fixed = {**fixed, "caption": ""}
     stages = list(fixed.get("stages") or [])
     if any(isinstance(entry, dict) and _caption_invalid(entry.get("caption", "")) for entry in stages):

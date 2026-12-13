@@ -244,6 +244,14 @@ class MathVerificationTests(unittest.TestCase):
         candidate.steps[0] = GeneratedStep(step.id, step.move, "The hypotenuse is 100", step.math, [], step.checks)
         self.assert_rejected(source, candidate, "unsupported")
 
+    def test_a_digit_in_a_subscripted_name_is_no_numerical_claim(self):
+        # 2022 수능 dogfood (2026-12-13): F_1, O_2 in a claim had to be paraphrased
+        source = facts("pythagorean", a=3, b=4, right_angle=True)
+        candidate = path(source, "5", "pythagorean")
+        step = candidate.steps[0]
+        candidate.steps[0] = GeneratedStep(step.id, step.move, "선분 F_1F_{2}의 길이를 구한다.", step.math, [], step.checks)
+        self.assert_verified(source, candidate)
+
     def test_unknown_method_path_mismatch_and_dependency(self):
         source = facts("linear_equation", expression="x-4", relation="=")
         self.assert_rejected(source, path(source, ["4"], "invented"))

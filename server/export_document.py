@@ -44,6 +44,7 @@ from server.export_items import (  # noqa: F401
 from server.export_layout import callout_groups  # noqa: F401
 from server.latex_input import latex_to_open
 from server.models import APIError, Asset, DocBlock, Problem, Solution, TableBlock, Worksheet
+from server.presentation import answer_math
 
 FRAME_NAMES = {"standard": "기본 해설", "lesson": "수업 설명", "mistakes": "오답 대비"}
 CATEGORY_LABELS = {"concept": "개념 오해", "condition": "조건·범위 누락", "case": "경우 누락",
@@ -473,7 +474,7 @@ def _answer_items(blocks: list[DocBlock], solution: Solution) -> list[Item]:
     items: list[Item] = [Para("body", [label("확인"), *explained(b.body)], "gray", "check")
                          for b in blocks if b.kind == "check"]
     answer = next((b for b in reversed(blocks) if b.kind == "answer"), None)
-    answer_runs = explained(answer.body) if answer and answer.body.strip() else explained(solution.finalAnswer)
+    answer_runs = explained(answer_math(answer.body if answer and answer.body.strip() else solution.finalAnswer))
     items.append(Para("answer", [Run("답  ", bold=True, accent=True), *answer_runs]))
     for block in blocks:
         if block.kind == "alternative":
@@ -500,7 +501,10 @@ def _teacher_notes(blocks: list[DocBlock], solution: Solution) -> list[Item]:
 def _problem_items(problem: Problem, edition: Edition, figures: FigureLoader = None) -> list[Item]:
     given = _given_items(problem, figures)
     points, question = question_parts(problem.text)
-    head = [Run(problem.number, bold=True, accent=True), Run(points)]
+    # A paper with electives (수능 23-30 under 확률과 통계, 미적분, 기하) prints each problem under its subject: the
+    # three 23s ran on with nothing telling them apart (2022 CSAT review, 2026-12-13).
+    subject = (problem.subject or "").strip()
+    head = [Run(f"{subject} {problem.number}" if subject else problem.number, bold=True, accent=True), Run(points)]
     solution = problem.solution
     if solution is None:  # no explanation to print: the head carries the 해설 없음 chip, then the question
         return [Para("problem", [*head, Run("해설 없음", bold=True)]), *question, *given]
@@ -550,12 +554,34 @@ def worksheet_items(
     for problem in shown:
         items.extend(problem_items(problem, edition, figures=figures))
     # A proof has no short answer: the quick table says so instead of repeating the review note.
-    cells = [(p.number, [Run("증명")] if p.solution.proofReview else rich(p.solution.finalAnswer))
-             for p in shown if p.solution and p.solution.finalAnswer.strip()]
-    if cells:
+    answered = [p for p in shown if p.solution and p.solution.finalAnswer.strip()]
+    if answered:
         items += [Section(1, new_page=True), Para("table_title", [Run("빠른 정답", bold=True)]),
-                  AnswerTable([cells[i:i + ANSWERS_PER_ROW] for i in range(0, len(cells), ANSWERS_PER_ROW)])]
+                  AnswerTable(answer_rows(answered))]
     return items
+
+
+def answer_rows(problems: list[Problem]) -> list[list[tuple[str, list[Run]]]]:
+    """The quick-answer rows. Where the subject changes a row of its own names it (a cell with no number) and the
+    answers start a new row, so the three 23-30 of a 수능 paper are told apart."""
+    rows: list[list[tuple[str, list[Run]]]] = []
+    group: list[tuple[str, list[Run]]] = []
+    subject = ""
+
+    def close() -> None:
+        rows.extend(group[i:i + ANSWERS_PER_ROW] for i in range(0, len(group), ANSWERS_PER_ROW))
+        group.clear()
+    for problem in problems:
+        own = (problem.subject or "").strip()
+        if own != subject:
+            close()
+            subject = own
+            if own:
+                rows.append([("", [Run(own, bold=True)])])
+        group.append((problem.number, [Run("증명")] if problem.solution.proofReview
+                       else explained(answer_math(problem.solution.finalAnswer))))
+    close()
+    return rows
 
 
 # Per-export table of formula markup from Pandoc (LaTeX -> target), set by each exporter for the current thread.

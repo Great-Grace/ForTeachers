@@ -4,7 +4,9 @@ The pipeline calls `AgentProvider.invoke(spec)` like any provider. The call beco
 and the calling thread waits; a worker on the teacher's machine (`agent/worker.py` driving `claude -p` or
 `codex exec`, or an agent following the skill) claims the request over HTTP, writes the JSON the stage asks for and
 hands it back. The pipeline then checks the answer exactly as it checks an API's: schema, CAS, and a rejection goes
-out as the stage's next request with `repair_feedback` in its input. Nothing here knows which model answered.
+out as the stage's next request with `repair_feedback` and the rejected answer (`previous_output`) in its input.
+The worker that answered can be told what the checks made of it (`AgentBroker.verdict`). Nothing here knows which
+model answered.
 
 One run can have several requests open at once (the independent answer runs beside the solution search, and a
 tiebreak or a method label is asked from inside a check), so requests are kept by their own id, never one per run.
@@ -99,10 +101,15 @@ class AgentBroker:
     that died mid-answer does not hold a problem forever.
     """
 
+    # Verdicts are kept for a worker that asks a little later, then forgotten.
+    VERDICTS_KEPT = 200
+
     def __init__(self, *, wait_for_agent: float = 600.0, lease: float = 900.0, seen_for: float = 45.0):
         self.wait_for_agent = wait_for_agent
         self.lease = lease
         self.seen_for = seen_for
+        # What the run's checks made of each answer, by request id, oldest first: (verdict, reason).
+        self._verdicts: dict[str, tuple[str, str]] = {}
         self._changed = threading.Condition()
         self._tickets: dict[str, _Ticket] = {}
         self._workers: dict[str, dict] = {}
@@ -147,6 +154,15 @@ class AgentBroker:
         ticket.done.set()
         return ticket.answer
 
+    def judge(self, request_id: str, verdict: str, reason: str = "") -> None:
+        """The run checked the answer it was handed for this request: "accepted" or "rejected" with the reason."""
+        with self._changed:
+            self._verdicts.pop(request_id, None)
+            self._verdicts[request_id] = (verdict, reason)
+            while len(self._verdicts) > self.VERDICTS_KEPT:
+                del self._verdicts[next(iter(self._verdicts))]
+            self._changed.notify_all()
+
     # --- the worker's side -----------------------------------------------------------------------------------
 
     def claim(self, worker: str, *, backend: str = "", wait: float = 0.0) -> dict | None:
@@ -183,6 +199,21 @@ class AgentBroker:
             ticket.answer = answer
             ticket.done.set()
             return True
+
+    def verdict(self, request_id: str, wait: float = 0.0) -> dict:
+        """What the checks made of the answer to this request, waiting up to `wait` seconds for them:
+        `{"verdict": "accepted" | "rejected" | "pending", "reason": ...}`. "pending" means not known yet (a check
+        that waits for another stage, or a busy machine), never that anything is wrong; the reason of a rejection is
+        the first line of the feedback its repair request carries."""
+        deadline = time.monotonic() + max(0.0, wait)
+        with self._changed:
+            while request_id not in self._verdicts and not self._closed:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                self._changed.wait(left)
+            verdict, reason = self._verdicts.get(request_id, ("pending", ""))
+        return {"verdict": verdict, "reason": reason}
 
     # --- the dashboard's side --------------------------------------------------------------------------------
 
@@ -247,11 +278,17 @@ class AgentProvider:
             code = answer.get("error")
             if code != "agent_missing" and code not in WORKER_ERRORS:
                 code = "incomplete"
-            return result(status="failed", error_code=code, model=model,
+            return result(status="failed", error_code=code, model=model, response_id=ticket.id,
                           error_message=str(answer.get("message") or "")[:300])
         try:
             output = decode_wire(spec.stage, answer["output"])
         except (ValueError, TypeError, AttributeError, KeyError):
             return result(status="failed", error_code="invalid_output", model=model, usage=usage,
-                          error_message="structured output could not be decoded")
-        return result(output=output, status="completed", model=model, usage=usage)
+                          error_message="structured output could not be decoded", response_id=ticket.id)
+        return result(output=output, status="completed", model=model, usage=usage, response_id=ticket.id)
+
+    def judged(self, response: ProviderResult, verdict: str, reason: str = "") -> None:
+        """The stage's checks on an answer this provider returned (stage_execution.StageExecution._judged), passed
+        on for the worker that sent it. `response_id` is the request's id."""
+        if response.provenance == self.PROVENANCE and response.response_id:
+            self.broker.judge(response.response_id, verdict, reason)

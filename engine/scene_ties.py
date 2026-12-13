@@ -292,8 +292,11 @@ def _visible_structure(output: dict, report: dict, steps: list[str], given: str,
 
 def _unnamed_point_issues(p: dict, told: list[str], hint: str, prune: bool, structural: set[str],
                           only_stage: int | None) -> list[str]:
-    """A drawn, non-auxiliary point no step or the problem names."""
+    """A drawn, non-auxiliary point no step or the problem names. A dot drawn without a name (a graph's corner or
+    open end) needs none."""
     issues: list[str] = []
+    if p.get("named") is False or p.get("open"):
+        return issues
     if prune and p.get("name", "") not in structural:
         issues.append(f"point {p.get('name')}: no step or the problem names it; {hint}, or leave it out of the "
                       f"drawing if it is only decoration")
@@ -397,13 +400,14 @@ def _circle_structure(output: dict, points: dict[str, tuple[float, float]]) -> s
 
 
 def _curve_structure(output: dict) -> set[str]:
-    """The points said to lie on a curve and the points whose coordinates are printed."""
+    """The points said to lie on a curve, the points whose coordinates are printed and the dots drawn without a name
+    (a graph's corners and ends, read off the axes)."""
     structural: set[str] = set()
     for item in output.get("on_curves", []):
         if isinstance(item, dict):
             structural.add(item.get("point", ""))
     for p in output.get("points", []):
-        if isinstance(p, dict) and p.get("show_coordinates"):
+        if isinstance(p, dict) and (p.get("show_coordinates") or p.get("named") is False or p.get("open")):
             structural.add(p.get("name", ""))
     return structural
 

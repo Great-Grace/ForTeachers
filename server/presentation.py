@@ -199,8 +199,25 @@ def open_answer(value: JSONValue) -> str:
     value = value if isinstance(value, str) else json.dumps(value)
     if value.strip().lower() == "proof":
         return "증명 끝"  # the review guidance lives in the proof checklist, not in the printed answer
-    latex = open_latex(value)
-    return f"${latex}$" if latex else value
+    return answer_math(value)
+
+
+# A multiple-choice answer leads with its choice mark (② 2*sqrt(13)); the mark is text, the value after it math.
+CHOICE_MARK = re.compile(r"\s*([①②③④⑤])\s*")
+
+
+def answer_math(value: str) -> str:
+    """An answer as printed: its formula in $...$, a choice mark kept in front as text. An answer already in $...$
+    or not in the grammar (ㄱ, ㄷ) stays as written. A choice mark once kept the whole answer out of the grammar, so
+    answers printed as 2*√13 and e^4/2-3/8 (2022 CSAT review, 2026-12-13)."""
+    if "$" in value:
+        return value
+    mark = CHOICE_MARK.match(value)
+    rest = value[mark.end():] if mark else value
+    latex = open_latex(rest)
+    if not latex:
+        return value
+    return f"{mark.group(1)} ${latex}$" if mark else f"${latex}$"
 
 
 # Grammar-only tokens that KaTeX would print raw: a formula mixing them with LaTeX (\log(720^15,2)) is checked in its
@@ -275,7 +292,31 @@ def _segment_latex(segment: str) -> str | None:
     closing, _opening = _unmatched_braces(segment)
     if closing:
         return _segment_latex("".join(char for at, char in enumerate(segment) if at not in closing))
-    return _primed_points(segment)
+    return _overlined(segment) or _primed_points(segment)
+
+
+# A segment in LaTeX beside grammar in one formula ($\\overline{BO_2}=2*sqrt(2)*k$) had no reading, so the page printed
+# overlineBO_2=2*√2*k (2022 CSAT review, 2026-12-13). Each segment is read as a capital the formula does not use and
+# written back as it was given. An angle or triangle named by its points ($\\angle QBA=2*theta$) is read the same way:
+# printed as angle QBA=2*theta in the same review.
+_OVERLINE = re.compile(r"\\overline\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}|\\(?:angle|triangle)\s*[A-Z]{1,3}(?![A-Za-z])")
+
+
+def _overlined(segment: str) -> str | None:
+    segments = list(dict.fromkeys(match.group(0) for match in _OVERLINE.finditer(segment)))
+    free = [letter for letter in "QRSTUVWXYZJKLMN" if letter not in _OVERLINE.sub("", segment)]
+    if not segments or len(free) < len(segments):
+        return None
+    stand_in = dict(zip(segments, free, strict=False))
+    plain = _OVERLINE.sub(lambda match: stand_in[match.group(0)], segment)
+    latex = open_latex(plain)
+    if latex is None and (converted := latex_to_open(plain)):
+        latex = open_latex(converted)
+    if latex is None:
+        return None
+    for written, letter in stand_in.items():
+        latex = re.sub(rf"(?<![\\A-Za-z]){letter}(?![A-Za-z])", lambda _m, written=written: written, latex)
+    return latex
 
 
 # A point named with a prime (F', A'B') is no symbol of the grammar, so a formula naming one was printed as plain text

@@ -141,9 +141,18 @@ class AgentFlowTests(unittest.TestCase):
                 self.assertTrue(Path(laid_out["instructions"]).read_text().strip())
                 self.assertEqual(json.loads(Path(laid_out["schema"]).read_text())["type"], "object")
                 Path(laid_out["write_answer_to"]).write_text(json.dumps(engine.answer(request, None)["output"]))
-                with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(laid_out["then_run"], f"./ft answer {laid_out['id']} {laid_out['write_answer_to']}")
+                sent = Path(laid_out["write_answer_to"]).read_text()
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
                     self.assertEqual(worker.main(["answer", laid_out["id"], laid_out["write_answer_to"]]), 0)
-                self.assertFalse(Path(laid_out["input"]).exists())  # an answered request leaves no files behind
+                # An answered request leaves the open ones and is kept, with its answer, where the output says.
+                self.assertFalse(Path(laid_out["input"]).exists())
+                answered = Path(folder) / ".forteachers" / "requests" / "answered" / laid_out["id"]
+                self.assertEqual((answered / "input.json").read_text(), request["input"])
+                self.assertEqual((answered / "answer.json").read_text(), sent)
+                self.assertTrue(said.getvalue().startswith("보냈어요. "), said.getvalue())
+                self.assertIn(f"보낸 요청과 답은 {answered} 에 남아 있어요", said.getvalue())
             job.join(10)
             # The hand exchange is measured too: each answer is a usage line, without token counts or the problem.
             log = Path(folder) / ".forteachers" / "usage.jsonl"
@@ -155,6 +164,85 @@ class AgentFlowTests(unittest.TestCase):
         notifications, worksheet = results[0]
         self.assertEqual(notifications[-1]["state"], "completed", notifications)
         self.assertEqual(worksheet["problems"][0]["solution"]["finalAnswer"], "$x = 2$")
+
+
+REQUEST = {"id": "r1", "stage": "narrate", "instructions": "do", "input": "{}", "schema": {"type": "object"},
+           "request_key": "w:p1:narrate:initial"}
+
+
+class HandExchangeTests(unittest.TestCase):
+    """`./ft next` and `./ft answer` against a scripted server: the worker's name, the verdict, the kept folders."""
+
+    def setUp(self):
+        import tempfile
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.calls: list[tuple[str, str]] = []
+        self.request, self.said = dict(REQUEST), b"{}"
+        for patch in (mock.patch.object(worker, "ROOT", self.root), mock.patch.object(worker, "call", self.call),
+                      mock.patch.object(worker, "LOG", None)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def call(self, method: str, path: str, _body=None, **_):
+        self.calls.append((method, path))
+        if method == "GET":
+            return 200, json.dumps(self.request).encode(), "application/json"
+        return 200, self.said, "application/json"
+
+    def run_worker(self, *argv: str) -> tuple[int, str]:
+        import contextlib
+        import io
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            code = worker.main([*argv, *(("--log", "off") if argv[0] == "answer" else ())])
+        return code, printed.getvalue()
+
+    def exchange(self, *worker_name: str, output: dict | None = None) -> str:
+        code, out = self.run_worker("next", "--wait", "0", *worker_name)
+        self.assertEqual(code, 0, out)
+        laid_out = json.loads(out)
+        Path(laid_out["write_answer_to"]).write_text(json.dumps(output or {"ok": True}))
+        code, out = self.run_worker(*laid_out["then_run"].split()[1:])
+        self.assertEqual(code, 0, out)
+        return out
+
+    def test_the_command_to_answer_with_carries_the_workers_name(self):
+        self.exchange("--worker", "skill-2")
+        self.assertEqual([path.split("worker=")[1].split("&")[0] for _, path in self.calls], ["skill-2", "skill-2"])
+        out = self.run_worker("next", "--wait", "0")[1]
+        self.assertNotIn("--worker", json.loads(out)["then_run"])  # the default name needs no option
+
+    def test_the_servers_verdict_is_said_when_it_gives_one(self):
+        for said, expected in ((b"{}", "서버가 검사하고, 고칠 것이 있으면 다음 요청(repair)으로 돌아와요"),
+                               (b"", "서버가 검사하고"),
+                               (b'{"verdict": "pending"}', "서버가 검사하고"),
+                               (b'{"verdict": "accepted"}', "통과했어요"),
+                               ('{"verdict": "rejected", "reason": "2단계의 식이 답과 달라요"}'.encode(),
+                                "반려됐어요: 2단계의 식이 답과 달라요 — 다시 요청으로 돌아와요")):
+            self.said = said
+            out = self.exchange()
+            self.assertIn(expected, out.splitlines()[0], said)
+            self.assertIn("./ft next", out.splitlines()[0])
+
+    def test_a_repair_request_names_the_answer_sent_before_and_old_folders_are_dropped(self):
+        self.exchange(output={"body": "첫 답"})
+        self.request = {**REQUEST, "id": "r2", "request_key": "w:p1:narrate:repair",
+                        "input": '{"repair_feedback": ["고쳐 주세요"]}'}
+        laid_out = json.loads(self.run_worker("next", "--wait", "0")[1])
+        self.assertTrue(laid_out["repair"])
+        self.assertEqual(json.loads(Path(laid_out["previous_answer"]).read_text()), {"body": "첫 답"})
+        # Another problem's repair has no earlier answer here (another worker may have written it).
+        self.request = {**self.request, "id": "r3", "request_key": "w:p2:narrate:repair"}
+        self.assertNotIn("previous_answer", json.loads(self.run_worker("next", "--wait", "0")[1]))
+        with mock.patch.object(worker, "ANSWERED_KEPT", 2):
+            for index in range(4, 7):
+                self.request = {**REQUEST, "id": f"r{index}"}
+                self.exchange()
+        answered = self.root / ".forteachers" / "requests" / "answered"
+        self.assertEqual(len(list(answered.iterdir())), 2)
+        self.assertTrue((answered / "r6" / "answer.json").is_file())
 
 
 class ClaudeSplitTests(unittest.TestCase):

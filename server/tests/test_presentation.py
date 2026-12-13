@@ -85,3 +85,39 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(narration_markup(r"$\frac{1}{2}x$"), r"$\frac{1}{2}x$")
         self.assertIn(r"\left|", narration_markup("$|x-1|<3$"))
         self.assertNotIn("prime", narration_markup("$f'(x)=1$"))
+
+
+class AnswerMathTests(unittest.TestCase):
+    """A choice mark in front of an answer once kept the whole answer out of the grammar, so the PDF printed 2*√13
+    and e^4/2-3/8 (2022 CSAT review, 2026-12-13)."""
+
+    def test_the_value_after_a_choice_mark_is_math(self):
+        from server.presentation import answer_math, open_answer
+        self.assertEqual(answer_math("② 2*sqrt(13)"), r"② $2 \sqrt{13}$")
+        self.assertEqual(open_answer("① -2*sqrt(10)/5"), answer_math("① -2*sqrt(10)/5"))
+        self.assertTrue(answer_math("① e^4/2-3/8").startswith("① $"))
+        self.assertEqual(answer_math("11"), "$11$")
+
+    def test_text_answers_and_answers_in_dollars_stay(self):
+        from server.presentation import answer_math
+        self.assertEqual(answer_math("③ ㄱ, ㄷ"), "③ ㄱ, ㄷ")
+        self.assertEqual(answer_math(r"④ $\frac{17}{3}$"), r"④ $\frac{17}{3}$")
+
+
+class MixedSegmentTests(unittest.TestCase):
+    """$\\overline{BO_2}=2*sqrt(2)*k$ mixed a LaTeX segment with grammar and printed as overlineBO_2=2*√2*k
+    (2022 CSAT review, 2026-12-13)."""
+
+    def test_a_segment_beside_grammar_prints_as_one_formula(self):
+        self.assertEqual(narration_markup("같으므로 $\\overline{BO_2}=2*sqrt(2)*k$이다."),
+                         "같으므로 $\\overline{BO_2} = 2 \\sqrt{2} k$이다.")
+        self.assertEqual(narration_markup("$\\overline{BO_2}=2*\\sqrt{2}*k$"), "$\\overline{BO_2} = 2 \\sqrt{2} k$")
+        self.assertEqual(narration_markup("$\\overline{AB}+\\overline{BC}=2*sqrt(3)$"),
+                         "$\\overline{AB} + \\overline{BC} = 2 \\sqrt{3}$")
+
+    def test_an_exponent_is_not_read_as_a_ratio(self):
+        self.assertEqual(narration_markup("$g = \\sqrt{3}s^2/4$"), "$g = \\sqrt{3}s^2/4$")
+
+    def test_an_angle_named_by_its_points_beside_grammar(self):
+        # printed as 원주각 angle QBA=2*theta (2022 CSAT 미적분 29, second review)
+        self.assertEqual(narration_markup("원주각 $\\angle QBA=2*theta$에 대한"), "원주각 $\\angle QBA = 2 \\theta$에 대한")

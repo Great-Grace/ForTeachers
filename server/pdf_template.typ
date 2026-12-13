@@ -235,6 +235,13 @@
     let cells = ()
     let used = 0  // slots used in the current row
     for (number, value) in pairs {
+      if number == "" {  // a subject's name (수능 electives) opens a row of its own
+        if used > 0 { cells.push(table.cell(colspan: (5 - used) * 2, [])) }
+        used = 0
+        cells.push(table.cell(colspan: 10, inset: (left: 0.5mm, right: 0pt, y: 0.6mm),
+          strut + text(size: 8pt, weight: "bold", value)))
+        continue
+      }
       // 1 mm of slack: an answer measured within 0.4 pt of its slot still wrapped ("(3, 3.5)", 2026-10-19).
       let natural = measure(text(size: 8.5pt, value)).width + 2 * pad + 1mm
       let slots = calc.min(5, 1 + calc.ceil(calc.max(0, (natural - answer-width) / slot)))

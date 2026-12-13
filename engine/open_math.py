@@ -5,7 +5,8 @@ Grammar (shared with provider prompts through OPEN_GRAMMAR):
   clause := expr (relop expr)*      relop := = | != | < | <= | > | >=
   implicit multiplication: 2x, 3(x+1), x(x-1); a written dot product stays a dot: a·b, dot(a, b)
   subscripts a_n, x_1; derivatives f'(x), f''(a); absolute value |x| or abs(x)
-  function values f(x), g(2), P(1), P(X<=8): f g h F G P Q R before a parenthesis name a function (not checked)
+  function values f(x), g(2), P(1), P(X<=8), P(2<=X<=5): f g h F G P Q R before a parenthesis name a function (not
+  checked); a capital letter before a coordinate list names a point or a distribution: A(1, 2), N(50, 4) (not checked)
   ratios a:b (not checked); approximately equal ~= or ≈ (checked within 3%)
   vectors vec(a), vec(AB)
   square brackets around an expression that itself holds parentheses group like parentheses: 2[(x+1)^2-3]
@@ -29,6 +30,7 @@ _UNICODE = {"≤": "<=", "≥": ">=", "≠": "!=", "≈": "~=", "×": "*", "÷":
 _UNICODE_GREEK = {"θ": "theta", "α": "alpha", "β": "beta", "γ": "gamma", "φ": "phi", "ϕ": "phi", "ω": "omega",
                   "λ": "lam", "μ": "mu", "σ": "sigma", "ρ": "rho", "τ": "tau"}
 GREEK = frozenset({"alpha", "beta", "gamma", "theta", "phi", "omega", "lam", "mu", "sigma", "rho", "tau"})
+_GREEK_SUBSCRIPT = re.compile(r"(?:" + "|".join(sorted(GREEK)) + r")_(?:\d+|[A-Za-z])")
 # English sentence words a model slips into a formula ("…, so x=12"). Read as names they printed as products of their
 # letters ("s o x = 12", 2026-10-30); they separate clauses like a comma instead.
 CONNECTOR_WORDS = frozenset({"so", "thus", "hence", "therefore", "then"})
@@ -39,9 +41,12 @@ OPEN_GRAMMAR = (
     "expression that has parentheses group like parentheses (2[(x+1)^2-3]); they never mean an interval, a list or "
     "the greatest integer (floor(x)), and an evaluated antiderivative is written as the difference F(b)-F(a), not "
     "[F(x)]_a^b. Names: single letters "
-    "(e is Euler's number, i is the imaginary unit), greek words (theta, alpha, ...), pi, oo; subscripts like a_n, x_1; "
-    "derivatives f'(x), f''(a); function values f(x), g(2), P(1), P(X<=8) (f g h F G P Q R before a parenthesis; "
-    "x(x+1) is a product); ratios 2:3; ~= for approximate values (log(3,2)~=0.48/0.30), never = ; "
+    "(e is Euler's number, i is the imaginary unit), greek words (theta, alpha, ...), pi, oo; subscripts like a_n, x_1, a_{n+1}, theta_1; "
+    "derivatives f'(x), f''(a); function values f(x), g(2), P(1), P(X<=8), P(2<=X<=5) (f g h F G P Q R before a "
+    "parenthesis; x(x+1) is a product); a point or a distribution as a capital letter before its list, A(1, 2), "
+    "N(50, 4) (C, P and H before two numbers are a combination or permutation: write such a point P=(1, 2)); a "
+    "rule given by cases joins each case to its condition with 'and' and the cases with 'or' "
+    "(a_{n+1}=2*a_n and a_n<7 or a_{n+1}=a_n-7 and a_n>=7); ratios 2:3; ~= for approximate values (log(3,2)~=0.48/0.30), never = ; "
     "absolute value |x| or abs(x). Vectors: vec(a) (arrowed vector a), vec(AB) (the vector from A to B); write a dot "
     "product with · (vec(a)·vec(b)) or dot(vec(a),vec(b)), never as a product without the dot. Functions: "
     "sqrt(x), root(x,n), sin cos tan asin acos atan, ln(x), log(x) (base 10), log(x,b) (base b), exp(x), "
@@ -130,6 +135,21 @@ def _function_value(sp, token):
             return _powered(token + "(" + ", ".join(printer._print(arg) for arg in self.args) + ")", exp, braces=True)
         _VALUE_CLASSES[token] = sp.Function(token, _latex=latex)
     return _VALUE_CLASSES[token]
+
+
+_CHAIN_TEX = {"=": "=", "!=": r"\neq", "<": "<", "<=": r"\leq", ">": ">", ">=": r"\geq"}
+
+
+def _chain(sp):
+    """A chain of relations inside a function value, P(2<=X<=5): operands and operators in turn, printed as written.
+    It is no sympy relation and no function, so nothing evaluates it and the tree-based export converters leave the
+    formula to their fallback, as they do for the single relation of P(X<=8)."""
+    if "chain" not in _VALUE_CLASSES:
+        def latex(self, printer):
+            return " ".join(_CHAIN_TEX[str(arg)] if index % 2 else printer._print(arg)
+                            for index, arg in enumerate(self.args))
+        _VALUE_CLASSES["chain"] = type("Chain", (sp.Basic,), {"_latex": latex})
+    return _VALUE_CLASSES["chain"]
 
 
 def _written_parenthesis(sp):
@@ -247,7 +267,8 @@ def _tokenize(text: Any) -> list[str]:
     for old, new in _UNICODE.items():
         text = text.replace(old, new)
     for old, new in _UNICODE_GREEK.items():
-        text = text.replace(old, f" {new} ")
+        # θ_1 stays one name (theta_1); elsewhere the letter stands apart from what it touches
+        text = text.replace(f"{old}_", f" {new}_").replace(old, f" {new} ")
     text = text.strip()
     if not text or len(text) > MAX_CHARS:
         raise MathSyntaxError("Formula is empty or too long")
@@ -349,11 +370,19 @@ class _Parser:
 
     def event(self):
         """A function argument, which may be a relation as in a probability P(X<=8)."""
-        left = self.sum()
-        if self.peek() not in RELOPS or self.peek() == "~=":
-            return left
-        op = {"=": "==", "!=": "!="}.get(self.take(), self.tokens[self.at - 1])
-        return self.sp.Rel(left, self.sum(), op, evaluate=False)
+        operands, ops = [self.sum()], []
+        while self.peek() in RELOPS and self.peek() != "~=":
+            ops.append(self.take())
+            operands.append(self.sum())
+        if not ops:
+            return operands[0]
+        if len(ops) == 1:
+            return self.sp.Rel(operands[0], operands[1], {"=": "=="}.get(ops[0], ops[0]), evaluate=False)
+        # P(2<=X<=5): the chain is one event, written as it is and never evaluated
+        parts = [operands[0]]
+        for op, operand in zip(ops, operands[1:]):
+            parts += [self.sp.core.symbol.Str(op), operand]
+        return _chain(self.sp)(*parts)
 
     def ratio(self):
         """a:b as written in textbooks; a relation with a ratio is never checked (it stays open)."""
@@ -409,6 +438,12 @@ class _Parser:
         # Evaluated, a coordinate list is a value of its own, never a factor: sympy would multiply 2(1,2) or A(1,2,3)
         # into nonsense or crash (AttributeError on Tuple) instead of reporting a syntax error. Display keeps the
         # written product, so N(50, 100) still prints as a distribution.
+        if self.evaluate and len(factors) == 2 and not divisors and isinstance(factors[1], self.sp.Tuple) \
+                and isinstance(factors[0], self.sp.Symbol) and re.fullmatch(r"[A-Z]", factors[0].name):
+            # A(1, 2), N(50, 4): a capital letter right before a coordinate list names the point or the distribution.
+            # It has no value, so a relation with it stays open instead of refusing the textbook way to write a point
+            # (2022 수능 dogfood, 2026-12-13: $A(0, 0, 0)$ was refused and only A=(0, 0, 0) passed)
+            return _function_value(self.sp, factors[0].name)(*factors[1])
         if self.evaluate and len(factors) + len(divisors) > 1 \
                 and any(isinstance(f, self.sp.Tuple) for f in (*factors, *divisors)):
             raise MathSyntaxError("A coordinate list such as (1, 2) cannot be multiplied; write a point as A=(1, 2)")
@@ -434,6 +469,8 @@ class _Parser:
         if self.peek() == "^":
             self.take()
             exponent = self.nested(self.unary)
+            if isinstance(base, self.sp.Tuple) or isinstance(exponent, self.sp.Tuple):
+                raise MathSyntaxError("A coordinate list such as (1, 2) has no power")
             # Compare a numeric value: unevaluated parses (to_latex) keep forms like -1+0, whose abs() > 1000 is a
             # Relational, not a bool. Display nodes such as ln(3) in e^ln(3) have no numeric value; complex() raised
             # TypeError there and discarded a verified draft (2026-10-24). Such a power is only printed, never computed.
@@ -505,7 +542,7 @@ class _Parser:
             return constants[token]
         if token in FUNCTION_LETTERS | {"C", "H"} and self.peek() == "(" and (
                 token not in self.functions or self._argument_count() != self.functions[token][0]):
-            if token not in FUNCTION_LETTERS:
+            if token not in FUNCTION_LETTERS and self._argument_count() < 3:
                 raise MathSyntaxError(f"{token} takes 2 arguments")
             self.take("(")
             args = [self.event()]
@@ -537,7 +574,18 @@ class _Parser:
                 with sp.evaluate(True):  # these nodes stay unevaluated anyway; avoids a stray Mul(1, f)
                     return build(*args)
             return build(*args)
-        if re.fullmatch(r"[A-Za-z]|[A-Z]'+", token) or token in GREEK or _SUBSCRIPT.fullmatch(token):
+        if (re.fullmatch(r"[a-z]", token) and token not in ("e", "i") and self.peek() == "("
+                and self.at + 2 < len(self.tokens) and self.tokens[self.at + 2] == ")"
+                and re.fullmatch(r"\d+|[A-Za-z]|[A-Za-z]_?\d", self.tokens[self.at + 1])):
+            # v(0), x(t), v(c): a letter before one number or name in parentheses is a function value as the
+            # textbook writes it (velocity, position), never v*0. v(0)*v(1)<0 was refused as "0 < 0 is false" in a
+            # 수능 explanation (2026-12-13). x(x-6) with more inside stays a product; the value stays open for checks.
+            self.take("(")
+            argument = self.event()
+            self.take(")")
+            return _function_value(sp, token)(argument)
+        if (re.fullmatch(r"[A-Za-z]|[A-Z]'+", token) or token in GREEK or _SUBSCRIPT.fullmatch(token)
+                or _GREEK_SUBSCRIPT.fullmatch(token)):
             return sp.Symbol(token)  # F' is a point of its own (the other focus); x' alone stays outside the grammar
         if re.fullmatch(r"[A-Z]'*[A-Z]'*", token) and "'" in token:
             # PF', A'B': a segment to a primed point is one name, its length, and prints as written (live run I,
@@ -593,9 +641,12 @@ def to_latex(text: Any) -> str:
     # sympy writes a partial derivative once a constant such as a sits beside x; school math derives in one variable.
     out = out.replace(r"\partial", "d")
     # Textbooks write \int, not sympy's \int\limits, and -3\sqrt{3}, not (-3)\sqrt{3}, at the start of a product.
+    # x*x written out is x \cdot x: juxtaposed, x x printed as the word "xx" (수능 20번, 2026-12-13)
+    out = _SAME_LETTERS.sub(r"\1 \\cdot \1", out)
     return _textbook_negatives(out.replace(r"\int\limits", r"\int"))
 
 
+_SAME_LETTERS = re.compile(r"(?<![\\\w{^_])([A-Za-z]) \1(?![\w{(_'])")
 _LEADING_NEGATIVE = re.compile(r"(^|\\frac\{|\\text\{ 그리고 \}|\\text\{ 또는 \}|, |[=<>] |\\(?:ne|le|ge|approx) )\\left\(-(\d+)\\right\)(?= [^\s^_])")
 
 
@@ -623,5 +674,28 @@ def _textbook_negatives(latex: str) -> str:
     latex = _NAMED_ANGLE.sub(lambda m: f"\\{m.group(1)}{m.group(2) or ''}{{\\left({m.group(3).replace(' ', '')} \\right)}}",
                              latex)
     latex = _NUMBER_BEFORE_FRACTION.sub(r" \\cdot ", latex)
-    return unit_negatives(_LEADING_NEGATIVE.sub(lambda m: f"{m.group(1)}-{m.group(2)}", latex))
+    return negated_terms(unit_negatives(_LEADING_NEGATIVE.sub(lambda m: f"{m.group(1)}-{m.group(2)}", latex)))
+
+
+_TERM_END = re.compile(r" [-+=<>,] | \\(?:ne|le|ge|approx) |\\text\{")
+
+
+def negated_terms(latex: str) -> str:
+    """sympy prints a negative term after a minus with no parentheses: (a-b)-(-b) became (a - b) - - b and h-(-h)
+    became h - - h (2022 CSAT review, 2026-12-13). The term keeps its sign inside parentheses: - \\left(- b\\right)."""
+    out, at = [], 0
+    while (start := latex.find(" - - ", at)) >= 0:
+        depth, end = 0, start + 5
+        while end < len(latex):
+            char = latex[end]
+            if char in "{(":
+                depth += 1
+            elif char in "})":
+                depth -= 1
+            elif depth == 0 and _TERM_END.match(latex, end):
+                break
+            end += 1
+        out.append(latex[at:start] + r" - \left(- " + latex[start + 5:end] + r"\right)")
+        at = end
+    return "".join(out) + latex[at:]
 

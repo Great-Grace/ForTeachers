@@ -75,6 +75,86 @@ class RepairFeedbackTests(unittest.TestCase):
         self.assertEqual(repair["repair_feedback"], {"error": "rejected", "details": ["s1: forbidden symbols ['=']"]})
         self.assertIn("repair_feedback lists", self.provider.specs[1].payload["input"][0]["content"][0]["text"])
 
+    def test_repair_call_carries_the_answer_being_repaired(self):
+        # A repair often goes to another worker; without the rejected answer it could only start over (2026-12-13).
+        self.call(check_once(["s1: forbidden symbols ['=']"]))
+        first, repair = (json.loads(s.payload["input"][1]["content"][0]["text"]) for s in self.provider.specs)
+        self.assertNotIn("previous_output", first)
+        self.assertEqual(repair["previous_output"], OUTPUT)
+
+    def test_the_repaired_answer_is_in_the_shape_the_schema_asks_for(self):
+        # Flexible values go back as the JSON strings the worker has to write, not as the decoded values
+        from contracts import FACTS_SCHEMA
+        source = {"document_hash": "d", "page": 1, "crop": [0, 0, 1, 1], "text_span": None, "image_ref": None}
+        facts = {"problem_type": "open", "goal": "g", "unknowns": [], "multiple_problems": False, "audience": "h1s1",
+                 "facts": [{"id": "f1", "key": "given", "value": {"a": 1}, "origin": "explicit_text",
+                            "evidence": "a=1", "source": source}]}
+        self.provider.outputs = [facts, facts]
+        self.pipeline._quality_call(self.request, "run", "extract", {"problem_text": "a=1"}, FACTS_SCHEMA,
+                                    self.runtime, check_once(["f1: not quoted"]))
+        repair = json.loads(self.provider.specs[1].payload["input"][1]["content"][0]["text"])
+        self.assertEqual(repair["previous_output"]["facts"][0]["value"], '{"a":1}')
+
+    def test_a_third_try_carries_only_the_newest_rejected_answer(self):
+        second = {"steps": [{"source_step_id": "s1", "explanation": "둘째"}]}
+        self.provider.outputs = [OUTPUT, second, OUTPUT]
+
+        def twice(output, calls=[]):  # noqa: B006 - a counter for this test
+            calls.append(output)
+            if len(calls) < 3:
+                raise ContractError("rejected")
+            return output
+        self.pipeline._quality_call(self.request, "run", "narrate", {"problem_text": "x=2"}, NARRATE_SCHEMA,
+                                    self.runtime, twice, attempts=3)
+        third = json.loads(self.provider.specs[2].payload["input"][1]["content"][0]["text"])
+        self.assertEqual(third["previous_output"], second)
+
+    def test_an_answer_that_never_arrived_leaves_nothing_to_carry(self):
+        outputs = [ProviderResult(None, status="failed", error_code="output_limit"), ProviderResult(output=OUTPUT)]
+        self.provider.invoke = lambda spec: self.provider.specs.append(spec) or outputs.pop(0)
+        self.call(lambda output: output)
+        repair = json.loads(self.provider.specs[1].payload["input"][1]["content"][0]["text"])
+        self.assertIn("repair_feedback", repair)
+        self.assertNotIn("previous_output", repair)
+
+    def test_a_billed_repair_goes_without_the_answer_when_it_would_pass_the_input_cap(self):
+        # Given: a live run whose repair input, with the rejected answer in it, counts past the stage's cap
+        class Ledger:
+            def reserve(self, run_id, spec, tokens):
+                return spec.request_key
+
+            def retain_unknown(self, key):
+                pass
+
+            def reservation(self, key):
+                return {"reservation_key": key, "status": "retained", "reserved_micro_usd": 0, "cost_micro_usd": 0,
+                        "pricing_exact": False, "cost_basis": "unknown"}
+        self.pipeline.ledger = Ledger()
+        self.request.mode = "live"
+        cap = self.pipeline.router.resolve("narrate", repair=True).max_input_tokens
+        self.provider.count_input_tokens = lambda spec: cap + 1 if "previous_output" in spec.payload["input"][1][
+            "content"][0]["text"] else 10
+        # When
+        self.assertEqual(self.call(check_once(["why"])), OUTPUT)
+        # Then: the repair was asked, with the feedback and without the answer
+        repair = json.loads(self.provider.specs[1].payload["input"][1]["content"][0]["text"])
+        self.assertIn("repair_feedback", repair)
+        self.assertNotIn("previous_output", repair)
+
+    def test_the_provider_is_told_what_the_checks_made_of_each_answer(self):
+        # An agent's worker hears whether its answer was accepted (agent_provider.AgentProvider.judged)
+        told = []
+        self.provider.judged = lambda response, verdict, reason="": told.append((response.output, verdict, reason))
+        self.call(check_once(["s1: forbidden symbols ['=']", "s2: too long"]))
+        self.assertEqual(told, [(OUTPUT, "rejected", "rejected: s1: forbidden symbols ['=']"), (OUTPUT, "accepted", "")])
+
+    def test_a_provider_that_cannot_be_told_changes_nothing(self):
+        def broken(response, verdict, reason=""):
+            raise RuntimeError("no one listens")
+        self.provider.judged = broken
+        with self.assertLogs("stage_execution", "ERROR"):
+            self.assertEqual(self.call(check_once(["why"])), OUTPUT)
+
     def test_rejected_output_is_kept_as_file_and_hash_event(self):
         self.call(check_once(["why"]))
         rejected = [e for e in self.pipeline.store.events if e["event"] == "rejected_output"]

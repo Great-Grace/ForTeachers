@@ -175,6 +175,96 @@ def figure_marked(problem: Problem, solution: Solution) -> Solution:
     return solution.model_copy(update={"unconfirmedFigureFacts": mark, "status": "draft" if mark else solution.status})
 
 
+class ApprovalBlocked(APIError):
+    """One problem's approval is refused. `blockers` are (code, sentence) pairs, everything that is still pending
+    for that problem; a save of several problems gathers them into one message (blocked_message)."""
+
+    def __init__(self, blockers: list[tuple[str, str]], message: str | None = None):
+        super().__init__(422, blockers[0][0],
+                         message or " ".join(dict.fromkeys(sentence for _code, sentence in blockers)))
+        self.blockers = blockers
+
+
+# What a source review item asks for, by the kind in its id (solution_builder.source_review, figure_review). A
+# condition the solution never used was reported as "원문과 다르게 읽은 곳", which it is not (2022 수능 dogfood).
+SOURCE_ITEMS = (("unused-", "풀이에 쓰이지 않은 원문 조건을 원문과 비교해 확인해야 승인할 수 있어요."),
+                ("figure-", "해설 그림과 맞지 않는 길이 관계를 확인해야 승인할 수 있어요."),
+                ("", "원문과 다르게 읽은 곳을 원문과 비교해 확인해야 승인할 수 있어요."))
+
+
+def approval_blockers(problem: Problem, solution: Solution) -> list[tuple[str, str]]:
+    """Everything that keeps this explanation from being approved, as (error code, what to do), in the order the
+    codes were checked one at a time before."""
+    blockers = []
+    todo = [name for pending, name in (
+        (not problem.confirmed or not problem.text.strip(), "문항 확인"),
+        (not solution.finalAnswer.strip(), "정답 입력"),
+        (any(c.status == "fail" and c.id not in solution.acknowledgedChecks for c in solution.checks),
+         "검산 경고 처리")) if pending]
+    if todo:
+        particle = "를" if todo[-1].endswith("처리") else "을"
+        blockers.append(("approval_blocked", f"{', '.join(todo)}{particle} 마쳐야 승인할 수 있어요."))
+    if solution.proof_unconfirmed():
+        blockers.append(("proof_unconfirmed", "증명의 모든 단계를 확인하고 체크해야 승인할 수 있어요."))
+    kinds = {next(sentence for prefix, sentence in SOURCE_ITEMS if item.id.startswith(prefix))
+             for item in solution.sourceReview if not item.confirmed}
+    blockers.extend(("source_unconfirmed", sentence) for _prefix, sentence in SOURCE_ITEMS if sentence in kinds)
+    return blockers
+
+
+def problem_labels(problems: list[Problem]) -> dict[str, str]:
+    """How a message names each problem: its number, with the subject in front when the number repeats (a 수능
+    paper's 미적분 29번 and 기하 29번)."""
+    counts: dict[str, int] = {}
+    for problem in problems:
+        counts[problem.number] = counts.get(problem.number, 0) + 1
+    labels = {}
+    for problem in problems:
+        subject = (getattr(problem, "subject", None) or "").strip()
+        labels[problem.id] = (f"{subject} {problem.number}번" if subject and counts[problem.number] > 1
+                              else f"{problem.number}번")
+    return labels
+
+
+BLOCKED_NAMED = 6      # problems named per reason; the rest are counted
+BLOCKED_LENGTH = 300   # the whole message; the dashboard shows it in one line of a toast
+
+
+def blocked_message(blocked: list[tuple[str, ApprovalBlocked]]) -> ApprovalBlocked:
+    """One refusal for a save in which several problems cannot be approved: each reason once, with the problems it
+    holds back in front. The code is the first problem's first reason, as when they were refused one at a time."""
+    by_sentence: dict[str, list[str]] = {}
+    for label, error in blocked:
+        for _code, sentence in error.blockers:
+            by_sentence.setdefault(sentence, []).append(label)
+    parts: list[str] = []
+    for sentence, labels in by_sentence.items():
+        named = ", ".join(labels[:BLOCKED_NAMED])
+        if len(labels) > BLOCKED_NAMED:
+            named += f" 외 {len(labels) - BLOCKED_NAMED}문항"
+        part = f"{named}: {sentence}"
+        if parts and len(" ".join([*parts, part])) > BLOCKED_LENGTH:
+            break
+        parts.append(part)
+    return ApprovalBlocked([pair for _label, each in blocked for pair in each.blockers],
+                           " ".join(parts)[:BLOCKED_LENGTH])
+
+
+def reconciled(problems: list[Problem], prior: dict[str, Problem]) -> list[Problem]:
+    """Every problem of a save reconciled with its stored version. Approvals that cannot go through are gathered and
+    refused together, naming the problems, instead of the first one alone with no number (2022 수능 dogfood)."""
+    labels = problem_labels(problems)
+    done, blocked = [], []
+    for problem in problems:
+        try:
+            done.append(reconcile_solution(problem, prior.get(problem.id)))
+        except ApprovalBlocked as error:
+            blocked.append((labels[problem.id], error))
+    if blocked:
+        raise blocked_message(blocked)
+    return done
+
+
 def reconcile_solution(new: Problem, previous: Problem | None) -> Problem:
     if previous is None or generation_input(new) != generation_input(previous):
         return new.model_copy(update={"solution": None})
@@ -243,17 +333,15 @@ def reconcile_solution(new: Problem, previous: Problem | None) -> Problem:
     })
     # Approving a draft made from figure facts not yet confirmed is refused; an approval made before the teacher took
     # the confirmation back goes back to draft instead, so unticking it never blocks the save (review S3).
+    blockers: list[tuple[str, str]] = []
     if candidate.status == "approved" and original.status != "approved" and new.figure_facts_unconfirmed():
-        raise APIError(422, "figure_unconfirmed", "그림에서 읽은 조건을 그림과 비교해 확인해야 승인할 수 있어요.")
-    candidate = figure_marked(new, candidate)
+        blockers.append(("figure_unconfirmed", "그림에서 읽은 조건을 그림과 비교해 확인해야 승인할 수 있어요."))
+    else:
+        candidate = figure_marked(new, candidate)
     if candidate.status == "approved":
-        if (not new.confirmed or not new.text.strip() or not candidate.finalAnswer.strip()
-                or any(c.status == "fail" and c.id not in candidate.acknowledgedChecks for c in candidate.checks)):
-            raise APIError(422, "approval_blocked", "문항 확인, 정답, 검산 경고 처리를 마쳐야 승인할 수 있어요.")
-        if candidate.proof_unconfirmed():
-            raise APIError(422, "proof_unconfirmed", "증명의 모든 단계를 확인하고 체크해야 승인할 수 있어요.")
-        if candidate.source_unconfirmed():
-            raise APIError(422, "source_unconfirmed", "원문과 다르게 읽은 곳을 원문과 비교해 확인해야 승인할 수 있어요.")
+        blockers.extend(approval_blockers(new, candidate))
+        if blockers:
+            raise ApprovalBlocked(blockers)
         if candidate.artifact is not None:
             candidate = candidate.model_copy(update={
                 "artifact": candidate.artifact.model_copy(update={"status": "approved"})
@@ -380,7 +468,7 @@ class Worksheets:
             # loaded). Only a problem without a stored band takes the band it is sent (test_http's crop round-trip).
             kept = [p.model_copy(update={"crop": prior[p.id].crop}) if p.id in prior and prior[p.id].crop is not None else p
                     for p in patch.problems]
-            changes["problems"] = [reconcile_solution(p, prior.get(p.id)) for p in kept]
+            changes["problems"] = reconciled(kept, prior)
         if (patch.frame is not None and patch.frame != current.frame) or (
                 patch.audience is not None and patch.audience != current.audience):
             problems = changes.get("problems", current.problems)

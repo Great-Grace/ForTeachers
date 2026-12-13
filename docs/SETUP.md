@@ -131,7 +131,7 @@ Docker 소켓은 컴퓨터 전체에 닿는 통로라서 권하지 않습니다.
 | `… 프록시가 이 컴퓨터의 서버(…)를 막았어요(HTTP 403)` | `FORTEACHERS_URL`이 프록시를 거치는 주소일 때 그 프록시가 막음(기본 주소 `127.0.0.1`은 프록시를 거치지 않음) | 프록시 설정에서 그 주소 허용, 또는 `./ft`를 샌드박스 밖에서 |
 | `프록시(…)가 연결을 받지 않아 서버(…)에 닿지 못했어요` | `HTTP_PROXY`가 꺼진 프록시를 가리킴 | 프록시를 켜거나 `NO_PROXY=127.0.0.1,localhost` |
 | `서버가 요청에 오류(HTTP N)로 답했어요(…)` | 서버(또는 그 주소의 다른 프로그램)가 오류로 답함 | `./ft logs` |
-| `서버가 받지 않았어요: … (N)` | 서버가 그 요청을 거절함(뒤의 문장이 서버의 이유) | 서버의 문장대로 고치기, 404면 `./ft list`, 409면 `./ft open`으로 새 판 |
+| `서버가 받지 않았어요: … (N)` | 서버가 그 요청을 거절함(뒤의 문장이 서버의 이유) | `다음:` 줄은 서버가 보낸 오류 코드로 고릅니다: 없는 해설지는 `./ft list`, 다른 곳에서 먼저 저장했으면 `./ft open`으로 새 판, 승인한 문항이 없으면 확인 뒤 `./ft save ID --approve`(선생님이 정함), 해설 대상이 없으면 `./ft make ID --audience 대상`, 그 밖에는 서버의 문장대로 |
 | `'…'에 맞는 해설지가 없어요` · `… 여럿이에요` | ID나 제목이 틀림(이 컴퓨터에서 찾은 결과) | `./ft list`의 ID(앞 8글자)나 제목 |
 | `서버가 제시간에 답하지 않았어요` · `응답 도중 연결을 끊었어요` | 서버가 바쁘거나 막 켜지는 중 | 잠시 뒤 다시, 계속되면 `./ft logs` |
 | `서버 주소의 이름(…)을 찾지 못했어요` | `FORTEACHERS_URL`이 틀림 | 주소 확인(기본 `http://127.0.0.1:8030`) |
@@ -172,8 +172,8 @@ Docker 소켓은 컴퓨터 전체에 닿는 통로라서 권하지 않습니다.
 | `./ft logs` · `./ft doctor` | 서버 로그 보기 · Docker, 서버, 연결 정보, CLI, 에이전트 샌드박스 점검(막혔으면 다음 할 일까지) |
 | `./ft update` | 새 버전 받기(`git pull` 후 이미지 갱신) |
 | `./ft report` · `./ft usage` | 단계·문항별 사용량 · 지금 구독 사용률(모델 호출 없음) |
-| `./ft next [--wait 초]` / `./ft answer <요청ID> <파일>` | 에이전트용: 요청 하나를 파일로 받기 / 답 보내기 |
-| `./ft list` · `new` · `open` · `save` · `read` · `make` · `job` · `page` · `export` · `versions` · `restore` · `delete` | 에이전트용: 대시보드에서 하는 일을 셸에서(`agent/desk.py`). `./ft help`에 묶음별 설명, 명령마다 `./ft 명령 -h` |
+| `./ft next [--wait 초] [--worker 이름]` / `./ft answer <요청ID> <파일> [--worker 이름]` | 에이전트용: 요청 하나를 파일로 받기 / 답 보내기(받을 때 쓴 `--worker`를 그대로). 보낸 요청과 답은 `.forteachers/requests/answered/<요청ID>/`에 최근 300개까지 남고, 서버가 판정을 알려 주면 통과·반려를 바로 출력 |
+| `./ft list` · `new` · `open` · `save` · `read` · `make` · `job` · `page` · `export` · `versions` · `restore` · `delete` | 에이전트용: 대시보드에서 하는 일을 셸에서(`agent/desk.py`). `./ft help`에 묶음별 설명, 명령마다 `./ft 명령 -h`. `make`의 `--audience`는 `m1s1`·`m1s2`·`m1`(중1 전체)부터 `h2`까지와 `h3`(고3·수능) |
 
 ## API 키로 쓰기
 
@@ -221,6 +221,7 @@ FORTEACHERS_PROVIDER=anthropic ANTHROPIC_API_KEY=... ./ft server
 | 환경 변수 | 기본값 | 설명 |
 |---|---|---|
 | `FORTEACHERS_AGENT_WAIT` | 600 | 요청을 가져갈 에이전트를 기다리는 시간(초) |
+| `FORTEACHERS_AGENT_VERDICT_WAIT` | 3 | 답을 받은 뒤 검사 결과(통과·반려)를 응답에 담으려고 기다리는 시간(초, 0~10) |
 | `FORTEACHERS_API_MONTHLY_MICRO_USD` | 20000000 | API 키 모드의 월 지출 상한(백만분의 1달러) |
 | `FORTEACHERS_MODEL_PROFILE` | `claude` (`openai`면 `standard`) | 단계별 모델 배치. `agent`에서는 작업자에게 주는 힌트 |
 | `FORTEACHERS_PREPARE` | 0 | `1`이면 문항을 읽는 대로 초안을 미리 만듦(구독을 묻지 않고 쓰므로 기본은 끔) |

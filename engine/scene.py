@@ -30,7 +30,14 @@ from scene_pruning import _compact_stages, _drop_untied, _rename_primes
 from scene_pruning import decoration_note as decoration_note  # noqa: PLC0414 - explicit re-export
 from scene_repair import _apply_conics, _auto_fix
 from scene_schema import AUX_SCHEMA as AUX_SCHEMA  # noqa: PLC0414 - explicit re-export
-from scene_schema import DRAWABLES, MAX_AUX, MAX_STAGES, stage_cap
+from scene_schema import (
+    DRAWABLES,
+    MAX_AUX,
+    MAX_STAGES,
+    plain_names,
+    stage_cap,
+    with_plain_names,
+)
 from scene_schema import ILLUSTRATE_TASK as ILLUSTRATE_TASK  # noqa: PLC0414 - explicit re-export
 from scene_schema import SCENE_SCHEMA as SCENE_SCHEMA  # noqa: PLC0414 - explicit re-export
 from scene_schema import STAGE_CAPS as STAGE_CAPS  # noqa: PLC0414 - explicit re-export
@@ -42,6 +49,7 @@ from scene_steps import (
     _stage_text,
 )
 from scene_ties import _spoken_by_steps
+from scene_told import unnamed_untold, untold_lengths
 
 
 def _without_bare_origin(output: dict, told: list[str]) -> tuple[dict, list[str]]:
@@ -175,12 +183,15 @@ def _without_auxiliary(given_only: dict) -> dict:
 def salvage_scene(output: dict, facts: list[str] | None = None, functions: list | None = None,
                   steps: list[str] | None = None, given: str = "", step_ids: list[str] | None = None,
                   step_math: list[str] | None = None, max_frames: int = MAX_STAGES,
-                  frame: str = "", conics: list | None = None) -> dict | None:
+                  frame: str = "", conics: list | None = None, stated: list[str] | None = None,
+                  piecewise: list | None = None) -> dict | None:
     """The largest valid drawing left: drop failing stages from the end, renumber, and as a last resort keep only the
     given figure. None only when even stage 0 cannot be drawn."""
+    output, steps, given = with_plain_names(output), _plain_texts(steps), plain_names(given)
+
     def check(candidate):
         return check_scene(candidate, facts, functions, steps, given, step_ids=step_ids, step_math=step_math,
-                           max_frames=max_frames, frame=frame, conics=conics)
+                           max_frames=max_frames, frame=frame, conics=conics, stated=stated, piecewise=piecewise)
 
     scene = _salvage_by_pruning(output, check, steps, given, step_ids)
     if scene is not None:
@@ -264,6 +275,11 @@ def _placed_on_conics(output: dict, conics: list | None, given: str,
         return output, set(), [], []
 
 
+def _plain_texts(texts: list | None) -> list | None:
+    """The texts with their point names as a scene writes them (F_1 as F1); None stays None."""
+    return None if texts is None else [plain_names(text) for text in texts]
+
+
 def _text_steps(steps: list | None) -> list[str] | None:
     """The steps that are text; None stays None (a scene checked without its explanation)."""
     return None if steps is None else [text for text in steps if isinstance(text, str)]
@@ -281,7 +297,8 @@ def _with_notes(output: dict, notes: list[str], fixes: list[str]) -> dict:
 def check_scene(output: dict, facts: list[str] | None = None, functions: list | None = None,
                 steps: list[str] | None = None, given: str = "", drop_untied: bool = False,
                 step_ids: list[str] | None = None, step_math: list[str] | None = None,
-                max_frames: int = MAX_STAGES, frame: str = "", conics: list | None = None) -> dict | None:
+                max_frames: int = MAX_STAGES, frame: str = "", conics: list | None = None,
+                stated: list[str] | None = None, piecewise: list | None = None) -> dict | None:
     """The scene when it holds, None when the model chose not to draw; raises with every reason it fails. `steps` is
     the explanation's step text and math and `given` the problem: a scene drawn beside them may add only what they
     name, use or construct. With staged scenes each addition is judged against its own step's text (`step_ids` names
@@ -290,12 +307,17 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
     cap (three for standard and mistakes, five for a lesson) applies. A scene over the cap is folded into fewer frames
     by _auto_fix, so one generation is not spent on frames the form does not show. With `drop_untied` the untied
     additions are removed with a recorded note instead of being sent back, so one decorative element never costs the
-    whole figure."""
+    whole figure. `stated` is what else the problem states (the facts' values), so a printed length or a point
+    name it writes counts as told; `piecewise` the problem's piecewise functions (scene_piecewise), against which
+    open and closed dots are checked. Once the scene holds, the points no text names lose their letters and the
+    lengths no text writes their labels (scene_told)."""
     if not isinstance(output, dict):
         raise _rejected("Scene is invalid", ["output must be an object"])
     if not output.get("draw"):
         return None
     max_frames = stage_cap(frame, max_frames)
+    # F_1, F_{1} and \\mathrm{F}_1 are the point F1, in the scene and in the texts it is read against
+    output, steps, given = with_plain_names(output), _plain_texts(steps), plain_names(given)
     output, construction_issues = with_constructions(output)
     if construction_issues:
         # A point that cannot be built cannot be drawn: the drawing checks below would only report its empty y
@@ -309,10 +331,12 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
         fixes = [*fixes, *length_fixes]
     notes: list[str] = []
     steps = _text_steps(steps)
+    told = [*steps, given, *(step_math or []), *(_plain_texts(stated) or [])] if steps is not None and given else None
+
     if steps is not None and drop_untied:
         output, notes = _prune_untied(output, steps, given, step_ids)
     issues: list[str] = list(conic_issues)
-    points, curves, aux = _element_issues(output, functions, conic_indexes, issues)
+    points, curves, aux = _element_issues(output, functions, conic_indexes, issues, piecewise)
     issues.extend(_stage_issues(output, steps, step_ids, max_frames))
     issues.extend(_radius_issues(output))
     if steps is not None and not drop_untied:
@@ -323,4 +347,8 @@ def check_scene(output: dict, facts: list[str] | None = None, functions: list | 
         issues.append("a drawing needs points or a curve")
     if issues:
         raise _rejected("Scene does not match its own coordinates", issues)
+    if told is not None:
+        output, unnamed = unnamed_untold(output, told)
+        output, unused = untold_lengths(output, told)
+        fixes = [*fixes, *unnamed, *unused]
     return _with_notes(output, notes, [*origin_fixes, *directrix_fixes, *conic_fixes, *fixes])
