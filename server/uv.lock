@@ -354,7 +354,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.13,<3" },
     { name = "pypdf", specifier = ">=5,<8" },
     { name = "pypdfium2", specifier = ">=4,<6" },
-    { name = "python-hwpx", specifier = "==7.3.0" },
+    { name = "python-hwpx", specifier = "==7.3.2" },
     { name = "sympy", specifier = ">=1.13,<2" },
     { name = "typst", specifier = "==0.15.2" },
 ]
@@ -766,11 +766,11 @@ wheels = [
 
 [[package]]
 name = "pypdf"
-version = "7.3.1"
+version = "7.4.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e5/d0/f3a47dbd3f5b0cb678f4b58f0ee38e44eb168b0a9f0e1b462fa946be5a43/pypdf-7.3.1.tar.gz", hash = "sha256:b4ff1c72c540a8491e7bab197e34eb4f21db5d92e4c962a66b1cf4abf336e234", size = 7289174, upload-time = "2026-12-08T10:34:01.965Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/89/98266e12558e369c07befa926722c66d96b5316754a96e257229ba05a860/pypdf-7.4.0.tar.gz", hash = "sha256:dc7965d25055a11ede1fc1ea5c2a737505c46eb747f702f45b2c696eeaa524ec", size = 7294846, upload-time = "2026-12-14T15:14:10.134Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/27/855f823c6d03844599493065fe6128070150f623bd009eb1cb6c5aa9f7b3/pypdf-7.3.1-py3-none-any.whl", hash = "sha256:2068a8b29c28e498eb1c1fe531c53ef8f9be323252cb42fb9b3d1d3190ea91c3", size = 437077, upload-time = "2026-12-08T10:34:00.251Z" },
+    { url = "https://files.pythonhosted.org/packages/71/66/ee656e10e45e7b452921a1dacf4a76878c89885fea815f96b1b55e07ec1a/pypdf-7.4.0-py3-none-any.whl", hash = "sha256:3a424a03c8eb7fee05a7224b74db97f117b2fadb1627bfdee0cf5b27561492e9", size = 439721, upload-time = "2026-12-14T15:14:08.246Z" },
 ]
 
 [[package]]
@@ -805,14 +805,14 @@ wheels = [
 
 [[package]]
 name = "python-hwpx"
-version = "7.3.0"
+version = "7.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lxml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1d/98/ab0bc1c8512ffb94596fa4690925cc494bbb6cf530d4fa44e2d664503794/python_hwpx-7.3.0.tar.gz", hash = "sha256:7e0d184e376c292a90e53ec07561bcdf57cdd8cce94f6c1922eedc464d04b149", size = 1654992, upload-time = "2026-12-09T08:39:06.606Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/86/06f0e32e58575fdaab957ccec2f2878c1b98dc098ab1f49e088164e2ff48/python_hwpx-7.3.2.tar.gz", hash = "sha256:5ad878ae0128c5640cc8c15c5b2e34934f35b0a9d0276cd7116c46846c43c35d", size = 1656530, upload-time = "2026-12-15T00:28:05.515Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/57/87e3a7c099734d41d1f40652e42250326eb6a4734a63b7695184aab0cb4e/python_hwpx-7.3.0-py3-none-any.whl", hash = "sha256:fa2b9691430483e212993952e0a37286939fbac6bcb7d6c29445e4bcf4d55163", size = 1754220, upload-time = "2026-12-09T08:39:04.746Z" },
+    { url = "https://files.pythonhosted.org/packages/48/89/853a976f06bb3a3f38de9f0b4a220fd82d1fc426cfa5e5803db7fc6b48eb/python_hwpx-7.3.2-py3-none-any.whl", hash = "sha256:d0ba435265ce3f7b8e2b87138e47ed51e940d85c2175443dc908593bea7fe7e8", size = 1755945, upload-time = "2026-12-15T00:28:04.018Z" },
 ]
 
 [[package]]
